@@ -1,0 +1,7 @@
+{"name": "OHESHIO 블루 체크 와이드 팬츠 (무신사, 사용자 제공 스크린샷)", "category": "bottom", "stretch": "none",
+ "waist": "elastic", "rise_guess": 32,
+ "material": "겉감 폴리에스터 100% (플리스), 안감 폴리 80 면 20. 밴딩 허리 + 스트링, 밑단 스트링",
+ "note": "판매처 표기 오차 ±1~3cm. 모델 167cm FREE 착용. 허벅지단면·밑위 표기 없음",
+ "details": {"pockets": {"top_cm": 5.5, "len_cm": 16, "in_cm": 1.5, "bulge_cm": 2.0, "rgb": [0.03, 0.04, 0.09]},
+             "band_lining": [0.02, 0.02, 0.025], "hem_cord": true},
+ "sizes": {"FREE": {"총장": 103, "허리단면": 33, "엉덩이단면": 56, "밑단단면": 26}}}

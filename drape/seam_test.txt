@@ -1,0 +1,21 @@
+seam 8 Traceback (most recent call last):
+seam 8 ModuleNotFoundError: No module named 'scipy'
+seam 8 Traceback (most recent call last):
+seam 8 FileNotFoundError: [Errno 2] No such file or directory: 'drape/out_den_sb8/draped.npz'
+seam 8 FileNotFoundError: [Errno 2] No such file or directory: 'drape/out_den_sb8/draped.npz'
+seam 8 Traceback (most recent call last):
+seam 8 FileNotFoundError: [Errno 2] No such file or directory: 'drape/out_den_sb8/front.png'
+seam 20 Traceback (most recent call last):
+seam 20 ModuleNotFoundError: No module named 'scipy'
+seam 20 Traceback (most recent call last):
+seam 20 FileNotFoundError: [Errno 2] No such file or directory: 'drape/out_den_sb20/draped.npz'
+seam 20 FileNotFoundError: [Errno 2] No such file or directory: 'drape/out_den_sb20/draped.npz'
+seam 20 Traceback (most recent call last):
+seam 20 FileNotFoundError: [Errno 2] No such file or directory: 'drape/out_den_sb20/front.png'
+t7i z0.65 20.5x18.7 z0.5 19.3x15.7 z0.35 19.9x14.4
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "C:\Users\rlaal\AppData\Local\hermes\hermes-agent\venv\Lib\site-packages\numpy\lib\_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'drape/out_den_sb8/draped.npz'

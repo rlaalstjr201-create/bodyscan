@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>검사용 6방향</title>
+<!-- sheet.html?m=<viewer name>[&z=1.05][&d=1.9]: one garment from six fixed sides on one page, for the look-over that
+     comes after quality_gate.py passes and before anyone is shown the garment (drape/HARNESS.md, "Process") -->
+<style>html,body{height:100%}body{margin:0;overflow:hidden;background:#ddd;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,50vh);gap:2px}
+iframe{border:0;width:100%;height:100%}div{position:relative}span{position:absolute;right:6px;top:4px;font:12px sans-serif;background:#fff8;padding:1px 5px}</style>
+<body><script>
+const q=new URLSearchParams(location.search),m=q.get("m"),z=q.get("z")||"1.05",d=q.get("d")||"1.9";
+for(const [name,az,el] of [["앞",0,5],["오른쪽 옆",90,5],["뒤",180,5],["왼쪽 옆",270,5],["앞 위(목·어깨)",20,40],["뒤 위(목·어깨)",200,40]]){
+  const c=document.createElement("div");c.innerHTML=`<iframe src="${m}.html#t=0,${el>20?1.25:z},0&az=${az}&el=${el}&d=${el>20?1.2:d}&ui=0"></iframe><span>${name}</span>`;document.body.append(c);}
+</script>

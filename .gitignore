@@ -1,0 +1,38 @@
+# Code and notes only. Left out on purpose:
+#   runs/, data/, data_ext/, calib/, scratch_*  body scans and photos of people (personal)
+#   products/                                   shop photos and page text (not ours to republish)
+#   viewer/*.html except sheet.html             built pages carry the body mesh and product textures
+#   drape/out_*, *.npz, *.blend, *.log          build outputs
+#   models/, model/, third_party/, .pylib*      downloaded weights and libraries (see README for where they come from)
+/runs/
+/data/
+/data_ext/
+/calib/
+/scratch_*
+/products/
+/models/
+/model/
+/third_party/
+/.pylib*/
+/anny_probe/
+/viewer/*
+!/viewer/sheet.html
+/drape/out_*
+/drape/tests/
+*.npz
+*.npy
+*.blend
+*.blend1
+*.log
+*.png
+*.jpg
+*.jpeg
+*.whl
+__pycache__/
+*.pyc
+.claude/
+inventory.json
+keys.env
+.env
+# full texts of papers (not ours to republish)
+*_본문.md

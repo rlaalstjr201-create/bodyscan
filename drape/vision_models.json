@@ -1,0 +1,133 @@
+{
+ "models": [],
+ "results": {
+  "gemini:gemini-3.5-flash": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 0.27,
+    "mc_vneck:v_inner_apex": 0.45,
+    "mc_vneck:v_outer_apex": 0.46,
+    "mc_vneck:hem_rib_top_center": 0.09,
+    "mc_vneck:hem_bottom_center": 0.23,
+    "mc_vneck:left_cuff_outer": 0.2,
+    "mc_vneck:left_cuff_inner": 0.98,
+    "mc_vneck:left_cuff_rib_top": 0.96
+   },
+   "seconds": 62,
+   "date": "2026-12-11"
+  },
+  "gemini:gemini-3.8-flash": {
+   "pass": false,
+   "errors_cm": {
+    "products\\mc_vneck\\landmarks_truth.json": "error: Gemini 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in "
+   },
+   "seconds": 69,
+   "date": "2026-12-11"
+  },
+  "gemini:gemini-3.5-flash-lite": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 1.01,
+    "mc_vneck:v_inner_apex": 12.38,
+    "mc_vneck:v_outer_apex": 2.5,
+    "mc_vneck:hem_rib_top_center": 0.23,
+    "mc_vneck:hem_bottom_center": 0.75,
+    "mc_vneck:left_cuff_outer": 9.12,
+    "mc_vneck:left_cuff_inner": 5.93,
+    "mc_vneck:left_cuff_rib_top": 1.29
+   },
+   "seconds": 67,
+   "date": "2026-12-11"
+  },
+  "gemini:gemma-4-26b-a4b-it": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 2.15,
+    "mc_vneck:v_inner_apex": 3.53,
+    "mc_vneck:v_outer_apex": 2.98,
+    "mc_vneck:hem_rib_top_center": 0.34,
+    "mc_vneck:hem_bottom_center": 0.64,
+    "mc_vneck:left_cuff_outer": 1.37,
+    "mc_vneck:left_cuff_inner": 4.2,
+    "mc_vneck:left_cuff_rib_top": 0.96
+   },
+   "seconds": 8,
+   "date": "2026-12-11"
+  },
+  "gemini:gemma-4-31b-it": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 1.63,
+    "mc_vneck:v_inner_apex": 1.4,
+    "mc_vneck:v_outer_apex": 2.41,
+    "mc_vneck:hem_rib_top_center": 0.32,
+    "mc_vneck:hem_bottom_center": 0.53,
+    "mc_vneck:left_cuff_outer": 1.16,
+    "mc_vneck:left_cuff_inner": 0.26,
+    "mc_vneck:left_cuff_rib_top": 2.25
+   },
+   "seconds": 67,
+   "date": "2026-12-11"
+  },
+  "groq:qwen/qwen3.8-27b": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 9.65,
+    "mc_vneck:v_inner_apex": 14.52,
+    "mc_vneck:v_outer_apex": 16.01,
+    "mc_vneck:hem_rib_top_center": 13.89,
+    "mc_vneck:hem_bottom_center": 14.4,
+    "mc_vneck:left_cuff_outer": 8.27,
+    "mc_vneck:left_cuff_inner": 11.41,
+    "mc_vneck:left_cuff_rib_top": 6.99
+   },
+   "seconds": 2,
+   "date": "2026-12-11"
+  },
+  "cloudflare:@cf/meta/llama-4-scout-17b-16e-instruct": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 16.44,
+    "mc_vneck:v_inner_apex": 14.59,
+    "mc_vneck:v_outer_apex": 25.01,
+    "mc_vneck:hem_rib_top_center": 5.75,
+    "mc_vneck:hem_bottom_center": 1.19,
+    "mc_vneck:left_cuff_outer": 65.41,
+    "mc_vneck:left_cuff_inner": 66.47,
+    "mc_vneck:left_cuff_rib_top": 59.23
+   },
+   "seconds": 6,
+   "date": "2026-12-11"
+  },
+  "cloudflare:@cf/qwen/qwen3.8-27b": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 0.78,
+    "mc_vneck:v_inner_apex": 0.62,
+    "mc_vneck:v_outer_apex": 0.46,
+    "mc_vneck:hem_rib_top_center": 0.12,
+    "mc_vneck:hem_bottom_center": 0.31,
+    "mc_vneck:left_cuff_outer": 0.21,
+    "mc_vneck:left_cuff_inner": 0.16,
+    "mc_vneck:left_cuff_rib_top": 0.37
+   },
+   "seconds": 26,
+   "date": "2026-12-11"
+  },
+  "cloudflare:@cf/google/gemma-4-26b-a4b-it": {
+   "pass": false,
+   "errors_cm": {
+    "mc_vneck:hps_left": 2.13,
+    "mc_vneck:v_inner_apex": 5.4,
+    "mc_vneck:v_outer_apex": 0.55,
+    "mc_vneck:hem_rib_top_center": 0.12,
+    "mc_vneck:hem_bottom_center": 0.25,
+    "mc_vneck:left_cuff_outer": 1.48,
+    "mc_vneck:left_cuff_inner": 0.79,
+    "mc_vneck:left_cuff_rib_top": 2.58
+   },
+   "seconds": 32,
+   "date": "2026-12-11"
+  }
+ }
+}
