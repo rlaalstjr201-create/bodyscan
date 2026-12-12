@@ -1,0 +1,3 @@
+#!/bin/sh
+# evidence gate: see gates.py
+exec python gates.py commit
