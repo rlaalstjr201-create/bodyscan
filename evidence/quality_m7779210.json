@@ -1,0 +1,94 @@
+{
+ "pass": true,
+ "checks": {
+  "stretch": {
+   "value": 7.0,
+   "limit": 10.0,
+   "where": "(-0.24, -0.14, 0.83) right_sleeve_b 34 %"
+  },
+  "shear": {
+   "value": 2.4,
+   "limit": 5.0,
+   "where": "below the limit the cloth behaves like paper: flat facets"
+  },
+  "turned_up": {
+   "value": 0.0,
+   "limit": 5.0,
+   "where": ""
+  },
+  "crossing": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "seam_open": {
+   "value": 0.0,
+   "limit": 0.1,
+   "where": "(-0.00, +0.12, 0.79) left_btorso"
+  },
+  "off_body": {
+   "value": 7.7,
+   "limit": 15.0,
+   "where": "(+0.13, +0.12, 1.02) left_btorso"
+  },
+  "in_body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "crease": {
+   "value": 0.06,
+   "limit": 0.5,
+   "where": "(-0.17, +0.09, 1.00) right_sleeve_b 139 deg"
+  },
+  "seam_fold": {
+   "value": 19.7,
+   "limit": 40.0,
+   "where": "(+0.13, +0.03, 1.06) left_btorso 114 deg"
+  },
+  "spike": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "notch": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "tex_stretch": {
+   "value": 0.0,
+   "limit": 3.0,
+   "where": ""
+  },
+  "tex_shade": {
+   "value": 1.6,
+   "limit": 6.0,
+   "where": "(+0.14, -0.06, 1.18) left_ftorso 77"
+  },
+  "tex_stain": {
+   "value": 0.4,
+   "limit": 1.0,
+   "where": "(+0.13, -0.07, 1.18) left_ftorso 84"
+  },
+  "size": {
+   "value": 0.3,
+   "limit": 1.0,
+   "where": "neck depth: 16.7 cut, 16.4 on the chart"
+  },
+  "fabric": {
+   "value": 0,
+   "limit": 0,
+   "where": "WOOL-MILANO"
+  },
+  "body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  }
+ },
+ "garment": "060182e5e67b55f7",
+ "code": "013c49c88c8a61aa",
+ "body": "runs/model160t_s_down/fitted.npz",
+ "when": "2026-12-14 01:32"
+}

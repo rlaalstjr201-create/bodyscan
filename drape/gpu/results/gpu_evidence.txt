@@ -1,0 +1,280 @@
+== FAULT= test 0
+*** Solver finished ***
+* SL_toi: 1
+> line_search...3 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+------ error reduction step ------
+> asm_elastic...0 msec
+> asm_copy...0 msec
+> asm_strainlimit...0 msec
+* dyn_consumed: 0
+> asm_contact...2 msec
+* num_contact: 0
+> matrix_assembly...3 msec
+> asm_dirichlet...0 msec
+> linsolve...12 msec
+* iter: 146
+* reresid: 9.669e-04
+* max_dx: 1.025e-05
+* toi_recale: 1
+> aabb_update...1 msec
+* SL_toi: 1
+> line_search...2 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+> aabb_update...1 msec
+> check_intersection...6 msec
+* toi_advanced: 1
+* newton_steps: 1
+* final_dt: 9.999e-03
+===== advance: 53 msec =====
+[2026-12-12 19:25:25] GPU SM Clock: 1575
+300 MHz
+[2026-12-12 19:25:25] simulation finished, not saving state...
+36 s, 19814 points
+hang0thread: grew 1.93 %, should 1.93 % 
+hang0bias: grew 2.82 %, should 3.00 % 
+pulled0: grew 2.94 %, should 3.00 % 
+hang1thread: grew 2.61 %, should 2.61 % 
+hang1bias: grew 2.87 %, should 3.00 % 
+pulled1: grew 2.89 %, should 3.00 % 
+hang2thread: grew 2.63 %, should 2.63 % 
+hang2bias: grew 2.87 %, should 3.00 % 
+pulled2: grew 2.87 %, should 3.00 % 
+cant0: droops 19.9 deg, should 19.8 
+cant1: droops 48.2 deg, should 49.5 
+cant2: droops 31.3 deg, should 34.0 
+cant3: droops 39.7 deg, should 43.1 
+COT-0037: drape coefficient 55, published 49
+SED-1024: drape coefficient 32, published 30
+SED-1044: drape coefficient 47, published 42
+SED-1026: drape coefficient 64, published 55
+SED-1027: drape coefficient 50, published 47
+discs: mean error +5, mean |error| 5 points, worst 9
+PASS
+EVIDENCE 679e923de9e02e66 test 0 none PASS
+== FAULT= test 1
+*** Solver finished ***
+* SL_toi: 1
+> line_search...2 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+------ error reduction step ------
+> asm_elastic...0 msec
+> asm_copy...0 msec
+> asm_strainlimit...0 msec
+* dyn_consumed: 0
+> asm_contact...2 msec
+* num_contact: 0
+> matrix_assembly...3 msec
+> asm_dirichlet...0 msec
+> linsolve...9 msec
+* iter: 108
+* reresid: 9.283e-04
+* max_dx: 4.573e-06
+* toi_recale: 1
+> aabb_update...1 msec
+* SL_toi: 1
+> line_search...2 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+> aabb_update...1 msec
+> check_intersection...6 msec
+* toi_advanced: 1
+* newton_steps: 1
+* final_dt: 9.999e-03
+===== advance: 48 msec =====
+[2026-12-12 19:26:01] GPU SM Clock: 1530
+300 MHz
+[2026-12-12 19:26:01] simulation finished, not saving state...
+36 s, 18911 points
+hang0thread: grew 2.65 %, should 2.65 % 
+hang0bias: grew 2.87 %, should 3.00 % 
+pulled0: grew 2.92 %, should 3.00 % 
+hang1thread: grew 2.09 %, should 2.09 % 
+hang1bias: grew 2.84 %, should 3.00 % 
+pulled1: grew 2.89 %, should 3.00 % 
+hang2thread: grew 1.68 %, should 1.68 % 
+hang2bias: grew 2.79 %, should 3.00 % 
+pulled2: grew 2.91 %, should 3.00 % 
+cant0: droops 45.8 deg, should 47.1 
+cant1: droops 23.2 deg, should 23.3 
+cant2: droops 25.6 deg, should 28.0 
+cant3: droops 33.4 deg, should 36.4 
+COT-0037: drape coefficient 55, published 49
+SED-1024: drape coefficient 32, published 30
+SED-1044: drape coefficient 47, published 42
+SED-1026: drape coefficient 64, published 55
+SED-1027: drape coefficient 50, published 47
+discs: mean error +5, mean |error| 5 points, worst 9
+PASS
+EVIDENCE 679e923de9e02e66 test 1 none PASS
+== FAULT=bend test 0
+*** Solver finished ***
+* SL_toi: 1
+> line_search...3 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+------ error reduction step ------
+> asm_elastic...0 msec
+> asm_copy...0 msec
+> asm_strainlimit...0 msec
+* dyn_consumed: 0
+> asm_contact...2 msec
+* num_contact: 0
+> matrix_assembly...3 msec
+> asm_dirichlet...0 msec
+> linsolve...8 msec
+* iter: 94
+* reresid: 9.634e-04
+* max_dx: 2.466e-06
+* toi_recale: 1
+> aabb_update...1 msec
+* SL_toi: 1
+> line_search...3 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+> aabb_update...1 msec
+> check_intersection...6 msec
+* toi_advanced: 1
+* newton_steps: 1
+* final_dt: 9.999e-03
+===== advance: 49 msec =====
+[2026-12-12 19:26:32] GPU SM Clock: 1515
+300 MHz
+[2026-12-12 19:26:32] simulation finished, not saving state...
+30 s, 19814 points
+hang0thread: grew 1.93 %, should 1.93 % 
+hang0bias: grew 2.82 %, should 3.00 % 
+pulled0: grew 2.95 %, should 3.00 % 
+hang1thread: grew 2.61 %, should 2.61 % 
+hang1bias: grew 2.87 %, should 3.00 % 
+pulled1: grew 2.88 %, should 3.00 % 
+hang2thread: grew 2.63 %, should 2.63 % 
+hang2bias: grew 2.87 %, should 3.00 % 
+pulled2: grew 2.87 %, should 3.00 % 
+cant0: droops 2.7 deg, should 19.8   FAIL
+cant1: droops 9.2 deg, should 49.5   FAIL
+cant2: droops 4.6 deg, should 34.0   FAIL
+cant3: droops 6.5 deg, should 43.1   FAIL
+COT-0037: drape coefficient 92, published 49
+SED-1024: drape coefficient 80, published 30
+SED-1044: drape coefficient 90, published 42
+SED-1026: drape coefficient 94, published 55
+SED-1027: drape coefficient 90, published 47
+discs: mean error +45, mean |error| 45 points, worst 50
+FAIL cant0, cant1, cant2, cant3, discs
+EVIDENCE 679e923de9e02e66 test 0 bend FAIL
+== FAULT=stretch test 0
+*** Solver finished ***
+* SL_toi: 1
+> line_search...3 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+------ error reduction step ------
+> asm_elastic...0 msec
+> asm_copy...0 msec
+> asm_strainlimit...0 msec
+* dyn_consumed: 0
+> asm_contact...2 msec
+* num_contact: 0
+> matrix_assembly...3 msec
+> asm_dirichlet...0 msec
+> linsolve...7 msec
+* iter: 85
+* reresid: 9.668e-04
+* max_dx: 3.710e-06
+* toi_recale: 1
+> aabb_update...1 msec
+* SL_toi: 1
+> line_search...3 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+> aabb_update...1 msec
+> check_intersection...6 msec
+* toi_advanced: 1
+* newton_steps: 1
+* final_dt: 9.999e-03
+===== advance: 45 msec =====
+[2026-12-12 19:27:13] GPU SM Clock: 1485
+300 MHz
+[2026-12-12 19:27:13] simulation finished, not saving state...
+40 s, 19814 points
+hang0thread: grew 0.64 %, should 1.93 %   FAIL
+hang0bias: grew 0.97 %, should 3.00 %   FAIL
+pulled0: grew 1.04 %, should 3.00 %   FAIL
+hang1thread: grew 0.87 %, should 2.61 %   FAIL
+hang1bias: grew 0.98 %, should 3.00 %   FAIL
+pulled1: grew 0.98 %, should 3.00 %   FAIL
+hang2thread: grew 0.88 %, should 2.63 %   FAIL
+hang2bias: grew 0.98 %, should 3.00 %   FAIL
+pulled2: grew 0.98 %, should 3.00 %   FAIL
+cant0: droops 19.9 deg, should 19.8 
+cant1: droops 48.0 deg, should 49.5 
+cant2: droops 31.2 deg, should 34.0 
+cant3: droops 39.7 deg, should 43.1 
+COT-0037: drape coefficient 58, published 49
+SED-1024: drape coefficient 38, published 30
+SED-1044: drape coefficient 50, published 42
+SED-1026: drape coefficient 70, published 55
+SED-1027: drape coefficient 54, published 47
+discs: mean error +10, mean |error| 10 points, worst 15
+FAIL hang0thread, hang0bias, pulled0, hang1thread, hang1bias, pulled1, hang2thread, hang2bias, pulled2
+EVIDENCE 679e923de9e02e66 test 0 stretch FAIL
+== FAULT=rest test 0
+*** Solver finished ***
+* SL_toi: 1
+> line_search...3 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+------ error reduction step ------
+> asm_elastic...0 msec
+> asm_copy...0 msec
+> asm_strainlimit...0 msec
+* dyn_consumed: 0
+> asm_contact...2 msec
+* num_contact: 0
+> matrix_assembly...3 msec
+> asm_dirichlet...0 msec
+> linsolve...12 msec
+* iter: 146
+* reresid: 9.681e-04
+* max_dx: 1.021e-05
+* toi_recale: 1
+> aabb_update...1 msec
+* SL_toi: 1
+> line_search...3 msec
+* toi: 1
+* toi_advanced: 1.00e+00
+> aabb_update...1 msec
+> check_intersection...6 msec
+* toi_advanced: 1
+* newton_steps: 1
+* final_dt: 9.999e-03
+===== advance: 56 msec =====
+[2026-12-12 19:27:51] GPU SM Clock: 1425
+300 MHz
+[2026-12-12 19:27:51] simulation finished, not saving state...
+37 s, 19814 points
+hang0thread: grew 1.93 %, should 1.93 % 
+hang0bias: grew 2.82 %, should 3.00 % 
+pulled0: grew 15.52 %, should 3.00 %   FAIL
+hang1thread: grew 2.61 %, should 2.61 % 
+hang1bias: grew 2.87 %, should 3.00 % 
+pulled1: grew 15.58 %, should 3.00 %   FAIL
+hang2thread: grew 2.63 %, should 2.63 % 
+hang2bias: grew 2.87 %, should 3.00 % 
+pulled2: grew 15.58 %, should 3.00 %   FAIL
+cant0: droops 19.9 deg, should 19.8 
+cant1: droops 48.2 deg, should 49.5 
+cant2: droops 31.3 deg, should 34.0 
+cant3: droops 39.7 deg, should 43.1 
+COT-0037: drape coefficient 55, published 49
+SED-1024: drape coefficient 32, published 30
+SED-1044: drape coefficient 47, published 42
+SED-1026: drape coefficient 64, published 55
+SED-1027: drape coefficient 50, published 47
+discs: mean error +5, mean |error| 5 points, worst 9
+FAIL pulled0, pulled1, pulled2
+EVIDENCE 679e923de9e02e66 test 0 rest FAIL

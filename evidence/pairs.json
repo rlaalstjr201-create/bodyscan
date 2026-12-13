@@ -1,0 +1,453 @@
+[
+ {
+  "when": "2026-12-13 16:56",
+  "name": "m6238769",
+  "won": 3,
+  "lost": 3,
+  "same": 0,
+  "new": [
+   "left",
+   "left",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "left",
+   "judge": "sonnet"
+  }
+ },
+ {
+  "when": "2026-12-13 16:56",
+  "name": "m6238769",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "left",
+   "left",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "left",
+   "judge": "opus"
+  }
+ },
+ {
+  "when": "2026-12-13 16:56",
+  "name": "m7779210",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "right",
+   "3": "left",
+   "4": "right",
+   "5": "left",
+   "6": "left",
+   "judge": "sonnet"
+  }
+ },
+ {
+  "when": "2026-12-13 16:56",
+  "name": "m7779210",
+  "won": 2,
+  "lost": 4,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "right",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "left",
+   "judge": "opus"
+  }
+ },
+ {
+  "when": "2026-12-13 17:05",
+  "name": "m7779210",
+  "won": 5,
+  "lost": 1,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "right",
+   "judge": "opus"
+  }
+ },
+ {
+  "when": "2026-12-13 17:05",
+  "name": "m7779210",
+  "won": 5,
+  "lost": 1,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "right",
+   "3": "right",
+   "4": "right",
+   "5": "right",
+   "6": "right",
+   "judge": "sonnet"
+  }
+ },
+ {
+  "when": "2026-12-13 17:19",
+  "name": "m7779210",
+  "won": 4,
+  "lost": 1,
+  "same": 1,
+  "new": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "right",
+   "3": "right",
+   "4": "right",
+   "5": "right",
+   "6": "same",
+   "judge": "opus"
+  }
+ },
+ {
+  "when": "2026-12-13 17:19",
+  "name": "m7779210",
+  "won": 1,
+  "lost": 4,
+  "same": 1,
+  "new": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "same",
+   "5": "left",
+   "6": "right",
+   "judge": "sonnet"
+  }
+ },
+ {
+  "when": "2026-12-13 17:19",
+  "name": "m6238769",
+  "won": 1,
+  "lost": 3,
+  "same": 2,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "same",
+   "3": "right",
+   "4": "same",
+   "5": "right",
+   "6": "right",
+   "judge": "opus"
+  }
+ },
+ {
+  "when": "2026-12-13 17:19",
+  "name": "m6238769",
+  "won": 3,
+  "lost": 1,
+  "same": 2,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "same",
+   "3": "left",
+   "4": "same",
+   "5": "left",
+   "6": "left",
+   "judge": "sonnet"
+  }
+ },
+ {
+  "when": "2026-12-13 17:41",
+  "name": "m7779210",
+  "won": 0,
+  "lost": 0,
+  "same": 6,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "1": "same",
+   "2": "same",
+   "3": "same",
+   "4": "same",
+   "5": "same",
+   "6": "same",
+   "judge": "opus"
+  }
+ },
+ {
+  "when": "2026-12-13 17:41",
+  "name": "m7779210",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "left",
+   "5": "left",
+   "6": "left",
+   "judge": "sonnet"
+  }
+ },
+ {
+  "when": "2026-12-13 17:41",
+  "name": "m6238769",
+  "won": 2,
+  "lost": 4,
+  "same": 0,
+  "new": [
+   "left",
+   "left",
+   "right",
+   "right",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "left",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "right",
+   "judge": "opus"
+  }
+ },
+ {
+  "when": "2026-12-13 17:41",
+  "name": "m6238769",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "left",
+   "left",
+   "right",
+   "right",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "left",
+   "5": "left",
+   "6": "left",
+   "judge": "sonnet"
+  }
+ },
+ {
+  "when": "2026-12-13 18:40",
+  "name": "m7779210",
+  "won": 5,
+  "lost": 1,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "right",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "left"
+  }
+ },
+ {
+  "when": "2026-12-13 18:40",
+  "name": "m6238769",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "right"
+  }
+ },
+ {
+  "when": "2026-12-13 18:47",
+  "name": "m6238769",
+  "won": 2,
+  "lost": 0,
+  "same": 4,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "1": "same",
+   "2": "same",
+   "3": "left",
+   "4": "same",
+   "5": "same",
+   "6": "right"
+  }
+ },
+ {
+  "when": "2026-12-13 18:53",
+  "name": "m6238769",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "1": "right",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "right"
+  }
+ },
+ {
+  "when": "2026-12-13 19:00",
+  "name": "m7779210",
+  "won": 3,
+  "lost": 3,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "right",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "1": "left",
+   "2": "right",
+   "3": "right",
+   "4": "right",
+   "5": "left",
+   "6": "right"
+  }
+ }
+]

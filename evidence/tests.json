@@ -1,0 +1,154 @@
+{
+ "code": "8254d3cda26686f8",
+ "when": "2026-12-14 01:38",
+ "tests": {
+  "gpu/test_garment_steps.py 0": {
+   "ok": true,
+   "tail": "nds, 242 points moved, by up to 2.0 mm\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nweld: 0 rounds, 0 points moved, by up to 0.0 mm\nweld: 5 rounds, 69 points moved, by up to 56.6 mm\nweld: 13 rounds, 37 points moved, by up to 12.0 mm\nweld: 4 rounds, 244 points moved, by up to 3.0 mm\nPASS"
+  },
+  "gpu/test_garment_steps.py 1": {
+   "ok": true,
+   "tail": "ounds, 242 points moved, by up to 2.0 mm\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nweld: 0 rounds, 0 points moved, by up to 0.0 mm\nweld: 3 rounds, 37 points moved, by up to 44.9 mm\nweld: 5 rounds, 19 points moved, by up to 4.0 mm\nweld: 3 rounds, 242 points moved, by up to 2.0 mm\nPASS"
+  },
+  "gpu/test_import_result.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_gates.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_quality_gate.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_quality_gate.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_gate_program.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_gate_program.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_garment_box.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_garment_box.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_flat_texture.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_flat_texture.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_cloth_pieces.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_cloth_pieces.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_make_tee.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_make_tee.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_size_chain.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_weld.py": {
+   "ok": true,
+   "tail": "120/120 pass"
+  },
+  "test_loop_subdivide.py": {
+   "ok": true,
+   "tail": "ond Loop's rule: old points -0.0000 cm, new points 0.0000 cm\n(1) welded groups spread after smoothing: 0.0000 cm\n(1b) new seam points spread: 0.0000 cm\n(2) old points' uv change: 0.00e+00\n(3) old points moved: median 0.08, max 0.39 cm (limit: one edge, 3.4 cm)\n(5) 3 sharp corners moved at most 0.0000 cm\n(4) faces 1270 -> 5080\n(7) beyond Loop's rule: old points -0.0000 cm, new points 0.0000 cm\nPASS"
+  },
+  "test_relax_seams.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_open_sky.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_turned_edge.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_stand_out.py": {
+   "ok": true,
+   "tail": "x: the new one won 4 views, lost 0, 2 alike\nx: the new one won 2 views, lost 3, 1 alike\nx: the new one won 2 views, lost 1, 3 alike\nx: the new one won 1 views, lost 3, 2 alike\nx: the new one won 2 views, lost 1, 3 alike\nx: the new one won 1 views, lost 3, 2 alike\nx: the new one won 2 views, lost 2, 2 alike\nx: the new one won 2 views, lost 1, 3 alike\nx: the new one won 3 views, lost 0, 3 alike\nPASS"
+  },
+  "test_stand_out.py 1": {
+   "ok": true,
+   "tail": "x: the new one won 1 views, lost 1, 4 alike\nx: the new one won 3 views, lost 1, 2 alike\nx: the new one won 3 views, lost 1, 2 alike\nx: the new one won 3 views, lost 1, 2 alike\nx: the new one won 2 views, lost 3, 1 alike\nx: the new one won 2 views, lost 3, 1 alike\nx: the new one won 3 views, lost 1, 2 alike\nx: the new one won 1 views, lost 4, 1 alike\nx: the new one won 3 views, lost 1, 2 alike\nPASS"
+  },
+  "test_smooth_body.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_smooth_body.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_sample_edge.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_rib_edge.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_inside_triangles.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_product_build.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_truth_points.py": {
+   "ok": true,
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
+  },
+  "test_dress_body.py": {
+   "ok": true,
+   "tail": "40/40 passed"
+  },
+  "test_outline.py": {
+   "ok": true,
+   "tail": "200/200 passed"
+  },
+  "test_rest_align.py": {
+   "ok": true,
+   "tail": "200 cases, 0 failing"
+  },
+  "test_slice_centre.py": {
+   "ok": true,
+   "tail": "300 cases, 0 failing"
+  },
+  "test_details.py": {
+   "ok": true,
+   "tail": "200 cases, 0 failing"
+  },
+  "test_walk.py": {
+   "ok": true,
+   "tail": "400 cases, 0 failing"
+  }
+ }
+}

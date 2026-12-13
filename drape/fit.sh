@@ -27,16 +27,17 @@
 #   runs/proxy167_am30, so the sleeve's under-arm seam can close in free space below the arm), then the body moves
 #   through BODY_MID (runs/proxy167) to BODY_DOWN (runs/proxy167_down, arms at the sides).
 #   Several bodies at once: drape/fit_bodies.sh.
+set -o pipefail      # a step that crashes before `| tail` or `| grep` fails its stage: it ended in 0 and the mesh of the size before was dressed (code review, 2026-12-13)
 chart=$1; size=$2; name=$3; shift 3
 for kv in "$@"; do export "$kv"; done
 BODY=${BODY:-runs/proxy167_am30}; BODY_MID=${BODY_MID:-runs/proxy167}; BODY_DOWN=${BODY_DOWN:-runs/proxy167_down}; COLOR=${COLOR:-0.93,0.85,0.45}
-BL="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; o=drape/out_${OUT:-$name}; mkdir -p $o; export PYTHONPATH=.pylib
+BL="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}"; o=drape/out_${OUT:-$name}; mkdir -p $o; export PYTHONPATH=.pylib
 T=$o/timing.txt; echo "== $(date '+%F %T') $chart $size $*" >> $T
 # SHOES=auto: shoes made for this body (make_shoe.py, 3 cm sole), the cloth collides with them and they are rendered.
 # Trousers that reach the floor break over the shoes as in the product photos (2026-12-10, OHESHIO denim).
 if [ "${SHOES:-}" = auto ]; then
   export SHOES=drape/shoes_$(basename $BODY_DOWN)_${SHOE_STYLE:-}${SOLE_MM:-30}.npz      # made from the final pose
-  [ -f $SHOES ] || SHOE_STYLE=${SHOE_STYLE:-} python drape/make_shoe.py $BODY_DOWN $SHOES ${SOLE_MM:-30} | tail -1
+  [ -f $SHOES ] || SHOE_STYLE=${SHOE_STYLE:-} python drape/make_shoe.py $BODY_DOWN $SHOES ${SOLE_MM:-30} | tail -1 || exit 1
 fi
 [ -n "${SHOES:-}" ] && export START_LIFT_CM=${START_LIFT_CM:-9}     # trousers start clear of the shoes (prep_panels.py)
 stage() { local n=$1; shift; local t0=$(date +%s%N); "$@"; local rc=$?; local d=$(( ($(date +%s%N) - t0) / 100000000 )); printf "%-8s %4d.%d s\n" $n $((d / 10)) $((d % 10)) | tee -a $T; return $rc; }
@@ -99,19 +100,19 @@ if [ "$KIND" = bottom ]; then
 else
   measure_kind() { python drape/measure_drape.py $o/draped.npz $BODY_DOWN/fitted.npz 2>&1 | grep -E "neck edge|hem:|left cuff|widest"; }
 fi
-[ "$KIND" = bottom ] || pattern() { SLEEVE_OPEN=$(get 소매통단면 19.5) python drape/make_tee.py std $chart $size $name | grep -E "^measure|Error|Traceback"; }
+[ "$KIND" = bottom ] || pattern() { SLEEVE_OPEN=$(get 소매통단면 19.5) python drape/make_tee.py std $chart $size $name | grep -E "^measure|^WARNING|Error|Traceback"; }
 [ "$KIND" = bottom ] || tri() { python drape/prep_tee.py runs/proxy167_am30 $name $(get 어깨너비 0) | tail -1; }
-HEM_RIB=$(rib 밑단립 밑단단면); CUFF_RIB=$(rib 소매립 소매통단면)
+HEM_RIB=$(rib 밑단립 밑단단면) || exit 1; CUFF_RIB=$(rib 소매립 소매통단면) || exit 1      # a rib the chart cannot place was dropped without a word (code review, 2026-12-14)
 [ "$KIND" = bottom ] || key="$BODY $BODY_MID $BODY_DOWN hem=$HEM_RIB cuff=$CUFF_RIB hold=${CUFF_HOLD:-1} stretch=${CUFF_STRETCH:-1} clear=${CLEAR:-} top=${TOP_CLEAR:-}"
 [ "$KIND" = bottom ] || box() { HEM_RIB=$HEM_RIB CUFF_RIB=$CUFF_RIB POSES="$BODY_MID/fitted.npz;$BODY_DOWN/fitted.npz" BOX_OUT=$o/box_mesh.npz python drape/prep_tee_box.py $BODY $name \
           | grep -E "reversed|dropped|raised|pushed|^cuff|^start|RIB|Error|Traceback" && echo "$key" > $o/box_mesh.key; }
 sim() { env BODY_THICK=${BODY_THICK:-0.001} CLOTH_DIST=${CLOTH_DIST:-0.002} BODY_FRICTION=${BODY_FRICTION:-1} GRAV_FRAMES=20,45 POSE_FRAMES=60,130 QUALITY=${QUALITY:-$([ "${QUICK:-0}" = 1 ] && echo 4 || echo 8)} LOOK=$COLOR "BODY2=$BODY_MID/fitted.npz;$BODY_DOWN/fitted.npz" BEND=${BEND:-10} MASS=${MASS:-0.25} ${COMPRESSION:+COMPRESSION=$COMPRESSION} ${GATHER_COMP:+GATHER_COMP=$GATHER_COMP} ${SELF_COLL:+SELF_COLL=$SELF_COLL} ${SELF_FROM:+SELF_FROM=$SELF_FROM} \
-        "$BL" -b --factory-startup -P drape/sim_blender.py -- $BODY $o/box_mesh.npz "$(pwd -W)/$o" 0 155 2>&1 | grep -E "frame +150 |cuff edge|DONE|Error|Traceback"; }
-measure() { measure_kind
+        "$BL" -b --factory-startup --python-exit-code 1 -P drape/sim_blender.py -- $BODY $o/box_mesh.npz "$(pwd -W)/$o" 0 155 2>&1 | grep -E "frame +150 |cuff edge|DONE|Error|Traceback"; }
+measure() { measure_kind || return 1
             python drape/diag_seams.py $name $o/draped.npz 2>&1 | tail -4; }
 render() { if [ "${FINAL:-0}" = 1 ]; then q="SAMPLES=96 RES=900,1400"; v=front,side,back,photo; else q="SAMPLES=12 RES=450,700"; v=photo; fi
            local det=""; python -c "import json,sys; sys.exit(0 if 'details' in json.load(open(sys.argv[1],encoding='utf-8')) else 1)" $chart && det="DETAILS=$o/box_mesh.npz;$o/draped.npz;$chart"   # sewn details, a named look (denim)
-           env $q ${det:+"$det"} VIEWS=${VIEWS:-$v} "$BL" -b --factory-startup -P drape/render_cycles.py -- $BODY_DOWN/fitted.npz "$(pwd -W)/$o/views" $o/draped.npz:$COLOR 2>&1 | grep -E "Saved|Error|Traceback"; }
+           env $q ${det:+"$det"} VIEWS=${VIEWS:-$v} "$BL" -b --factory-startup --python-exit-code 1 -P drape/render_cycles.py -- $BODY_DOWN/fitted.npz "$(pwd -W)/$o/views" $o/draped.npz:$COLOR 2>&1 | grep -E "Saved|Error|Traceback"; }
 compare() { if [ "${RENDER:-1}" = 0 ]; then a="${PHOTO:+$PHOTO::photo} $o/front.png::front $o/side.png::side"
             else a="${PHOTO:+$PHOTO::photo} $o/views/photo.png::ours"; for w in side back; do [ $o/views/$w.png -nt $o/draped.npz ] && a="$a $o/views/$w.png::$w"; done; fi
             python drape/side_by_side.py $o/compare.png $a; }
@@ -122,6 +123,7 @@ else prep=drape/prep_tee_box.py; src=drape/${name}_mesh.npz
   if stale drape/${name}_mesh.npz drape/$name.json drape/prep_tee.py; then stage tri tri || exit 1; else echo "tri      reused" | tee -a $T; fi; fi
 if stale $o/box_mesh.npz $src $prep || [ "$(cat $o/box_mesh.key 2>/dev/null)" != "$key" ]; then stage mesh box || exit 1
 else echo "mesh     reused" | tee -a $T; fi
-stage sim sim; stage measure measure
-[ "${RENDER:-1}" = 1 ] && stage render render
+[ "${MESH_ONLY:-0}" = 1 ] && exit 0     # MESH_ONLY=1: stop at box_mesh.npz, the cloth is done on the GPU host (drape/gpu/)
+stage sim sim || exit 1; stage measure measure || exit 1
+[ "${RENDER:-1}" = 1 ] && { stage render render || exit 1; }
 stage compare compare

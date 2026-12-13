@@ -1,0 +1,11 @@
+{
+ "_rule": "Measured values only. Never edit a value to make a garment look better or pass quality_gate: change the fabric CHOICE (with evidence from the product page) or the solver (checked by gpu/ppf_tests.py). import_result.py writes the values the garment was made with beside it and quality_gate fails a garment whose values are not these.",
+ "_units": "Ew, Ef, Eb: stretch stiffness along warp/wales, weft/courses and at 45 deg, N/m. Bw, Bf, Bb: NOT the textbook bending rigidity: coefficients of SEDDI's discrete hinge energy (paper section 4, citing Grinspun 2003 and Bridson 2003), same three directions, N m; textbook B = SEDDI_B x these (gpu/ppf_cloth.py). rho: kg/m2. thick: m. dc: drape coefficient of SEDDI's own SIMULATED disc with these values, %, not a lab measurement (corrected 2026-12-12; it had been taken for one).",
+ "_source": "SEDDI / Dominguez-Elvira et al., Eurographics 2024, test fabrics; table in research_notes (소재 조사.md). dc: drape coefficient of its simulated 30 cm disc on an 18 cm support, %",
+ "COT-0037": {"what": "jersey, cotton 100", "Ew": 244, "Ef": 96, "Eb": 112, "Bw": 7.1e-7, "Bf": 5.9e-7, "Bb": 1.17e-06, "rho": 0.146, "thick": 0.00051, "dc": 49},
+ "SED-1024": {"what": "jersey, cotton 95 + elastane", "Ew": 112, "Ef": 73, "Eb": 76, "Bw": 4.5e-7, "Bf": 7.0e-7, "Bb": 4.22e-07, "rho": 0.170, "thick": 0.00048, "dc": 30},
+ "SED-1044": {"what": "jersey, organic cotton 95 + elastane", "Ew": 73, "Ef": 77, "Eb": 48, "Bw": 1.3e-6, "Bf": 1.4e-6, "Bb": 5.88e-07, "rho": 0.174, "thick": 0.00043, "dc": 42},
+ "SED-1026": {"what": "jersey, organic cotton 92 + elastane", "Ew": 119, "Ef": 101, "Eb": 91, "Bw": 8.9e-7, "Bf": 7.7e-6, "Bb": 6.47e-07, "rho": 0.187, "thick": 0.00052, "dc": 55},
+ "SED-1027": {"what": "jersey, organic cotton 92 + elastane", "Ew": 112, "Ef": 112, "Eb": 57, "Bw": 1.2e-6, "Bf": 2.8e-6, "Bb": 7.93e-07, "rho": 0.202, "thick": 0.00054, "dc": 47},
+ "WOOL-MILANO": {"what": "sweater knit, wool 22x2 tex, Milano rib, gauge E12, dry relaxed: Bukhonka et al., Textiles 2026, 6(3), 104, tables 2 and 3 (weight, thickness; bending measured on 3 cm strips, here per m of width, wales then courses: textbook rigidity, so no Bb). Stretch is not in that paper: Ew, Ef, Eb are SED-1027's", "Ew": 112, "Ef": 112, "Eb": 57, "Bw": 1.03e-5, "Bf": 4.8e-6, "rho": 0.315, "thick": 0.00134}
+}

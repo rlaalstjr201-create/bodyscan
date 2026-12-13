@@ -1,0 +1,94 @@
+{
+ "pass": true,
+ "checks": {
+  "stretch": {
+   "value": 6.0,
+   "limit": 10.0,
+   "where": "(-0.20, +0.03, 1.00) right_sleeve_f 18 %"
+  },
+  "shear": {
+   "value": 1.7,
+   "limit": 5.0,
+   "where": "below the limit the cloth behaves like paper: flat facets"
+  },
+  "turned_up": {
+   "value": 0.0,
+   "limit": 5.0,
+   "where": ""
+  },
+  "crossing": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "seam_open": {
+   "value": 0.0,
+   "limit": 0.1,
+   "where": "(-0.01, +0.12, 0.75) left_btorso"
+  },
+  "off_body": {
+   "value": 7.4,
+   "limit": 15.0,
+   "where": "(+0.14, +0.11, 1.02) left_btorso"
+  },
+  "in_body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "crease": {
+   "value": 0.04,
+   "limit": 0.5,
+   "where": "(+0.13, -0.01, 1.04) left_sleeve_b 169 deg"
+  },
+  "seam_fold": {
+   "value": 16.6,
+   "limit": 40.0,
+   "where": "(+0.13, -0.01, 1.04) left_sleeve_b 169 deg"
+  },
+  "spike": {
+   "value": 2,
+   "limit": 0,
+   "where": "(+0.21, -0.04, 1.01) left_sleeve_f"
+  },
+  "notch": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "tex_stretch": {
+   "value": 0.0,
+   "limit": 3.0,
+   "where": ""
+  },
+  "tex_shade": {
+   "value": 1.2,
+   "limit": 6.0,
+   "where": "(-0.00, +0.09, 1.29) left_btorso 12"
+  },
+  "tex_stain": {
+   "value": 0.3,
+   "limit": 1.0,
+   "where": "(-0.02, +0.09, 1.30) right_btorso 10"
+  },
+  "size": {
+   "value": 0.1,
+   "limit": 1.0,
+   "where": "총장: 63.9 cut, 64.0 on the chart"
+  },
+  "fabric": {
+   "value": 0,
+   "limit": 0,
+   "where": "SED-1044"
+  },
+  "body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  }
+ },
+ "garment": "cbf35ad352929b59",
+ "code": "013c49c88c8a61aa",
+ "body": "runs/model160t_s_down/fitted.npz",
+ "when": "2026-12-14 01:32"
+}

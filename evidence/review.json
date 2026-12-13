@@ -1,0 +1,66 @@
+{
+ "code": "8254d3cda26686f8",
+ "reviewers": [
+  "fable (fresh, 2026-12-14; saw the code before the last three fixes, its own four findings confirmed fixed)",
+  "opus (fresh, 2026-12-14; saw every change up to this code)"
+ ],
+ "findings": [
+  {
+   "title": "fit.sh: crashed Blender, measure, shoe and rib steps ended in 0",
+   "proved_by": "both: stand-in programs and real Blender",
+   "fixed": true
+  },
+  {
+   "title": "another garment's page got this garment's mark",
+   "proved_by": "both: the knit drawn as the tee",
+   "fixed": true
+  },
+  {
+   "title": "test_size_chain could not fail for the stage exits",
+   "proved_by": "fable: exits taken out, test passed",
+   "fixed": true
+  },
+  {
+   "title": "make_tee wrote a pattern over 1 cm off the chart",
+   "proved_by": "fable: sample_tee M",
+   "fixed": true
+  },
+  {
+   "title": "thin prints of a hue near the cloth's erased silently",
+   "proved_by": "opus: e2e.py pink",
+   "fixed": true
+  },
+  {
+   "title": "size_off averaged left and right, ignored cuff and neck",
+   "proved_by": "opus: attack.py",
+   "fixed": true
+  },
+  {
+   "title": "false reasons in NOT_RUN",
+   "proved_by": "opus: both ran",
+   "fixed": true
+  },
+  {
+   "title": "test_flat_texture failed at seed 5",
+   "proved_by": "opus",
+   "fixed": true
+  },
+  {
+   "title": "sound A-line tees refused",
+   "proved_by": "opus: sweep.py aline, aline2",
+   "fixed": true
+  },
+  {
+   "title": "a page without the photo texture got the mark",
+   "proved_by": "both",
+   "fixed": true
+  }
+ ],
+ "limits": [
+  "a plain washed charcoal tee is refused as if it had a print (left_out); to be fixed before tees of other colours",
+  "a print of the cloth's own hue, only somewhat darker or lighter, is not told of",
+  "dark purple on burgundy is found only in part",
+  "an arm hole cut 3 to 6 cm deeper than make_tee's is not seen by size_off"
+ ],
+ "when": "2026-12-14 01:39"
+}

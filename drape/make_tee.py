@@ -13,7 +13,7 @@ import yaml
 import garment_fit as GF
 from assets.bodies.body_params import BodyParameters
 from assets.garment_programs.bodice import Shirt
-from prep_panels_lib import panel_outline
+from prep_panels_lib import panel_outline, sample_edge
 
 run, chart, size, out = sys.argv[1:5]
 C = json.load(open(chart, encoding="utf-8"))["sizes"][size]
@@ -147,9 +147,49 @@ if not fresh:
 sv = np.array(pat["panels"]["right_sleeve_f"]["vertices"])
 print("sleeve over-arm", round(float(np.ptp(sv[:, 0])), 1), "opening", round(float(np.ptp(sv[np.abs(sv[:, 0]) < 0.5, 1])), 1),
       "vertices", np.round(sv, 1).tolist())
+# Sleeve cap: how much shorter the sleeve is under the arm than over it. Without one (a rectangle, until 2026-12-12) an arm
+# hanging down has a hand's width of cloth too much in the arm pit: it crumpled there into a lump that looked melted (user).
+# A drop shoulder in knitted cloth has a cap of 5-9 cm on an armhole 25-28 cm deep (musearkstudio.com, a garment factory's
+# table of drop-shoulder against set-in sleeves, read 2026-12-12): the middle of both is taken, not what looks best.
+CAP_SHARE = 7.0 / 26.5
+
+
+def cut_cap(Vs, end, und, ah):
+    """the sleeve's armhole edge from the over-arm fold to the under-arm corner: as long as the body's armhole (ah), the corner
+    CAP_SHARE of it nearer the cuff"""
+    cap = CAP_SHARE * ah; Vs[und] = [Vs[end, 0] - np.sign(Vs[end, 0]) * cap, -np.sqrt(ah ** 2 - cap ** 2)]
+
+
+def join_armhole(pat):
+    """an armhole that GarmentCode cut in two made one again. Where the front and back armhole differ in length (a 2XL: shoulder 52.5, chest 60.5) it sews the
+    last millimetres of the longer one to the other half of the sleeve: a seam no tee has, and the program stopped for want of an armhole (code review, 2026-12-13)"""
+    P_ = pat["panels"]; drop = set(); whole = {}
+    for n, pn in P_.items():
+        es = sorted({x["edge"] for st in pat["stitches"] if len({("sleeve" in y["panel"]) for y in st[:2]}) == 2 for x in st[:2] if x["panel"] == n})
+        if len(es) < 2:
+            continue
+        V = np.array(pn["vertices"], float); E = pn["edges"]; m = set(E[es[0]]["endpoints"]) & set(E[es[1]]["endpoints"]); assert len(es) == 2 and len(m) == 1, f"{n}: the armhole is in {len(es)} pieces that do not meet"; m = m.pop()
+        long_, short = sorted(es, key=lambda k: -np.linalg.norm(np.subtract(*V[E[k]["endpoints"]]))); far = next(k for k in E[short]["endpoints"] if k != m); E[long_]["endpoints"] = [far if k == m else k for k in E[long_]["endpoints"]]; drop.add((n, short)); whole[n] = [k for k in range(len(E)) if k != short]
+        pn["vertices"] = np.delete(V, m, 0).tolist(); pn["edges"] = [E[k] for k in whole[n]]
+        for e in pn["edges"]:
+            e["endpoints"] = [k - (k > m) for k in e["endpoints"]]
+    gone = [st for st in pat["stitches"] if any((x["panel"], x["edge"]) in drop for x in st[:2])]; assert all((x["panel"], x["edge"]) in drop for st in gone for x in st[:2]), "a short piece of the armhole is sewn to a long one"
+    pat["stitches"] = [st for st in pat["stitches"] if st not in gone]
+    for st in pat["stitches"]:
+        for x in st[:2]:
+            if x["panel"] in whole:
+                x["edge"] = whole[x["panel"]].index(x["edge"])
+            if "torso" in x["panel"] and "sleeve" in st[1 - st.index(x)]["panel"]:
+                P_[x["panel"]]["edges"][x["edge"]]["label"] = x["panel"].split("_")[0] + "_armhole"
+    return len(drop) // 2
+
+
+if STD:
+    k_ = join_armhole(pat)
+    if k_:
+        print(f"{k_} armhole(s) that GarmentCode had cut in two joined")
 if STD and "암홀" in C and os.environ.get("TEE_SLEEVE", "1") == "1":   # TEE_SLEEVE=0 keeps GarmentCode's curved shirt sleeve
-    # A drop-shoulder tee's sleeve is a trapezoid: straight armhole edge, as deep as the chart's 암홀, square to the
-    # over-arm seam. GarmentCode's shirt sleeve has a slanted, curved cap and a short under-arm seam (17 cm against
+    # A drop-shoulder tee's sleeve: straight armhole edge, as long as the chart's 암홀, with a low cap. GarmentCode's shirt sleeve has a slanted, curved cap and a short under-arm seam (17 cm against
     # 25.8 on top): cut for a raised arm, so with the arm down the cuff tips outward and the sleeve stands off the arm.
     for n, pn in pat["panels"].items():
         if "sleeve" not in n:
@@ -159,10 +199,71 @@ if STD and "암홀" in C and os.environ.get("TEE_SLEEVE", "1") == "1":   # TEE_S
         cuff = int(np.nonzero(~far & (Vs[:, 1] < -1))[0][0])
         # lengths straight from the chart (GarmentCode's sleeve length stops at 1.15 x arm; a sweatshirt's is longer)
         Vs[end, 0] = np.sign(Vs[end, 0]) * C["소매길이"]
-        Vs[und] = [Vs[end, 0], -C["암홀"]]; Vs[cuff, 1] = -SLEEVE_OPEN
+        cut_cap(Vs, end, und, C["암홀"]); Vs[cuff, 1] = -SLEEVE_OPEN
         pn["vertices"] = Vs.tolist()
         for e in pn["edges"]:
             e.pop("curvature", None)
+def crew_depth(pat, depth):
+    """the front neckline of a crew neck as deep as the chart's: GarmentCode's curve came out 9.4 cm deep for 7.0 and the neck rib's
+    front fell off the pattern. The same kind of curve, a circle level at the centre, through the neck's corner"""
+    for n, pn in pat["panels"].items():
+        for e in pn["edges"] if n.endswith("ftorso") else []:
+            if (e.get("curvature") or {}).get("type") == "circle" and "collar" in (e.get("label") or ""):
+                V = np.array(pn["vertices"], float); i = min(e["endpoints"], key=lambda k: abs(V[k, 0])); j = next(k for k in e["endpoints"] if k != i)
+                assert abs(V[i, 0]) < 1e-6, "the neckline does not end at the centre"; w = abs(V[j, 0]); V[i, 1] = V[j, 1] - depth; pn["vertices"] = V.tolist(); e["curvature"]["params"][0] = (w ** 2 + depth ** 2) / (2 * depth)
+
+
+def bow_neck(pat, b):
+    """the sides of a V neckline bowed out by b cm at their middle, as the photo shows them (product_build.neck_bow). Cut straight, they met the back
+    neckline at the shoulder in a corner and all the bend lay in the back (blind judges, 2026-12-12)"""
+    for n, pn in pat["panels"].items():
+        for e in pn["edges"] if n.endswith("ftorso") else []:
+            if "collar" in (e.get("label") or ""):
+                V = np.array(pn["vertices"], float); p, q = (V[k] for k in e["endpoints"]); d = q - p; L = np.linalg.norm(d); h = 4 * b / (3 * L) * np.sign(-d[1] * (p[0] + q[0])); e["curvature"] = {"type": "cubic", "params": [[1 / 3, float(h)], [2 / 3, float(h)]]}
+
+
+def smooth_neck(pat):
+    """the back neckline turned at the neck's corner so that front and back neckline run on in one line over the shoulder seam (their angles with it make
+    180 degrees). The knit's made 228: the corner stood up in a peak on both shoulders (blind judges, 2026-12-12). Depth and width stay."""
+    P_ = pat["panels"]; unit = lambda v: v / np.linalg.norm(v)
+    def at(n):      # the corner, the way down the shoulder, the neckline's way from the corner, the neckline edge, its centre end
+        V = np.array(P_[n]["vertices"], float); e = next(e for e in P_[n]["edges"] if "collar" in (e.get("label") or "")); i = min(e["endpoints"], key=lambda k: abs(V[k, 0])); j = next(k for k in e["endpoints"] if k != i)
+        o = next(x for x in P_[n]["edges"] if j in x["endpoints"] and x is not e); far = V[next(k for k in o["endpoints"] if k != j)]; q = sample_edge(V, e, 400); q = q if np.allclose(q[0], V[j]) else q[::-1]; return V, e, i, j, unit(far - V[j]), unit(q[2] - q[0])
+    for n in [n for n in P_ if n.endswith("btorso")]:
+        _, _, _, _, sh, d = at(n.replace("btorso", "ftorso")); front = np.arccos(np.clip(sh @ d, -1, 1)); V, e, i, j, sh, _ = at(n); turn = np.pi - front; c, s = np.cos(turn), np.sin(turn)
+        d = min((np.array([c * sh[0] - k * s * sh[1], k * s * sh[0] + c * sh[1]]) for k in (1, -1)), key=lambda v: v[1]); w, h = abs(V[j, 0] - V[i, 0]), V[j, 1] - V[i, 1]      # the way that goes down, into the neck hole's back
+        c1 = V[i] + [np.sign(V[j, 0]) * 0.6 * w, 0]; c2 = V[j] + d * min(0.9 * h / max(-d[1], 1e-6), 0.5 * w); a, b = V[e["endpoints"][0]], V[e["endpoints"][1]]; ab = b - a; nr = np.array([-ab[1], ab[0]]); rel = lambda p: [float((p - a) @ ab / (ab @ ab)), float((p - a) @ nr / (ab @ ab))]
+        e["curvature"] = {"type": "cubic", "params": [rel(c1), rel(c2)] if e["endpoints"][0] == i else [rel(c2), rel(c1)]}
+
+
+def true_armhole(pat):
+    """armhole and sleeve cap trued, as a pattern cutter does it: where pieces meet, their corners make 180 degrees in pairs. The armhole leaves the shoulder seam at a right
+    angle and runs out to the side seam at a right angle, the cap does the same from the over-arm fold to the under-arm seam; cap and armhole are one length (the sleeve
+    is made as wide as that takes, its cap stays as high). Cut straight, the four corners under the arm made 512 degrees: half as much cloth again as lies flat, and it
+    was pinched there into a lump on every garment; 384 at the shoulder's end gave it a step (blind judges, 2026-12-13)"""
+    unit = lambda v: v / np.linalg.norm(v); P_ = pat["panels"]; size = lambda V, e: np.linalg.norm(np.diff(sample_edge(V, e, 600), axis=0), axis=1).sum(); long_ = []
+    def curve(V, e, i, ti, tj, hi, hj):      # the edge e from its corner i: leaves along ti, arrives from the way tj points, with handles hi, hj
+        j = next(k for k in e["endpoints"] if k != i); c = {i: V[i] + hi * ti, j: V[j] + hj * tj}; a, b = (V[k] for k in e["endpoints"]); ab = b - a; nr = np.array([-ab[1], ab[0]]); e["curvature"] = {"type": "cubic", "params": [[float((c[k] - V[e["endpoints"][0]]) @ q / (ab @ ab)) for q in (ab, nr)] for k in e["endpoints"]]}
+    def square(V, e, i, inward):      # from corner i at a right angle to the panel's other edge there, towards `inward`
+        o = next(x for x in edges if i in x["endpoints"] and x is not e); d = unit(V[next(k for k in o["endpoints"] if k != i)] - V[i]); n = np.array([-d[1], d[0]]); return n * np.sign(n @ (inward - V[i]))
+    for n, pn in P_.items():
+        if n.endswith("torso"):
+            V, edges = np.array(pn["vertices"], float), pn["edges"]; e = next(e for e in edges if "armhole" in (e.get("label") or "")); up, un = sorted(e["endpoints"], key=lambda k: -V[k, 1]); h = V[up, 1] - V[un, 1]; mid = V.mean(0); curve(V, e, up, square(V, e, up, V[un]), square(V, e, un, np.array([0, V[un, 1]])), h / 3, h / 4); long_.append(size(V, e))
+    want = float(np.mean(long_))
+    for n, pn in P_.items():
+        if "sleeve" in n:
+            V, edges = np.array(pn["vertices"], float), pn["edges"]; far = np.abs(V[:, 0]) > 1; top, un = int(np.nonzero(far & (np.abs(V[:, 1]) < 1))[0][0]), int(np.nonzero(far & (V[:, 1] < -1))[0][0]); e = next(e for e in edges if set(e["endpoints"]) == {top, un}); lo, hi = 0.6 * want, want
+            for _ in range(40):
+                V[un, 1] = -(lo + hi) / 2; curve(V, e, top, np.array([0.0, -1.0]), square(V, e, un, V[top]), -V[un, 1] / 3, -V[un, 1] / 4); lo, hi = (lo, -V[un, 1]) if size(V, e) > want else (-V[un, 1], hi)
+            pn["vertices"] = V.tolist()
+    return want
+
+
+if NK.get("shape") == "CircleNeckHalf" and "front_depth_cm" in NK:
+    crew_depth(pat, NK["front_depth_cm"]); print(f"neck front depth made the chart's {NK['front_depth_cm']} cm")
+if NK.get("shape") == "VNeckHalf" and NK.get("bow_cm"):
+    bow_neck(pat, NK["bow_cm"]); print(f"V neckline bowed out by the photo's {NK['bow_cm']} cm")
+smooth_neck(pat)
 SLEEVE_CUT = STD and "암홀" in C and os.environ.get("TEE_SLEEVE", "1") == "1"
 if P["shoulder_w"] < C["어깨너비"] and not SLEEVE_CUT:
     print(f"WARNING shoulder points not moved: GarmentCode's sleeve cap was fitted to the {P['shoulder_w']} cm armhole")
@@ -228,9 +329,43 @@ if chords and abs(np.mean(chords) - C["암홀"]) <= 1.5:
     for n, pn in pat["panels"].items():
         if "sleeve" in n:
             Vs = np.array(pn["vertices"], float); far = np.abs(Vs[:, 0]) > 1
-            und = int(np.nonzero(far & (Vs[:, 1] < -1))[0][0]); Vs[und, 1] = -ch; pn["vertices"] = Vs.tolist()
+            und = int(np.nonzero(far & (Vs[:, 1] < -1))[0][0]); cut_cap(Vs, int(np.nonzero(far & (np.abs(Vs[:, 1]) < 1))[0][0]), und, ch); pn["vertices"] = Vs.tolist()
     print(f"sleeve armhole edge {C['암홀']} -> {ch:.1f} cm (the torso's straight armhole)")
+def as_cut(pat):
+    """the sizes a shop would measure on the pattern as it leaves here, cm: shoulder, tip to tip; chest, the body laid flat at its widest under the arm; hem; length"""
+    tors = {n: np.concatenate(panel_outline(p)) for n, p in pat["panels"].items() if "torso" in n}; V = {n: np.array(pat["panels"][n]["vertices"], float) for n in tors}; y0 = min(x[:, 1].min() for x in tors.values())
+    arm = [min((V[n][i] for i in e["endpoints"]), key=lambda v: v[1]) for n in tors for e in pat["panels"][n]["edges"] if "armhole" in (e.get("label") or "")]; low = [x[x[:, 1] < y0 + 1, 0] for x in tors.values()]
+    return {"어깨너비": 2 * float(np.mean([np.abs(v[v[:, 1] > v[:, 1].max() - 12, 0]).max() for v in V.values()])), "가슴단면": float(sum(abs(v[0]) for v in arm)) / 2, "밑단단면": float(sum(np.abs(x).max() for x in low)) / 2, "총장": float(max(x[:, 1].max() for x in tors.values()) - y0)}
+
+
+def to_chart(pat, C):
+    """the body pieces as wide as the chart says: the shoulder's tip moved along its shoulder line, the under-arm corner straight out, each by the same on both sides (GarmentCode
+    leaves ease of its own: 1.9 cm too narrow a shoulder and 1.4 cm too narrow a chest were cut, code review, 2026-12-13). Nothing else moves; the armhole is drawn anew after it"""
+    cut = as_cut(pat); out = {k: (C[k] - cut[k]) / 2 for k in ("어깨너비", "가슴단면") if k in C and abs(C[k] - cut[k]) > 0.2}
+    for n, pn in pat["panels"].items() if out else []:
+        e = next((e for e in pn["edges"] if "armhole" in (e.get("label") or "")), None) if "torso" in n else None
+        if e is None:
+            continue
+        V = np.array(pn["vertices"], float); tip, arm = sorted(e["endpoints"], key=lambda k: -V[k, 1]); o = next(x for x in pn["edges"] if tip in x["endpoints"] and x is not e); neck = V[next(k for k in o["endpoints"] if k != tip)]; side = np.sign(V[tip, 0])
+        V[tip] += (V[tip] - neck) * side * out.get("어깨너비", 0) / (V[tip, 0] - neck[0]); V[arm, 0] += side * out.get("가슴단면", 0); pn["vertices"] = V.tolist()
+    return out
+
+if SLEEVE_CUT:
+    print("moved out to the chart, each side, cm:", to_chart(pat, C))
+    print(f"armhole and sleeve cap trued: both {true_armhole(pat):.1f} cm long")
 print("panels", {n: (np.round(p["translation"], 1).tolist(), np.round(p["rotation"], 1).tolist()) for n, p in pat["panels"].items()})
 print("measure", measure(pat), "chart", C)
+
+
+if STD:
+    off = False
+    for k, v in as_cut(pat).items():      # 1.9 cm too narrow a shoulder and 1.4 cm too narrow a chest were cut without a word (code review, 2026-12-13)
+        if k in C and abs(v - C[k]) > 1:
+            print(f"WARNING {k}: the pattern has {v:.1f} cm, the chart {C[k]}"); off = True
+    if off:      # nothing is written: the quality gate would refuse the garment, after twenty minutes of work (code review, 2026-12-14)
+        sys.exit("Error: the pattern is not the size of the chart")
+pat["panels"] = {n: pat["panels"][n] for n in sorted(pat["panels"])}; pat["stitches"] = sorted([sorted(x, key=lambda q: (q["panel"], q["edge"])) for x in pat["stitches"]], key=lambda x: [(q["panel"], q["edge"]) for q in x])      # GarmentCode's order changes from run to run (sets): the same garment got another mesh and its GPU result no longer fitted (2026-12-13)
+if "panel_order" in pat.get("properties", {}) or "panel_order" in pat:
+    (pat if "panel_order" in pat else pat["properties"])["panel_order"] = list(pat["panels"])
 json.dump(pat | {"_meta": {"body_params": {k: float(v) for k, v in body.params.items() if isinstance(v, (int, float))}}},
           open(os.path.join(HERE, out + ".json"), "w"), indent=1)

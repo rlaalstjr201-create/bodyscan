@@ -103,6 +103,10 @@ def weld(V, F, sew, dist=0.012):
     """as render_cycles.py draws a garment: sewn points (the sew pairs, and any sewn points within 1.2 cm of each
     other) become one point. Here they keep their own UVs (the print stays on its panel): each group gets the mean
     position, and normals are those of the welded surface, so seams are closed and shaded smooth across."""
+    s_ = np.asarray(sew, int).reshape(-1, 2)
+    if len(s_) and np.linalg.norm(V[s_[:, 0]] - V[s_[:, 1]], axis=1).max() < 1e-4:
+        dist = 1e-4      # the seams are closed already (the GPU solver's cloth): nothing else belongs together. With points 0.75 cm
+        # apart, 1.2 cm ran the points along each seam into pairs: a nick in the neckline, lumps in the arm pits (2026-12-12)
     par = np.arange(len(V))
     def root(i):
         while par[i] != i:
@@ -146,7 +150,8 @@ def loop_subdivide(V, F, inv, attrs):
     Positions come from Loop's rule on the welded surface (inv: each point's welded point), so seams stay closed and
     are rounded like the rest; each panel keeps its own points, and attrs (uv, colour) are halved along edges.
     Open edges (hem, cuffs, neck) follow the boundary rule and keep their line; their corners sharper than 150 degrees
-    (the V's tip: rounded off 2.4 cm) do not move."""
+    (the V's tip: rounded off 2.4 cm) do not move. Off the open edges a point moves along the cloth's normal only: where the mesh is uneven Loop's rule also slides
+    it within the cloth, its place in the pattern staying, and a straight side seam was drawn as a zigzag (blind judges, 2026-12-13)."""
     nW = inv.max() + 1; Fw = inv[F]; ok = (Fw[:, 0] != Fw[:, 1]) & (Fw[:, 1] != Fw[:, 2]) & (Fw[:, 0] != Fw[:, 2])
     Pw = np.zeros((nW, 3)); np.add.at(Pw, inv, V); Pw /= np.bincount(inv, minlength=nW)[:, None]
     Fw = Fw[ok]
@@ -160,6 +165,7 @@ def loop_subdivide(V, F, inv, attrs):
         nbr[a_].add(b_); nbr[b_].add(a_)
         if len(cs) == 1:
             bnd[a_].append(b_); bnd[b_].append(a_)
+    T = Pw[Fw]; nf = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); Nv = np.zeros((nW, 3)); [np.add.at(Nv, Fw[:, k], nf) for k in range(3)]; Nv /= np.linalg.norm(Nv, axis=1)[:, None] + 1e-15
     even = Pw.copy()
     for i in range(nW):
         if bnd[i]:
@@ -169,11 +175,11 @@ def loop_subdivide(V, F, inv, attrs):
                     even[i] = 0.75 * Pw[i] + 0.125 * (Pw[bnd[i][0]] + Pw[bnd[i][1]])
         elif nbr[i]:
             n_ = len(nbr[i]); be = (5 / 8 - (3 / 8 + np.cos(2 * np.pi / n_) / 4) ** 2) / n_
-            even[i] = (1 - n_ * be) * Pw[i] + be * Pw[list(nbr[i])].sum(0)
+            even[i] = (1 - n_ * be) * Pw[i] + be * Pw[list(nbr[i])].sum(0); even[i] = Pw[i] + ((even[i] - Pw[i]) @ Nv[i]) * Nv[i]
     def odd(a_, b_):
         cs = opp.get((min(a_, b_), max(a_, b_)), [])
         if len(cs) == 2:
-            return 0.375 * (Pw[a_] + Pw[b_]) + 0.125 * (Pw[cs[0]] + Pw[cs[1]])
+            m0 = 0.5 * (Pw[a_] + Pw[b_]); n0 = Nv[a_] + Nv[b_]; return m0 + ((0.125 * (Pw[cs[0]] + Pw[cs[1]]) - 0.25 * m0) @ n0) * n0 / max(n0 @ n0, 1e-12)
         return 0.5 * (Pw[a_] + Pw[b_])
     # the panel-level mesh, split 1 -> 4, new points on its own edges
     Vn = [even[inv]]; An = [[x] for x in attrs]; invn = [inv]; mid = {}; F2 = []; k = len(V)
@@ -219,7 +225,7 @@ def merge(items):
 
 B = np.load(body_p); body = trimesh.Trimesh(B["V"], B["F"], process=False)
 meshes = [dict(name="몸", V=to3(B["V"]), F=B["F"].astype(np.uint32),
-               col=col8(np.tile(srgb(np.array([0.62, 0.45, 0.38])), (len(B["V"]), 1))), ease=None)]
+               col=col8(np.tile(srgb(np.array([0.40, 0.29, 0.245])), (len(B["V"]), 1))), ease=None)]
 TWILL = png_url(twill_tile())
 
 def relax_seams(V, F, UV, sew, inv, band=0.04, its=40):
@@ -275,9 +281,10 @@ def ease_col(d_cm):
 
 # denim ramp: linear colours read off the product photo's pixel percentiles (p3 / p50 / p75 / p97), by fade 0..1
 DEN = np.array([[0.00, .007, .025, .048], [0.35, .021, .053, .105], [0.70, .065, .114, .175], [1.00, .198, .266, .328]])
+USED = []      # what the page is drawn from: gates.py mark
 for g in rest:
-    parts = g.split(":"); path, name, look = parts[0], parts[1], parts[2]
-    D = np.load(path); V, F = D["V"], D["F"]; tex = uv = None; extra_parts = []
+    parts = g.split(":"); path, name, look = parts[0], parts[1], parts[2]; USED += [path, *(look[4:].split(";") if look.startswith("tex=") else [])]
+    D = np.load(path); V, F = D["V"], D["F"]; tex = uv = relief_ = light_ = None; extra_parts = []
     Nw = None
     if "sew" in D.files and len(D["sew"]):
         F = orient(V, F, B["V"])
@@ -317,7 +324,8 @@ for g in rest:
     elif look.startswith("tex="):
         png_, uvf_ = look[4:].split(";")
         from PIL import Image
-        tex, uv = png_url(Image.open(png_).convert("RGB")), np.load(uvf_)["uv"].astype(np.float32)
+        tex, uv = png_url(Image.open(png_).convert("RGB")), np.load(uvf_)["uv"].astype(np.float32); nf_ = png_.replace(".png", "_n.png"); uvz_ = np.load(uvf_)
+        relief_ = png_url(Image.open(nf_)) if os.path.exists(nf_) else None; light_ = [float(x) for x in uvz_["light"]] if "light" in uvz_.files else None
         col = np.ones((len(V), 3))
     else:
         col = np.tile(srgb(np.array([float(x) for x in look.split(",")])), (len(V), 1))
@@ -326,11 +334,16 @@ for g in rest:
         V, F, Nw, at_ = loop_subdivide(V, F, weld.inv, attrs)
         col = at_[0]; uv = at_[1].astype(np.float32) if uv is not None else None
         print(f"{name}: Loop subdivision for display: {len(F)} faces", flush=True)
+        if look.startswith("tex=") and "thick" in uvz_.files:      # what is sewn on or folded stands out of the cloth by its thickness (cm), in outline too; its shading is in the relief
+            from turned_edge import stand_out; V = stand_out(V, Nw, uv, uvz_["thick"])
+        if float(os.environ.get("EDGE_MM", "0")) > 0:                  # the look of a folded edge, not a measured value
+            from turned_edge import roll
+            V, F, Nw, src_ = roll(V, F, Nw, float(os.environ["EDGE_MM"]) / 1000); col = col[src_]; uv = uv[src_] if uv is not None else None
     d_cm = body_dist(V) * 100
     print(f"{name}: {len(V)} points, ease to the body: median {np.median(d_cm):.1f} cm, "
           f"{(d_cm < 0.6).mean() * 100:.0f}% touching (<0.6 cm)", flush=True)
     meshes.append(dict(name=name, V=to3(V), F=F.astype(np.uint32), col=col8(col), ease=col8(ease_col(d_cm)),
-                       tex=tex, uv=uv, rep=tex is TWILL, N=None if Nw is None else to3(Nw)))
+                       tex=tex, uv=uv, relief=relief_, light=light_, rep=tex is TWILL, N=None if Nw is None else to3(Nw)))
     meshes += extra_parts
 if shoes_p:
     S = np.load(shoes_p); part = S["part"]
@@ -343,8 +356,14 @@ bv = meshes[0]["V"]; c = np.array([(bv[:, 0].min() + bv[:, 0].max()) / 2, min(m[
                                    (bv[:, 2].min() + bv[:, 2].max()) / 2], np.float32)
 for m in meshes:
     m["V"] = m["V"] - c
-data = [dict(name=m["name"], V=b64(m["V"]), F=b64(m["F"]), col=b64(m["col"]),
-             ease=b64(m["ease"]) if m["ease"] is not None else None, tex=m.get("tex"),
+# the light that reaches each point (open_sky): how much of the sky it sees past the body and the other cloth, on its outer and inner side
+from open_sky import open_sky
+_solid = [(m["V"], m["F"]) for m in meshes if not m.get("look_only")]
+for m in meshes:
+    _n = m["N"] if m.get("N") is not None else trimesh.Trimesh(m["V"], m["F"], process=False).vertex_normals
+    m["sky"] = np.stack(open_sky(m["V"], _n, _solid), 1).astype(np.float32)
+data = [dict(name=m["name"], sky=b64(m["sky"]), V=b64(m["V"]), F=b64(m["F"]), col=b64(m["col"]),
+             ease=b64(m["ease"]) if m["ease"] is not None else None, tex=m.get("tex"), relief=m.get("relief"), light=m.get("light"),
              uv=b64(m["uv"]) if m.get("uv") is not None else None, rep=bool(m.get("rep")),
              look_only=bool(m.get("look_only")), parent=m.get("parent"), N=b64(m["N"]) if m.get("N") is not None else None) for m in meshes]
 legend = "".join(f'<span style="background:rgb({int(r*255)},{int(g*255)},{int(b*255)})"></span>{int(d) if d == int(d) else d}'
@@ -379,11 +398,29 @@ const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, 0.85, 0); ct
     const az = (+q.get("az") || 0) * Math.PI / 180, el = (+q.get("el") || 0) * Math.PI / 180, d = +q.get("d") || 4.2;
     cam.position.set(ctl.target.x + d * Math.cos(el) * Math.sin(az), ctl.target.y + d * Math.sin(el), ctl.target.z + d * Math.cos(el) * Math.cos(az)); } }
 ctl.update();
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a85, 1.6));
-const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(1.5, 3, 2.5); scene.add(key);
-const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-2, 1.5, -2.5); scene.add(fill);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 64), new THREE.MeshStandardMaterial({color: 0xd6d6d3}));
+// set so that cloth facing forward is as bright as in the product's photo (light in all: 3.1 of pi), from behind 0.9 of it, from the sides 0.75: until
+// 2026-12-12 it was 0.62, and every blind judge found the garments darker than their photographs. More of it from the lamps since 2026-12-13 (1.9 + 1.9 before): cloth looked "uniformly shaded" to every judge.
+// From the front that was not enough: the tee's lightest place was 1.7 times its darkest, in its photo 2.9. The light now comes from the side, as a studio's does. With 0.7 and 4.0
+// the knit's darkest twentieth was half as bright as in its photo ("crushed to black"), with 1.05 and 3.4 the tee looked flat again: between the two (2026-12-13)
+// Now set against the same tee photographed worn (m6238769, its three photos): its darkest tenth is 0.45 of its middle brightness, its darkest fiftieth 0.21; ours were 0.27 and 0.12, black
+// patches the judges took for stains. With a weak lamp from the other side 0.45 and 0.22. (Two blind judges give those photos 9 of 10: they tell well enough.) At most 16 lamps: more
+// shadow maps the graphics card does not take
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcccccc, 0.6));
+// each lamp is a broad one, as a studio's: three small ones side by side, so shadows have soft edges
+const lamps = [];
+for (const [x, y, z, power, size] of [[2.6, 3.0, 2.4, 3.4, 0.9], [-2.6, 3.0, -2.4, 3.4, 0.9], [-1.8, 1.8, 3.0, 1.0, 0.9], [1.8, 1.8, -3.0, 1.0, 0.9]]) for (let i = 0; i < 3; i++) {
+  const l = new THREE.DirectionalLight(0xffffff, power / 3), a = i * 2.4, q = size * Math.sqrt((i + 0.5) / 3); l.position.set(x + q * Math.cos(a), y + q * Math.sin(a), z + q * Math.sin(a + 2)); scene.add(l); lamps.push(l); }
+// only the shadow on it is seen: the pale disc itself, cut off by the picture's corner, was "a gap in the garment" to a blind judge (2026-12-13)
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 64), new THREE.ShadowMaterial({opacity: 0.14}));
+floor.material.onBeforeCompile = s => {      // and it fades out away from the feet, so nothing is cut off at the disc's edge
+  s.vertexShader = "varying vec2 vAt;\\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nvAt = position.xy;");
+  s.fragmentShader = "varying vec2 vAt;\\n" + s.fragmentShader.replace("#include <tonemapping_fragment>", "gl_FragColor.a *= 1.0 - smoothstep(0.2, 0.7, length(vAt));\\n#include <tonemapping_fragment>"); };
 floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; scene.add(floor);
+// cloth and body keep the lamps' light off what lies behind them
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;      // nothing moves: drawn once, and when a piece is hidden
+for (const l of lamps) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0005; l.shadow.normalBias = 0.006; l.shadow.radius = 4;
+  l.target.position.set(0, 0.9, 0); scene.add(l.target); const c = l.shadow.camera; c.left = c.bottom = -1.1; c.right = c.top = 1.1; c.near = 0.5; c.far = 8; }
+floor.receiveShadow = true;
 const objs = [];
 // colours are stored as 8-bit sRGB (as the legend shows them); three.js lights vertex colours as linear values
 function lin(u8) { const f = new Float32Array(u8.length);
@@ -396,7 +433,16 @@ for (const d of DATA) {
   const look = new THREE.BufferAttribute(lin(dec(d.col, Uint8Array)), 3); g.setAttribute("color", look);
   const ease = d.ease ? new THREE.BufferAttribute(lin(dec(d.ease, Uint8Array)), 3) : null;
   if (d.N) g.setAttribute("normal", new THREE.BufferAttribute(dec(d.N, Float32Array), 3)); else g.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.9, side: THREE.DoubleSide});
+  // no mirror-like sheen: the photo's colours hold the cloth's own already, and 4 % of white on a dark red made it brown (2026-12-12)
+  const mat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.FrontSide, shadowSide: THREE.DoubleSide});
+  // the body goes a little behind: its outline, edge-on, bled through the sleeve in front of it as a dotted pale line (2026-12-12)
+  if (d.name === "몸") { mat.polygonOffset = true; mat.polygonOffsetFactor = 2; mat.polygonOffsetUnits = 2; }
+  g.setAttribute("sky", new THREE.BufferAttribute(dec(d.sky, Float32Array), 2));
+  mat.onBeforeCompile = s => {      // the light from all round reaches a point only from the part of the sky it sees
+    s.vertexShader = "attribute vec2 sky; varying vec2 vSky;\\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nvSky = sky;");
+    s.fragmentShader = "varying vec2 vSky;\\n" + s.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\\nreflectedLight.indirectDiffuse *= clamp(gl_FrontFacing ? vSky.x : vSky.y, 0.0, 1.0);");
+    if (d.light) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>",      // the cloth's colour in more and in less light, as its photo has it (cloth_pieces.light_colour)
+      "float E = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) / max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-5);\\noutgoingLight = diffuseColor.rgb * pow(vec3(max(E, 1e-4)), vec3(" + d.light.map(x => x.toFixed(4)).join(",") + "));\\n#include <opaque_fragment>"); };
   let tex = null;
   if (d.tex) {
     g.setAttribute("uv", new THREE.BufferAttribute(dec(d.uv, Float32Array), 2));
@@ -404,13 +450,18 @@ for (const d of DATA) {
     tex.anisotropy = r.capabilities.getMaxAnisotropy();
     if (d.rep) tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     mat.map = tex;
+    if (d.relief) { const n = new THREE.TextureLoader().load(d.relief); n.anisotropy = tex.anisotropy; mat.normalMap = n; }
   }
-  const m = new THREE.Mesh(g, mat);
-  const o = {m, look, ease, tex, name: d.name, lookOnly: d.look_only, parent: d.parent, shown: true};
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true;
+  const mats = [mat];
+  if (d.name !== "몸") {      // the cloth's inside is drawn apart and a little behind, for the same reason: the far side, edge-on, bled through the front as dots
+    const b = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.BackSide, map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2});
+    b.onBeforeCompile = mat.onBeforeCompile; const k = new THREE.Mesh(g, b); k.receiveShadow = true; m.add(k); mats.push(b); }
+  const o = {m, mats, look, ease, tex, name: d.name, lookOnly: d.look_only, parent: d.parent, shown: true};
   scene.add(m); objs.push(o);
   if (d.look_only) continue;
   const lb = document.createElement("label"); lb.innerHTML = `<input type="checkbox" checked> ${d.name}`;
-  lb.firstChild.onchange = e => { o.shown = e.target.checked; m.visible = o.shown;
+  lb.firstChild.onchange = e => { o.shown = e.target.checked; m.visible = o.shown; r.shadowMap.needsUpdate = true;
     for (const c of objs) if (c.parent === d.name) c.m.visible = o.shown && !easeMode; };
   document.getElementById("vis").appendChild(lb);
 }
@@ -419,7 +470,7 @@ for (const el of document.querySelectorAll("input[name=m]")) el.onchange = () =>
   document.getElementById("leg").style.display = e ? "block" : "none";
   for (const o of objs) {
     if (o.lookOnly) { const p = objs.find(q => q.name === o.parent); o.m.visible = !e && (!p || p.shown); continue; }
-    if (o.ease) { o.m.geometry.setAttribute("color", e ? o.ease : o.look); o.m.material.map = e ? null : o.tex; o.m.material.needsUpdate = true; }
+    if (o.ease) { o.m.geometry.setAttribute("color", e ? o.ease : o.look); for (const q of o.mats) { q.map = e ? null : o.tex; q.needsUpdate = true; } }
     else if (o.name === "몸") { o.m.material.opacity = e ? 0.35 : 1; o.m.material.transparent = e; o.m.material.needsUpdate = true; }
   }
 };
@@ -427,5 +478,9 @@ addEventListener("resize", () => { cam.aspect = innerWidth / innerHeight; cam.up
 (function loop() { requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
 </script></body></html>"""
 html = html.replace("DATAJSON", json.dumps(data)).replace("LEGEND", legend + " cm 이상")
+name_ = os.path.splitext(os.path.basename(out))[0]
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if os.path.abspath(out) == str(__import__("gates").ROOT / f"viewer/{name_}.html"):      # whose page it is: gates.py page
+    import gates; html += f"\n{gates.mark(name_, USED)}\n"
 open(out, "w", encoding="utf-8").write(html)
 print(f"wrote {out} ({len(html) / 1e6:.1f} MB)")

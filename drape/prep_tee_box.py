@@ -216,7 +216,7 @@ for (ka, kb), ids in grp.items():
     ks = ka if "sleeve" in names[ka] else kb
     S = np.array([sew[i, 0] if pid[sew[i, 0]] == ks else sew[i, 1] for i in ids])
     T = np.array([sew[i, 1] if pid[sew[i, 0]] == ks else sew[i, 0] for i in ids])
-    keep = np.abs(UV[S, 0]) > 0.5 * np.abs(UV[pid == ks, 0]).max()          # the armhole end of the sleeve only
+    keep = np.abs(UV[S, 0]) > 0.4 * np.abs(UV[pid == ks, 0]).max()          # the armhole end of the sleeve only
     S, T, idk = S[keep], T[keep], np.array(ids)[keep]
     if len(S) < 4 or np.corrcoef(UV[S, 1], UV[T, 1])[0, 1] > 0:
         continue

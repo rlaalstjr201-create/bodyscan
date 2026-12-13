@@ -28,6 +28,8 @@
 *.jpg
 *.jpeg
 *.whl
+*.tgz
+/drape/gpu/_up/
 __pycache__/
 *.pyc
 .claude/

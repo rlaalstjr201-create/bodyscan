@@ -10,11 +10,15 @@ refuses scripts outside the browser). Everything after that is automatic:
           not agree on to 0.5 cm is dropped, never averaged in (drape/vision.py, models in drape/vision_models.json)
   chart   the size table, with what it leaves out (rib heights, cuff width, neck depth and width) measured on the
           photo with the chart's total length as the scale; the armhole from the pattern's own body armhole
-  sim     fit.sh with the preset for the garment kind, flat_texture.py, export_viewer.py
+  job     fit.sh up to the panels stood round the body, packed for the GPU host: drape/gpu/jobs/m<id>.npz. This PC has no
+          GPU: the cloth is done there (drape/gpu/ppf_garment.py, see drape/HARNESS.md), then
+              python drape/product_build.py products/m<id> <size> --result <result.npz>
+          goes on from the same report: flat_texture.py, quality_gate.py, export_viewer.py, gates.py
 Every check lands in products/m<id>/report.json: "ok" only if all pass; any failure marks the item "review" and
 says which value and why. Nothing is guessed past a failed check.
 """
 import sys, os, json, re, subprocess, time, pathlib, argparse, shlex
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -52,7 +56,10 @@ class Report:
     def save(self, status_now=None, **kw):
         self.r.update(kw); st = status_now or self.r["status"]
         self.p.write_text(json.dumps(dict(self.r, status=st), ensure_ascii=False, indent=1), encoding="utf-8")
-        self.inventory(st)
+        self.inventory("review" if st == "ok" else st)
+        if st == "ok":                                # the build's own checks are not enough: an outside judge decides (gates.py)
+            import gates
+            gates.release(self.name)
 
 
 # ---------------------------------------------------------------- size table
@@ -175,7 +182,9 @@ def pick_front_back_claude(cands, d, rep):
         if not ok:
             return None, None
         b = Q.get("back")
-        return P[Q["front"]], (P[b] if isinstance(b, int) and 0 <= b < len(P) else None)
+        if not rep.check("back flat-lay picked too", type(b) is int and 0 <= b < len(P), str(b)):      # without one the front was used as the back (outside review, 2026-12-13)
+            return None, None
+        return P[Q["front"]], P[b]
     td = d / "claude"; td.mkdir(exist_ok=True); n = len(cands); cols = 6; W = 220; H = 264
     sheet = Image.new("RGB", (cols * W, ((n + cols - 1) // cols) * H), "white"); dr = ImageDraw.Draw(sheet)
     for i, (p, frac, asp) in enumerate(cands):
@@ -501,7 +510,7 @@ def measure(P, C, rep):
         rep.check("neck rib's outer apex straight below the inner one (1.5 cm)", abs(o_[0] - i_[0]) / ppc <= 1.5 and o_[1] > i_[1],
                   f"{(o_[0] - i_[0]) / ppc:+.1f} cm across, {(o_[1] - i_[1]) / ppc:+.1f} cm down")
         a = np.arctan2(m["neck_width"] / 2, m["neck_depth"])          # the V side's angle from vertical
-        m["neck_rib"] = (P["neck_out_bottom"][1] - P["neck_in_bottom"][1]) / ppc * np.sin(a)
+        m["neck_rib"] = (P["neck_out_bottom"][1] - P["neck_in_bottom"][1]) / ppc * (np.sin(a) if m["neck_depth"] > 0.6 * m["neck_width"] else 1.0)      # across a V's side; a crew neck's lowest place runs level (outside review, 2026-12-13)
     rep.check("neck measured (depth and width)", "neck_depth" in m and "neck_width" in m,
               ", ".join(f"{k} {m[k]:.1f}" for k in ("neck_depth", "neck_width") if k in m) or "no neck points")
     # plausible ranges (cm): a value outside is a misplaced point, not a design
@@ -539,9 +548,34 @@ def write_chart(d, page, size, C, m, kind, rep):
     if "neck_depth" in m and "neck_width" in m:
         chart["neck"] = {"shape": "VNeckHalf" if m["neck_depth"] > 0.6 * m["neck_width"] else "CircleNeckHalf",
                          "front_depth_cm": round(m["neck_depth"], 1), "width_cm": round(m["neck_width"], 1),
-                         "rib_cm": round(float(m.get("neck_rib", 0)), 1)}
+                         "rib_cm": round(float(m.get("neck_rib", 0)), 1), **({"bow_cm": round(m["neck_bow"], 1)} if "neck_bow" in m else {}), **({"point_deg": round(m["neck_point"])} if "neck_point" in m else {})}
     p = d / "chart.json"; p.write_text(json.dumps(chart, ensure_ascii=False, indent=1), encoding="utf-8")
     return p
+
+
+def neck_bow(a, P, ppc):
+    """how far each side of a V neckline bows out from the straight line between its ends (cm, at its middle), from the photo a: at places along it, the
+    distance from that line to where the dark inside of the garment gives way to the lit rib. [left, right]"""
+    return [float(np.median(off / (4 * x * (1 - x)))) for x, off, _ in neck_sides(a, P, ppc, np.linspace(0.2, 0.8, 25))]
+
+
+def neck_sides(a, P, ppc, places):
+    """per side of a V neckline: (places along the straight line from its top to its point, 0..1; how far outside that line the edge lies there, cm; the line's length, cm)"""
+    import cloth_pieces as cp
+    out = []; B = np.array(P["neck_in_bottom"], float)
+    for s, sg in (("left", -1), ("right", 1)):
+        A = np.array(P[f"neck_in_{s}"], float); z = cp.straighten(np.asarray(a, float), np.linspace(A, B, 300), (A + B) / 2 + [sg * 200, 100], int(4 * ppc), -int(ppc)); n = z.shape[1]; w = max(int(0.6 * ppc), 2)
+        out.append((places, np.array([(cp.band_start(z[:, max(int(x * n) - w, 0):int(x * n) + w], int(3.5 * ppc)) - int(ppc)) / ppc for x in places]), float(np.linalg.norm(B - A) / ppc)))
+    return out
+
+
+def neck_point(a, P, ppc):
+    """(the angle of a V neckline's point, deg; how far the edge's points scatter about a smooth line, cm) from the photo alone: on each side a smooth curve through
+    the edge between 5 and 45 % of the way up from the point, its slope there against the line to the neckline's top. The quality gate holds the worn cloth against it"""
+    deg = 0.0; rough = []; B = np.array(P["neck_in_bottom"], float)
+    for (x, off, L), s in zip(neck_sides(a, P, ppc, np.linspace(0.55, 0.95, 33)), ("left", "right")):
+        u = (1 - x) * L; c = np.polyfit(u, off, 2); rough.append(np.median(np.abs(off - np.polyval(c, u)))); d = np.abs(np.array(P[f"neck_in_{s}"], float) - B); deg += np.degrees(np.arctan2(d[0], d[1]) + np.arctan(c[1]))
+    return float(deg), float(max(rough))
 
 
 def flat_points(d, front, back, P, m, C):
@@ -570,32 +604,37 @@ def flat_points(d, front, back, P, m, C):
 
 def sh(cmd, log):
     print("  $", cmd if len(cmd) < 200 else cmd[:200] + " ...", flush=True)
+    t0 = time.time()
     r = subprocess.run([GIT_BASH, "-c", cmd], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print(f"    {time.time() - t0:.0f} s  {cmd[:400].split('python ')[-1].split(' ')[0]}", flush=True)
     pathlib.Path(log).write_text(r.stdout + r.stderr, encoding="utf-8")
     return r.returncode, r.stdout + r.stderr
 
 
-# SELF_COLL from frame 45 (2026-12-12): without cloth-cloth collision the lowered sleeve sank into the torso's side
-# (41 of 60 sleeve points next to the torso were inside it) and the side looked caved in (user, knit and tee)
-PRESETS = {   # per garment kind: the settings that passed on the reference garment (drape/LOG.md)
-    "knit": "CUFF_STRETCH=1.4 ARMHOLE_STRAIGHT=keep RIB_CM=0 PIN_FRAMES=5,14,24 SEW_FORCE=30 RIB_BEND=8 SELF_COLL=0.003 SELF_FROM=45",
-    "tee": "ARMHOLE_STRAIGHT=keep RIB_CM=0 SELF_COLL=0.003 SELF_FROM=45",
+PRESETS = {   # per garment kind: how the pattern and its mesh are made (drape/LOG.md)
+    "knit": "ARMHOLE_STRAIGHT=keep RIB_CM=0 CUFF_HOLD=0",
+    "tee": "ARMHOLE_STRAIGHT=keep RIB_CM=0",
 }
-# 2026-12-12: Blender only closes the seams (its result at frame 58, arms still out, is kept by SNAP); finish_weld.py
-# takes it from there as one welded cloth. 0.75 cm points; cloth-cloth collision up to the sewn points themselves.
-SIM = "SP_CM=0.75 SELF_SKIP=points SNAP=58"
-FABRIC = {"knit": "BEND=60 MASS=0.35", "tee": "BEND=10 MASS=0.25"}
-FINISH = {"knit": "BEND_CM=6 RHO=0.35", "tee": "BEND_CM=4 RHO=0.2"}     # bending length (cm), weight (kg/m2): first values, to be set against worn photos
-END_POSE = ""       # the pose shown: runs/<body><END_POSE> ("" = arms a little out; "_down" still tangles under the arm)
+# the fabric, by kind, from fabrics.json (measured). Chosen before the cloth run from what the product page says; never from how the result looks.
+FABRIC = {"knit": "WOOL-MILANO", "tee": "SED-1044"}
+# how thick the folded edges of neck, cuffs and hem are drawn (mm; two layers: a tee's rib, a sweater's). The look of the viewer only, no product's measure: nothing is computed from it.
+EDGE_MM = {"WOOL-MILANO": 4.0, "SED-1044": 2.0}
+# the fine mesh (cm). 0.75 until 2026-12-13: 5.6 % of the knit sleeves' edges were bent over 45 deg, some flat on themselves: the folds were smaller than the triangles and came out as corners.
+FINE_CM = "0.5"
+END_POSE = "_down"  # the pose shown: arms hanging, as on the product page's photos
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("dir"); ap.add_argument("size")
-    ap.add_argument("--body", default="runs/model160t")
+    ap.add_argument("--body", default="runs/model160t_s")
     # testing only: skip the vision model with given photos and points (the report says so)
     ap.add_argument("--front"); ap.add_argument("--back"); ap.add_argument("--points")
     ap.add_argument("--hybrid", action="store_true", help="DeepFashion2 + rib texture + Claude-read tiles even if a vision API passed")
-    A = ap.parse_args(); d = (ROOT / A.dir).resolve(); rep = Report(d)
+    ap.add_argument("--result", help="the GPU host's result for this garment's job: go on from there")
+    A = ap.parse_args(); d = (ROOT / A.dir).resolve()
+    if A.result:
+        return finish(d, A)
+    rep = Report(d)
     page = json.load(open(d / "page.json", encoding="utf-8"))
     sizes = parse_sizes(page)
     if not rep.check("size table read", A.size in sizes, f"sizes {list(sizes)}"):
@@ -646,6 +685,13 @@ def main():
         rep.check(f"texture point {k}", P[k] is not None, "agreed" if P[k] else "missing: texture map cannot be placed")
     # the chart's size key goes through fit.sh's shell words: "1 (M)" -> "M"
     mk = re.search(r"\(([^)]+)\)", A.size); skey = re.sub(r"[^\w]", "_", mk.group(1) if mk else A.size)
+    if m.get("neck_depth", 0) > 0.6 * m.get("neck_width", 99):
+        bow = neck_bow(a, P, m["ppc"])
+        if rep.check("V neckline's two sides bow alike (1 cm), by -0.5..4 cm", abs(bow[0] - bow[1]) <= 1 and min(bow) > -0.5 and max(bow) < 4, f"{bow[0]:.1f} / {bow[1]:.1f} cm"):
+            m["neck_bow"] = float(np.mean(bow))
+        point, rough = neck_point(a, P, m["ppc"]); w_, d_ = m["neck_width"] / 2, m["neck_depth"]; as_cut = 2 * float(np.degrees(np.arctan2(w_, d_) + np.arctan(4 * np.mean(bow) / np.hypot(w_, d_))))
+        if rep.check("V's point read off the photo is the one its bow makes (15 deg), its edge clear (0.15 cm)", abs(point - as_cut) <= 15 and rough <= 0.15, f"{point:.0f} deg read, {as_cut:.0f} from the bow, edge scatters {rough:.2f} cm"):
+            m["neck_point"] = point
     chart = write_chart(d, page, skey, C, m, kind, rep)
     if rep.r["status"] != "ok":
         print("review: stopping before the sim (see report.json)")
@@ -654,9 +700,10 @@ def main():
     q = shlex.quote
     chart_r = q(chart.relative_to(ROOT).as_posix()); dir_r = q(d.relative_to(ROOT).as_posix()); size_q = q(skey)
     label = re.sub(r"[^\w\s()\-]", "", page["title"])[:20].strip() or name      # ':' ';' split the viewer spec
-    env = PRESETS[kind]; fab = FABRIC[kind]
+    env = PRESETS[kind]
     # pass 1: the torso's straight armhole decides the sleeve's (real garments: one seam, one length)
     rc, log = sh(f"export PYTHONPATH=.pylib; {env} SLEEVE_OPEN=10 python drape/make_tee.py std {chart_r} {size_q} {name}", d / "pattern1.log")
+    rep.r["pattern_off"] = [l[8:] for l in log.splitlines() if l.startswith("WARNING") and "the pattern has" in l]; [print("  pattern:", l) for l in rep.r["pattern_off"]]      # a size that is not the chart's is said (code review, 2026-12-13)
     L = [float(x) for x in re.findall(r"armhole [\d.]+ cm curve made straight ([\d.]+) cm", log)]
     if kind == "tee" and not L and rc == 0 and "shoulder points moved out" not in log:
         # a tee is built at the chart's shoulder: make_tee keeps GarmentCode's armhole and the chart's 암홀 (no pass 2)
@@ -668,29 +715,75 @@ def main():
     else:
         return rep.save(chart=str(chart))
     flat_points(d, front, back, P, m, C)
-    col = np.median(a[g], 0) / 255.0; lin = np.where(col <= 0.04045, col / 12.92, ((col + 0.055) / 1.055) ** 2.4)
-    rc, log = sh(f"export PYTHONPATH=.pylib; env FORCE=1 {env} {SIM} bash drape/fit.sh {chart_r} {size_q} {name} BODY={B}_am30 BODY_MID={B} "
-                 f"BODY_DOWN={B}_down {fab} COLOR={','.join('%.3f' % v for v in lin)} RENDER=0", d / "fit.log")
-    gap = re.findall(r"frame  150 .*max (\d+(?:\.\d+)?)", log)
-    rep.check("sim finished", rc == 0 and gap, "frame 150 reached" if gap else log[-300:])
-    if gap:
-        rep.check("seams closed (max gap <= 1.5 cm)", float(gap[-1]) <= 1.5, f"{gap[-1]} cm")
-    poses = f"{B}_am30/fitted.npz;{B}/fitted.npz" + ("" if END_POSE == "" else f";{B}{END_POSE}/fitted.npz"); shown = f"{B}{END_POSE}/fitted.npz"
-    rcf, logf = sh(f"export PYTHONPATH='.pylib;drape'; cp {out}/draped.npz {out}/draped_sim.npz; env MOVE={80 if END_POSE == '' else 150} STEPS=150 {FINISH[kind]} "
-                   f"python -W ignore drape/finish_weld.py {out}/snap_058.npy '{poses}' {out}/draped.npz", d / "finish.log")
-    if not rep.check("seams welded and settled (finish_weld)", rcf == 0, logf.strip().splitlines()[-2][:160] if rcf == 0 and len(logf.strip().splitlines()) > 1 else logf[-300:]):
-        return rep.save(chart=str(chart))             # draped.npz is still the sim's: nothing after this would be judging the finished cloth
+    mesh = ROOT / out / "box_mesh.npz"; made = []
+    for cm, f in (("1.5", "box_mesh_c.npz"), (FINE_CM, "box_mesh.npz")):      # coarse to sew and dress, fine for the finish
+        rc, log = sh(f"export PYTHONPATH=.pylib; env FORCE=1 {env} SP_CM={cm} MESH_ONLY=1 bash drape/fit.sh {chart_r} {size_q} {name} BODY={B}_am30 BODY_MID={B} BODY_DOWN={B}_down", d / f"fit_{cm}.log")
+        if not rep.check(f"panels stood round the body, {cm} cm mesh", rc == 0 and mesh.exists(), log.strip()[-200:]):
+            return rep.save(chart=str(chart))
+        made.append(mesh.read_bytes()); mesh.unlink()
+        (ROOT / out / f).write_bytes(made[-1])
+    job = f"drape/gpu/jobs/{name}.npz"; (ROOT / job).parent.mkdir(exist_ok=True)
+    rc, log = sh(f"export PYTHONPATH=.pylib; python -W ignore drape/gpu/pack_job.py {out}/box_mesh.npz {out}/box_mesh_c.npz '{B}_am30/fitted.npz;{B}/fitted.npz;{B}{END_POSE}/fitted.npz' {job}", d / "job.log")
+    if not rep.check("job packed for the GPU host", rc == 0, log.strip()[-300:]):
+        return rep.save(chart=str(chart))
+    rep.save(status_now="waiting for the GPU" if rep.r["status"] == "ok" else None, chart=str(chart), label=label, fabric=FABRIC[kind], body=B, mesh=file_hash(mesh))
+    print(f"next, on the GPU host: ppf_garment.py {name}.npz {FABRIC[kind]} {name}_worn.npz; then --result")
+
+
+def file_hash(p):
+    import hashlib
+    return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()[:16]
+
+
+SECOND = "the result is of this garment's mesh"      # the second half's first check
+
+
+def first_half(checks):
+    """the checks up to the GPU job: a second --result replaces all of the first one's checks. (They were marked by place in a list that was the
+    report's own and grew with it, so none was marked: a failure since mended stayed in the report, 2026-12-12.)"""
+    names = [c["name"] for c in checks]; return list(checks[:names.index(SECOND)] if SECOND in names else checks)
+
+
+def finish(d, A):
+    """the second half: the worn cloth from the GPU host -> texture, gate, viewer, and the status gates.py gives it"""
+    old = json.loads((d / "report.json").read_text(encoding="utf-8")); name = d.name; out = f"drape/out_{name}"; q = shlex.quote
+    if "mesh" not in old:
+        sys.exit("the first half (pattern, job) has not been run for this garment")
+    half = first_half(old["checks"])
+    inv = json.loads((ROOT / "inventory.json").read_text(encoding="utf-8")).get(name, {}); rep = Report(d)
+    rep.entry = {k: inv[k] for k in ("title", "url", "size", "body") if k in inv}; rep.r.update({k: old[k] for k in ("chart", "label", "fabric", "body", "mesh") if k in old}); rep.r["checks"] = half
+    if not all(c["ok"] for c in half):
+        rep.r["status"] = "review"
+    shown = f"{old['body']}{END_POSE}/fitted.npz"; dir_r = q(d.relative_to(ROOT).as_posix())
+    try:
+        steps(rep, name, out, shown, dir_r, A.result, old)
+    finally:
+        rep.save()
+    print("status:", rep.r["status"])
+
+
+def steps(rep, name, out, shown, dir_r, result, old):
+    q = shlex.quote; d = rep.p.parent
+    for p in [ROOT / f"viewer/{name}.html", ROOT / out / "draped.npz", *(ROOT / out / "flat").glob("tex*")]:      # an older build's files must not pass for this one's
+        p.unlink(missing_ok=True)
+    if not rep.check(SECOND, file_hash(ROOT / out / "box_mesh.npz") == old["mesh"], out + "/box_mesh.npz unchanged since the job was packed"):
+        return
+    rc, log = sh(f"export PYTHONPATH='.pylib;drape'; python -W ignore drape/gpu/import_result.py {q(pathlib.Path(result).resolve().as_posix())} {out}/box_mesh.npz {out} {old['fabric']} {shown} drape/gpu/jobs/{name}.npz", d / "result.log")
+    if not rep.check("worn cloth taken over", rc == 0, log.strip()[-300:]):
+        return
     rc2, log2 = sh(f"export PYTHONPATH='.pylib;drape'; mkdir -p {out}/flat; python drape/flat_texture.py {out}/draped.npz drape/{name}.json {dir_r} {out}/flat/tex", d / "texture.log")
-    rep.check("texture made", rc2 == 0, log2.strip().splitlines()[-1] if log2.strip() else "")
-    rcg, logg = sh(f"export PYTHONPATH='.pylib;drape'; python -W ignore drape/quality_gate.py {name} {out}/draped.npz {shown} {out}/flat/tex_uv.npz --json {dir_r}/gate.json", d / "gate.log")
+    if not rep.check("texture made", rc2 == 0, log2.strip().splitlines()[-1] if log2.strip() else ""):
+        return
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(1); gate = pool.submit(sh, f"export PYTHONPATH='.pylib;drape'; python gates.py quality {name} {shown}", d / "gate.log")      # neither the gate nor the viewer needs the other
+    rc3, log3 = sh(f"export PYTHONPATH='.pylib;drape'; SEAM_RELAX=0 SMOOTH=1 EDGE_MM={EDGE_MM[old['fabric']]} python drape/export_viewer.py viewer/{name}.html {shown} "
+                   + q(f"{out}/draped.npz:{old['label']}:tex={out}/flat/tex.png;{out}/flat/tex_uv.npz"), d / "viewer.log")
+    rcg, logg = gate.result()
     rep.check("quality gate (drape/quality_gate.py): do not show the garment until this passes", rcg == 0,
               "; ".join(l.strip()[:60] for l in logg.splitlines() if "FAIL" in l) or "all checks pass")
-    rc3, log3 = sh(f"export PYTHONPATH='.pylib;drape'; SEAM_RELAX=0 SMOOTH=1 python drape/export_viewer.py viewer/{name}.html {shown} "
-                   + q(f"{out}/draped.npz:{label}:tex={out}/flat/tex.png;{out}/flat/tex_uv.npz"), d / "viewer.log")
-    rep.check("3D viewer written", rc3 == 0, f"viewer/{name}.html")
+    if not rep.check("3D viewer written", rc3 == 0 and sh(f"python gates.py page {name}", d / "page.log")[0] == 0, f"viewer/{name}.html"):
+        return
     rep.entry.update(viewer=f"viewer/{name}.html", draped=f"{out}/draped.npz")
-    rep.save(chart=str(chart), viewer=f"viewer/{name}.html")
-    print("status:", rep.r["status"])
 
 
 if __name__ == "__main__":

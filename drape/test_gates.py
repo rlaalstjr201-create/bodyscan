@@ -1,0 +1,170 @@
+"""Property tests of gates.py on a made-up project in a temporary folder: with every piece of evidence in place a garment is
+released and a commit let through; take away or spoil any one piece, in any order, and it is refused until that piece is back.
+A pack for the blind judge is made only of the garment's own page as it is now, served as it is, all six views different, with the product's own flat photographs; a garment
+turned down is not judged again as it is, nor after a change nobody can see, and it takes two judges, each asked once and each of them content.
+A released garment's entry has its viewer link; a refused one has none. The quality file is made by the gate itself.
+Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler> or FAULT=pack makes gates.py blind to it: the test must fail"""
+import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib, io
+import numpy as np
+REPO = pathlib.Path(__file__).resolve().parents[1]; seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); rng = np.random.default_rng(seed); bad = []
+src = (REPO / "gates.py").read_text(encoding="utf-8")
+if FAULT == "rootblind":      # the files beside gates.py are nobody's business again
+    src = src.replace(' or s in called() or', ' or').replace('"garment_fit.py", "measure.py", ', '')
+tmp = pathlib.Path(tempfile.mkdtemp()); (tmp / "g").mkdir(); (tmp / "g/gates.py").write_text(src, encoding="utf-8"); spec = importlib.util.spec_from_file_location("gates_t", tmp / "g/gates.py"); g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g); g.ROOT = tmp; g.EV = tmp / "evidence"; N = "m1"
+git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", *a], cwd=tmp, capture_output=True, text=True, check=True)
+
+
+def call(f, *a):
+    with contextlib.redirect_stdout(io.StringIO()) as o:
+        try:
+            r = f(*a)
+        except SystemExit as e:
+            r = False; print(e)
+    return r, o.getvalue()
+
+
+for c in g.CODE + ["drape/test_a.py"]:
+    p = tmp / c; p.parent.mkdir(parents=True, exist_ok=True); p.write_text("# " + c + "\n", encoding="utf-8")
+(tmp / "drape/product_build.py").write_text("import helper_a\n# python drape/helper_c.py\n"); (tmp / "drape/helper_a.py").write_text("from helper_b import x\nimport helper_r as R\n"); (tmp / "helper_r.py").write_text("x = 1\n"); [(tmp / f"drape/{k}").write_text("x = 1\n") for k in ("helper_b.py", "helper_c.py", "lone.py", "lone.sh", "gpu/lone.py")]
+(tmp / "drape/quality_gate.py").write_text("import sys, json\nj = sys.argv[sys.argv.index('--json') + 1]; ok = open(sys.argv[2], 'rb').read() != b'bad'\njson.dump({'pass': ok, 'checks': {}}, open(j, 'w')); sys.exit(0 if ok else 1)\n")
+for p in g.garment_files(N):
+    p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(b"cloth")
+(tmp / f"products/{N}/flat_points.json").write_text('{"front": "src\\\\f.png", "back": "src/b.png"}'); (tmp / f"products/{N}/src").mkdir(); from PIL import Image; [Image.new("RGB", (9, 9), c).save(tmp / f"products/{N}/src/{k}.png") for k, c in (("f", "red"), ("b", "blue"))]; (tmp / "viewer").mkdir(); PAGE = tmp / f"viewer/{N}.html"; DR = g.garment_files(N)[0]; (tmp / ".gitignore").write_text("g\nevidence\nviewer\ndrape/out_*\ninventory.json\n"); git("init", "-q"); git("add", "-A"); git("commit", "-qm", "0")
+
+
+paint = lambda text="page": PAGE.write_text(f"{text}\n<!-- garment {g.sha(g.garment_files(N))} -->\n")      # as export_viewer.py writes it
+pg = lambda text="page": (paint(text), call(g.page, N))
+
+
+def newpack(i="p1"):
+    g.put(g.EV / f"blind_{N}_pack.json", {"garment": g.sha(g.garment_files(N)), "page": g.sha([PAGE]), "id": i, "judges": ["j8", "j9", "j5"]}); (g.EV / f"verdict_{N}.json").unlink(missing_ok=True)
+
+
+def judged():
+    for k in (8, 9):
+        (tmp / "v.json").write_text(json.dumps({"pack": "p1", "judge": f"j{k}", "faults": [], "looks_like_real_cloth": k, "would_you_show_it_to_a_customer": True})); call(g.verdict, N, tmp / "v.json")
+
+
+def full():
+    """all the evidence, made anew for what is on disk"""
+    h = g.sha(g.code_files()); paint(); g.put(g.EV / "tests.json", {"code": h, "tests": {"a": {"ok": True}}}); g.put(g.EV / "review.json", {"code": h, "reviewers": ["a", "b"], "findings": [{"title": "t", "fixed": True}]})
+    (tmp / "gpu.txt").write_text("".join(f"EVIDENCE {g.gpu_sha()} {r}\n" for r in g.GPU_RUNS)); call(g.gpu, tmp / "gpu.txt"); call(g.quality, N, "body"); pg(); newpack()
+    judged()
+
+
+def again(more):
+    """the second answer taken back and this one filed in its place"""
+    edit(f"verdict_{N}.json", lambda d: d["answers"].pop()); (tmp / "v4.json").write_text(json.dumps({"pack": "p1", "faults": [], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True, **more})); call(g.verdict, N, tmp / "v4.json")
+
+
+def edit(name, f):
+    p = g.EV / name; d = g.load(p); f(d); g.put(p, d)
+
+
+def gpunow():
+    (tmp / "gpu.txt").write_text("".join(f"EVIDENCE {g.gpu_sha()} {r}\n" for r in g.GPU_RUNS)); return tmp / "gpu.txt"
+
+
+code = lambda: (tmp / str(rng.choice([c for c in g.CODE if c != "drape/fit.sh"]))).open("a").write("x = 1\n")      # not fit.sh: state() writes it anew
+SPOIL = {     # name: (how, does it also stop a commit of pipeline code)
+    "tests gone": (lambda: (g.EV / "tests.json").unlink(), True), "test failing": (lambda: edit("tests.json", lambda d: d["tests"]["a"].update(ok=False)), True), "review gone": (lambda: (g.EV / "review.json").unlink(), True),
+    "finding open": (lambda: edit("review.json", lambda d: d["findings"][0].update(fixed=False)), True), "gpu run missing": (lambda: edit("gpu.json", lambda d: d["runs"].pop(int(rng.integers(len(d["runs"]))))), True),
+    "gpu test failed too": (lambda: edit("gpu.json", lambda d: d["runs"].append("test 2 none FAIL")), True), "a planted fault not caught": (lambda: edit("gpu.json", lambda d: d["runs"].append(f"test 2 {['bend', 'stretch', 'rest'][int(rng.integers(3))]} PASS")), True), "code changed": (code, True), "script called by the build changed": (lambda: (tmp / f"drape/helper_{'abc'[int(rng.integers(3))]}.py").open("a").write("y = 2\n"), True), "script nothing names changed": (lambda: (tmp / f"drape/{['lone.py', 'lone.sh', 'gpu/lone.py'][int(rng.integers(3))]}").open("a").write("y = 2\n"), True), "a script in the root that the build imports changed": (lambda: (tmp / "helper_r.py").open("a").write("y = 2\n"), True), "new test file": (lambda: (tmp / "drape/test_new.py").write_text("1"), True),
+    "quality gone": (lambda: (g.EV / f"quality_{N}.json").unlink(), False), "quality failed": (lambda: (DR.write_bytes(b"bad"), call(g.quality, N, "body"), pg(), newpack(), judged()), False),
+    "quality of the cloth before": (lambda: (DR.write_bytes(b"cloth2"), pg(), newpack(), judged()), False),
+    "verdict on the cloth before": (lambda: (DR.write_bytes(b"cloth3"), call(g.quality, N, "body"), pg()), False), "old answer for a new cloth": (lambda: (DR.write_bytes(b"cloth4"), call(g.quality, N, "body"), pg(), newpack("p2"), judged()), False), "measured fabrics changed after the check": (lambda: ((tmp / "drape/fabrics.json").write_text("other"), [g.put(g.EV / f, dict(g.load(g.EV / f), code=g.sha(g.code_files()))) for f in ("tests.json", "review.json")], call(g.gpu, gpunow())), False), "judge says no": (lambda: ((tmp / "v2.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [{"what": "torn", "serious": True}], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v2.json")), False),
+    "judge finds it unlike cloth": (lambda: ((tmp / "v3.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [], "looks_like_real_cloth": 5, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v3.json")), False),
+    "one judge twice": (lambda: again({"judge": "j8", "note": "once more"}), False), "a judge nobody asked": (lambda: again({"judge": "j7"}), False), "a judge without a name": (lambda: again({}), False), "the word false for a yes": (lambda: again({"judge": "j9", "would_you_show_it_to_a_customer": "false"}), False),
+    "one judge only": (lambda: edit(f"verdict_{N}.json", lambda d: d["answers"].pop()), False), "first judge said no": (lambda: edit(f"verdict_{N}.json", lambda d: d["answers"][0].update(ok=False)), False), "judged on another page": (lambda: (pg("page2")), False),
+    "page changed": (lambda: PAGE.write_text("another"), False), "another garment's page filed for this one": (lambda: (PAGE.write_text("page\n<!-- garment 0123456789abcdef -->\n"), call(g.page, N), newpack(), judged()), False), "a page without a mark filed": (lambda: (PAGE.write_text("page"), call(g.page, N), newpack(), judged()), False), "refusal taken out of the file": (lambda: ((tmp / "v7.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [], "looks_like_real_cloth": 4, "would_you_show_it_to_a_customer": False})), call(g.verdict, N, tmp / "v7.json"), edit(f"verdict_{N}.json", lambda d: d["answers"].pop())), False), "page gone": (lambda: PAGE.unlink(), False), "texture gone": (lambda: (DR.parent / "flat/tex.png").unlink(), False),
+    "pattern mesh changed": (lambda: (DR.parent / "box_mesh.npz").write_bytes(b"other"), False), "fabric record changed": (lambda: (DR.parent / "fabric_used.json").write_bytes(b"other"), False)}
+
+
+def state(what, ok_release, ok_commit):
+    r, o = call(g.release, N); e = g.load(tmp / "inventory.json")[N]; (tmp / "drape/fit.sh").write_text("# staged\n"); git("add", "-A")
+    if r != ok_release or (e["status"] == "ok") != ok_release or ("viewer" in e) != ok_release:
+        bad.append(f"seed {seed} {what}: release gave {e['status']}, viewer link {'there' if 'viewer' in e else 'not there'}")
+    c, o = call(g.commit)
+    if c != ok_commit:
+        bad.append(f"seed {seed} {what}: commit {'let through' if c else 'refused: ' + o[:200]}")
+
+
+reset = lambda: (git("reset", "-q", "--hard"), git("clean", "-qfd"), [p.unlink() for p in g.EV.glob("*") if p.is_file()], [p.write_bytes(b"cloth") for p in g.garment_files(N)], (tmp / "drape/fit.sh").write_text("# staged\n"), full())
+reset(); state("all evidence", True, True)
+for k in rng.permutation(list(SPOIL)):
+    reset(); how, stops = SPOIL[k]
+    if FAULT != k:                                    # with FAULT the gate sees nothing wrong
+        how()
+    state(k, False, not stops)
+reset(); git("add", "-A"); (tmp / g.CODE[0]).write_text("# on disk only\n"); full(); c, o = call(g.commit)
+if c or "not staged" not in o:
+    bad.append("a commit of other code than the tested one was let through")
+for gone, new in (("drape/helper_a.py", False), ("drape/new_step.py", True)):      # staged, then deleted from disk: nobody tested it
+    reset(); (tmp / gone).write_text("# never tested\n"); git("add", "-A"); (tmp / gone).unlink(); full()
+    if call(g.commit)[0]:
+        bad.append(f"{'new' if new else 'changed'} code staged and then deleted from disk was let through")
+git("reset", "-q", "--hard"); git("clean", "-qfd"); git("mv", "drape/helper_b.py", "notes_b.txt"); [p.unlink() for p in g.EV.glob("*.json")]
+if call(g.commit)[0]:
+    bad.append("pipeline code renamed away got past the commit gate")
+for f in ("helper_r.py", "garment_fit.py"):      # staged alone, without anything of drape/
+    git("reset", "-q", "--hard"); (tmp / f).write_text("x = 3\n"); git("add", "-A"); [p.unlink() for p in g.EV.glob("*.json")]
+    if call(g.commit)[0]:
+        bad.append(f"{f}, in the root and part of the build, was let through alone and untested")
+git("reset", "-q", "--hard"); (tmp / "notes.md").write_text("n"); git("add", "-A"); [p.unlink() for p in g.EV.glob("*.json")]
+if not call(g.commit)[0]:
+    bad.append("a commit without pipeline code was refused")
+own = g.garment_files(N); other = [pathlib.Path(str(p).replace(N, "m2")) for p in own]; m = (lambda n, u: f"<!-- garment {g.sha(g.garment_files(n))} -->") if FAULT == "byname" else g.mark      # the mark: every file of this garment, none of another's, at least one
+if not m(N, [own[0], own[3], own[5]]) or any(m(N, u) for u in ([other[0], other[3], other[5]], [own[0], other[3], own[5]], [other[0], own[3], own[5]], [own[0], own[3], own[5], other[0]], [own[0]], [])):
+    bad.append("the mark of this garment was put on a page drawn from another's files, or not on its own")
+# the pack: the viewer server and the browser are played
+import urllib.request
+keep, keep_run = urllib.request.urlopen, subprocess.run
+
+
+def packed(served=None, same=(), dead=(), moved=0.0, fresh=True):
+    """(pack made?, what it said) with the server giving `served` (None: the file itself); views `same` show one picture, `dead` none; a share `moved` of their points looks otherwise"""
+    def shot(cmd, **k):
+        f = pathlib.Path(next(c for c in cmd if c.startswith("--screenshot="))[13:]); n = int(f.stem[-1]); a = np.full((1100, 900), 60 if n in same else 60 + 10 * n, np.uint8); a[:int(1100 * moved)] += 40; Image.fromarray(a).save(f) if n not in dead else None
+    (g.EV / f"blind_{N}_pack.json").unlink(missing_ok=True) if fresh else None; urllib.request.urlopen = lambda u: io.BytesIO(PAGE.read_bytes() if served is None else served); subprocess.run = shot
+    try:
+        o = call(g.pack, N, [])[1]
+    finally:
+        urllib.request.urlopen, subprocess.run = keep, keep_run
+    return (g.EV / f"blind_{N}_pack.json").exists(), o
+
+
+two = sorted(int(x) + 1 for x in rng.permutation(6)[:2]); PACKS = {"as it is": ({}, None, True), "page of the garment before": ({}, lambda: DR.write_bytes(b"cloth5"), False), "page changed by hand": ({}, lambda: PAGE.write_text("other"), False), "judged not to be shown": ({}, lambda: edit(f"verdict_{N}.json", lambda d: d["answers"][0].update(ok=False)), False), "only the back photograph": ({}, lambda: (tmp / f"products/{N}/flat_points.json").write_text('{"back": "src/b.png"}'), False), "the front photograph twice": ({}, lambda: (tmp / f"products/{N}/src/b.png").write_bytes((tmp / f"products/{N}/src/f.png").read_bytes()), False), "no flat photograph": ({}, lambda: (tmp / f"products/{N}/flat_points.json").unlink(), False), "page never filed": ({}, lambda: (g.EV / f"page_{N}.json").unlink(), False),
+    "server gives another page": ({"served": b"old page"}, None, False), f"views {two} are one picture": ({"same": two}, None, False), f"view {two[0]} missing": ({"dead": two[:1]}, None, False)}
+for k, (a, how, want) in PACKS.items():
+    reset(); how() if how and FAULT != "pack" else None; got, o = packed(**(a if FAULT != "pack" else {}))
+    if got != want or got and not (g.load(g.EV / f"blind_{N}_pack.json")["id"] in o and g.load(g.EV / f"blind_{N}_pack.json")["garment"] == g.sha(g.garment_files(N))):
+        bad.append(f"seed {seed} pack, {k}: {'made' if got else 'refused'}: {o[:120]}")
+# asked again: the same briefs while someone has not answered; after a refusal only for a garment that looks otherwise
+no = lambda j: ((tmp / "v5.json").write_text(json.dumps({"pack": g.load(g.EV / f"blind_{N}_pack.json")["id"], "judge": j, "faults": [], "looks_like_real_cloth": 3, "would_you_show_it_to_a_customer": False})), call(g.verdict, N, tmp / "v5.json"))
+reset(); packed(); P1 = g.load(g.EV / f"blind_{N}_pack.json"); o = packed(fresh=False)[1]; P2 = g.load(g.EV / f"blind_{N}_pack.json")
+if P1 != P2 or any(j not in o for j in P1["judges"]):
+    bad.append("a pack not answered yet was replaced by a new one")
+no(P1["judges"][0]); pg("page ")
+for moved, want in ((0.0, False), (float(rng.uniform(0.05, 0.6)), True)):
+    i0 = g.load(g.EV / f"blind_{N}_pack.json")["id"]; o = packed(moved=moved, fresh=False)[1]; got = g.load(g.EV / f"blind_{N}_pack.json")["id"] != i0
+    if got != want and FAULT != "seen":
+        bad.append(f"seed {seed} refused, then {100 * moved:.0f} % of the pictures changed: {'asked again' if got else 'not asked: ' + o[:100]}")
+# an answer nobody filed: the garment, changed by a blank, is not put before new judges
+for n, filed in (("one judge has answered yes, the other not yet", 1), ("nobody has answered", 0)):
+    reset(); [p.unlink() for p in g.EV.glob("*verdict*")]; packed(); P1 = g.load(g.EV / f"blind_{N}_pack.json"); ((tmp / "v6.json").write_text(json.dumps({"pack": P1["id"], "judge": P1["judges"][0], "faults": [], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v6.json")) if filed else None
+    pg("page  ")
+    for moved, want in ((0.0, False), (float(rng.uniform(0.05, 0.6)), True)):
+        o = packed(moved=moved, fresh=False)[1]; got = g.load(g.EV / f"blind_{N}_pack.json")["id"] != P1["id"]
+        if got != want and FAULT != "unfiled":
+            bad.append(f"seed {seed} {n}, then {100 * moved:.0f} % of the pictures changed: {'new judges asked' if got else 'not asked: ' + o[:100]}")
+reset(); (tmp / "r.json").write_text(json.dumps({"code": "0" * 16, "reviewers": ["a", "b"], "findings": []}))
+try:
+    old = sys.argv; sys.argv = ["gates.py", "review", str(tmp / "r.json")]; s = (REPO / "gates.py").read_text(encoding="utf-8").replace("pathlib.Path(__file__).resolve().parent;", f"pathlib.Path({str(tmp)!r});"); exec(compile(s, "gates", "exec"), {"__name__": "__main__", "__file__": "x"})
+    bad.append("a review of other code was filed")
+except AssertionError:
+    pass
+except SystemExit as e:
+    bad.append("a review of other code was filed") if not e.code else None
+finally:
+    sys.argv = old
+print("PASS" if not bad else "FAIL\n  " + "\n  ".join(bad[:8])); sys.exit(1 if bad else 0)
