@@ -1,6 +1,6 @@
 {
- "code": "8254d3cda26686f8",
- "when": "2026-12-14 01:38",
+ "code": "7da4a401d83ef9a3",
+ "when": "2026-12-14 02:19",
  "tests": {
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -124,31 +124,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
-  },
-  "test_dress_body.py": {
-   "ok": true,
-   "tail": "40/40 passed"
-  },
-  "test_outline.py": {
-   "ok": true,
-   "tail": "200/200 passed"
-  },
-  "test_rest_align.py": {
-   "ok": true,
-   "tail": "200 cases, 0 failing"
-  },
-  "test_slice_centre.py": {
-   "ok": true,
-   "tail": "300 cases, 0 failing"
-  },
-  "test_details.py": {
-   "ok": true,
-   "tail": "200 cases, 0 failing"
-  },
-  "test_walk.py": {
-   "ok": true,
-   "tail": "400 cases, 0 failing"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner"
   }
  }
 }

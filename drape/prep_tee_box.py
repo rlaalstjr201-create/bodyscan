@@ -6,7 +6,7 @@ their over-arm seam meeting the torso's shoulder tip. Each panel is pushed out (
 backward) until it clears everything of the body that lies behind it.
 Usage: python drape/prep_tee_box.py <run_dir> <name>      (needs drape/<name>.json and drape/<name>_mesh.npz for the
        triangulation and sewing pairs; writes drape/<name>_box_mesh.npz in the same format, with no pinned vertices;
-       BOX_OUT=<file> writes there instead: fit_tee.sh keeps one per output folder, so several bodies can run at once)
+       BOX_OUT=<file> writes there instead: fit.sh keeps one per output folder, so several bodies can run at once)
 """
 import sys, os, json
 import numpy as np

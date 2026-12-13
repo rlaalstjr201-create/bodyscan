@@ -20,8 +20,8 @@ import sys, os, re, json, hashlib, subprocess, time, pathlib, shutil, secrets, z
 SAME = 0.002      # share of the six pictures' points that must differ from a refused pack's before new judges are asked
 ROOT = pathlib.Path(__file__).resolve().parent; EV = ROOT / "evidence"
 CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/import_result.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json"]
-TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_import_result.py", "test_gates.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py", "test_dress_body.py", "test_outline.py", "test_rest_align.py", "test_slice_centre.py", "test_details.py", "test_walk.py"]
-NOT_RUN = {"test_cords.py": "takes over 110 s; the drawcords of the sweatpants, no part of a tee or a knit"}      # by hand before jeans or trousers are made again
+TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_import_result.py", "test_gates.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
+NOT_RUN = {}      # a test file that cannot be run, and why
 # The cloth solver itself is checked on the GPU host against textbook formulas and published fabrics, not against our
 # garments. (files whose content the evidence is for; runs that must be there: mode, seed, planted fault, outcome)
 GPU_FILES = ["drape/gpu/ppf_cloth.py", "drape/gpu/ppf_tests.py", "drape/fabrics.json", "drape/gpu/build_solver.py"]
@@ -224,11 +224,12 @@ def release(name):
 
 
 def commit():
-    staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--no-renames"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines(); pipe = {s for s in staged if s in CODE or s in called() or s.startswith("drape/gpu/") or (s.startswith("drape/") and s.endswith((".py", ".sh")))}
+    names = lambda *a: [n for n in subprocess.run(["git", *a, "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8").split("\0") if n]      # -z: names as they are. Quoted, a Korean name in drape/ was nobody's file and passed (2026-12-14)
+    staged = names("diff", "--cached", "--name-only", "--no-renames"); pipe = {s for s in staged if s in CODE or s in called() or s.startswith("drape/gpu/") or (s.startswith("drape/") and s.endswith((".py", ".sh")))}
     if not pipe:
         return True
     miss = code_gate(); ours = {p.relative_to(ROOT).as_posix() for p in code_files()}
-    work = subprocess.run(["git", "status", "--porcelain", "-uall", "--no-renames"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    work = names("status", "--porcelain", "-uall", "--no-renames")
     late = [l[3:] for l in work if l[1] != " " and (l[3:] in ours or l[3:] in pipe)]      # in pipe alone: staged, then deleted from disk, where the tests did not see it (code review, 2026-12-13)
     if late:
         miss.append("the evidence is for the files on disk, and these are not staged as they are there (git add): " + ", ".join(late))

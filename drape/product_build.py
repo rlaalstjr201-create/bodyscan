@@ -717,7 +717,7 @@ def main():
     flat_points(d, front, back, P, m, C)
     mesh = ROOT / out / "box_mesh.npz"; made = []
     for cm, f in (("1.5", "box_mesh_c.npz"), (FINE_CM, "box_mesh.npz")):      # coarse to sew and dress, fine for the finish
-        rc, log = sh(f"export PYTHONPATH=.pylib; env FORCE=1 {env} SP_CM={cm} MESH_ONLY=1 bash drape/fit.sh {chart_r} {size_q} {name} BODY={B}_am30 BODY_MID={B} BODY_DOWN={B}_down", d / f"fit_{cm}.log")
+        rc, log = sh(f"export PYTHONPATH=.pylib; env FORCE=1 {env} SP_CM={cm} bash drape/fit.sh {chart_r} {size_q} {name} BODY={B}_am30 BODY_MID={B} BODY_DOWN={B}_down", d / f"fit_{cm}.log")
         if not rep.check(f"panels stood round the body, {cm} cm mesh", rc == 0 and mesh.exists(), log.strip()[-200:]):
             return rep.save(chart=str(chart))
         made.append(mesh.read_bytes()); mesh.unlink()

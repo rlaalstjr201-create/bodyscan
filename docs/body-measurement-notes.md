@@ -1,5 +1,7 @@
 # bodyscan — 제자리 한 바퀴 영상으로 체형 치수 재기
 
+> 이 글에 나오는 옛 입히기 코드(`drape/sim_blender.py`, `render_cycles.py`, `prep_panels.py`, `make_shoe.py`)는 2026-12-14에 지웠습니다. git 태그 `before-cleanup`에 있습니다.
+
 순서: ① Blender 가상 인물(정답 치수를 앎)로 연습 → ② 공개 연구 데이터 People Snapshot → ③ 본인 영상.
 
 ## 실행

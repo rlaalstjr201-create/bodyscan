@@ -110,6 +110,14 @@ for f in ("helper_r.py", "garment_fit.py"):      # staged alone, without anythin
     git("reset", "-q", "--hard"); (tmp / f).write_text("x = 3\n"); git("add", "-A"); [p.unlink() for p in g.EV.glob("*.json")]
     if call(g.commit)[0]:
         bad.append(f"{f}, in the root and part of the build, was let through alone and untested")
+for qp in ("true", "false"):      # a Korean name: git quotes it or not (core.quotepath); the gate must know the file either way and let a Korean note through
+    git("reset", "-q", "--hard"); git("config", "core.quotepath", qp); k_ = tmp / "drape/옷 본.py"; k_.write_text("x = 4\n"); git("add", "-A"); [p.unlink() for p in g.EV.glob("*.json")]
+    if call(g.commit)[0]:
+        bad.append(f"new pipeline code with a Korean name got past the commit gate (quotepath {qp})")
+    git("reset", "-q", "--hard"); (tmp / "기록 2.md").write_text("n"); git("add", "-A")
+    if not call(g.commit)[0]:
+        bad.append(f"a note with a Korean name was refused (quotepath {qp})")
+git("config", "--unset", "core.quotepath")
 git("reset", "-q", "--hard"); (tmp / "notes.md").write_text("n"); git("add", "-A"); [p.unlink() for p in g.EV.glob("*.json")]
 if not call(g.commit)[0]:
     bad.append("a commit without pipeline code was refused")

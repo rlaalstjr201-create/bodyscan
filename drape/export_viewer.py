@@ -1,12 +1,9 @@
 """One self-contained HTML page with the dressed body in 3D (three.js): drag to turn, wheel to zoom, and a switch
 between the garments' own colours and an ease map (how far each cloth point stands off the body: red touching,
 blue loose), the fit a flat try-on picture cannot show.
-Usage: python drape/export_viewer.py <out.html> <body fitted.npz> [shoes.npz] <garment>...
-  garment = <draped.npz>:<name>:<look>[:<box_mesh.npz>[:<chart.json>]]
-    look = denim | r,g,b (linear 0..1) | tex=<png>;<uv.npz> (a printed tee: drape/tee_print.py)
-  denim with a box_mesh (same vertex order as draped.npz) uses the product photos' wash (details.fade_map), a twill
-  texture on the pattern's UV, and with the chart its sewn details (details.jeans_parts: stitches, rivets, patches,
-  label) as their own small meshes, as render_cycles.py draws them.
+Usage: python drape/export_viewer.py <out.html> <body fitted.npz> <garment>...
+  garment = <draped.npz>:<name>:<look>
+    look = tex=<png>;<uv.npz> (flat_texture.py) | r,g,b (linear 0..1)
 Coordinates: ours are z up, toes along -y; three.js is y up, so (x, y, z) -> (x, z, -y): the front faces +z."""
 import sys, os, json, base64
 import numpy as np
@@ -15,7 +12,6 @@ sys.path.insert(0, "drape")
 
 out, body_p = sys.argv[1], sys.argv[2]
 rest = sys.argv[3:]
-shoes_p = rest.pop(0) if rest and not rest[0].count(":") else None
 
 
 def b64(a):
@@ -42,49 +38,6 @@ def png_url(img):
     return "data:image/png;base64," + base64.b64encode(bio.getvalue()).decode()
 
 
-def twill_tile(n=256, period=16, seed=0):
-    """grey 0.78..1: 3/1 twill ridges at 45 deg (one tile = TWILL_M of cloth), with warp slub along the yarn"""
-    y, x = np.mgrid[0:n, 0:n]; ph = ((x + y) % period) / period
-    ridge = 0.5 + 0.5 * np.cos(2 * np.pi * ph) ** 3
-    rng = np.random.default_rng(seed); slub = np.repeat(rng.normal(0, 1, (1, n)), n, 0)
-    from scipy.ndimage import gaussian_filter1d
-    slub = gaussian_filter1d(slub, 1.5, axis=1, mode="wrap")   # periodic: the tile repeats
-    v = 0.86 + 0.08 * ridge + 0.04 * slub / (np.abs(slub).max() + 1e-6)
-    return (np.clip(v, 0, 1)[..., None].repeat(3, 2) * 255).astype(np.uint8)
-
-
-TWILL_M = 0.015
-
-
-def tube_mesh(P, r, sides=6):
-    P = np.asarray(P, float)
-    keep = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 1e-6]; P = P[keep]   # repeated points: no tangent
-    if len(P) < 2:
-        return np.zeros((0, 3)), np.zeros((0, 3), int)
-    t = np.gradient(P, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
-    a = np.where(np.abs(t[:, 2:3]) < 0.9, [[0, 0, 1.0]], [[1.0, 0, 0]])
-    n1 = np.cross(t, a); n1 /= np.linalg.norm(n1, axis=1, keepdims=True); n2 = np.cross(t, n1)
-    ang = np.linspace(0, 2 * np.pi, sides, endpoint=False)
-    V = (P[:, None, :] + r * (np.cos(ang)[None, :, None] * n1[:, None] + np.sin(ang)[None, :, None] * n2[:, None])).reshape(-1, 3)
-    F = []
-    for i in range(len(P) - 1):
-        for j in range(sides):
-            a0, a1, b0, b1 = i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + j, (i + 1) * sides + (j + 1) % sides
-            F += [[a0, a1, b0], [a1, b1, b0]]          # outward: (around) x (along) points away from the axis
-    return V, np.array(F, int).reshape(-1, 3)
-
-
-_ico = trimesh.creation.icosphere(1)
-
-
-def stud_mesh(pos, n, r):
-    n = np.asarray(n, float) / np.linalg.norm(n); p = _ico.vertices * r
-    p = p - 0.65 * (p @ n)[:, None] * n
-    return p + pos, _ico.faces
-
-
-
-
 def orient(V, F, BV):
     """faces turned outward, one vote per panel (connected piece of the unsewn mesh). The patterns wind some panels
     inward (the tee's back panels, two jeans panels): welded seams then averaged opposite normals to ~0 and drew the
@@ -100,7 +53,7 @@ def orient(V, F, BV):
 
 
 def weld(V, F, sew, dist=0.012):
-    """as render_cycles.py draws a garment: sewn points (the sew pairs, and any sewn points within 1.2 cm of each
+    """sewn points (the sew pairs, and any sewn points within 1.2 cm of each
     other) become one point. Here they keep their own UVs (the print stays on its panel): each group gets the mean
     position, and normals are those of the welded surface, so seams are closed and shaded smooth across."""
     s_ = np.asarray(sew, int).reshape(-1, 2)
@@ -216,17 +169,9 @@ def loop_subdivide(V, F, inv, attrs):
     return V2, F2, N2, [np.vstack(x) for x in An]
 
 
-def merge(items):
-    Vs, Fs, Cs, k = [], [], [], 0
-    for V, F, c in items:
-        Vs.append(V); Fs.append(F + k); Cs.append(np.tile(c, (len(V), 1))); k += len(V)
-    return np.vstack(Vs), np.vstack(Fs), np.vstack(Cs)
-
-
 B = np.load(body_p); body = trimesh.Trimesh(B["V"], B["F"], process=False)
 meshes = [dict(name="몸", V=to3(B["V"]), F=B["F"].astype(np.uint32),
                col=col8(np.tile(srgb(np.array([0.40, 0.29, 0.245])), (len(B["V"]), 1))), ease=None)]
-TWILL = png_url(twill_tile())
 
 def relax_seams(V, F, UV, sew, inv, band=0.04, its=40):
     """the sim joins panels with sewing springs only: nothing resists bending ACROSS a seam, so seams hinge into sharp
@@ -279,12 +224,10 @@ def ease_col(d_cm):
     return np.stack([np.interp(d_cm, STOPS[:, 0], STOPS[:, k]) for k in (1, 2, 3)], 1)
 
 
-# denim ramp: linear colours read off the product photo's pixel percentiles (p3 / p50 / p75 / p97), by fade 0..1
-DEN = np.array([[0.00, .007, .025, .048], [0.35, .021, .053, .105], [0.70, .065, .114, .175], [1.00, .198, .266, .328]])
 USED = []      # what the page is drawn from: gates.py mark
 for g in rest:
     parts = g.split(":"); path, name, look = parts[0], parts[1], parts[2]; USED += [path, *(look[4:].split(";") if look.startswith("tex=") else [])]
-    D = np.load(path); V, F = D["V"], D["F"]; tex = uv = relief_ = light_ = None; extra_parts = []
+    D = np.load(path); V, F = D["V"], D["F"]; tex = uv = relief_ = light_ = None
     Nw = None
     if "sew" in D.files and len(D["sew"]):
         F = orient(V, F, B["V"])
@@ -296,32 +239,7 @@ for g in rest:
             print(f"{name}: seams smoothed across (moved at most {relax_seams.moved * 100:.1f} cm)", flush=True)
             if os.environ.get("SEAM_DUMP"):                            # the smoothed garment, for measuring
                 np.savez(os.environ["SEAM_DUMP"], V=V, F=D["F"], UV=D["UV"], sew=D["sew"])
-    if look == "denim":
-        fade = np.full(len(V), 0.35)
-        if len(parts) > 3:
-            import details
-            M = dict(np.load(parts[3])); fade = np.clip(details.fade_map(M), 0, 1)
-            if len(parts) > 4:
-                spec = json.load(open(parts[4], encoding="utf-8")).get("details", {}).get("jeans")
-                if spec:
-                    st, pa, su = details.jeans_parts(M, V, B["V"], spec)
-                    den_p = srgb(np.array([np.interp(0.15 + 0.7 * 0.12, DEN[:, 0], DEN[:, k]) for k in (1, 2, 3)]))
-                    c3 = lambda rgb: srgb(np.array(rgb, float)[:3])
-                    items = [tube_mesh(P, r) + (c3(rgb),) for P, r, rgb in st if len(P) > 1]
-                    tri = lambda Fp: np.asarray(Fp) if np.asarray(Fp).shape[1] == 3 else np.vstack([np.asarray(Fp)[:, [0, 1, 2]], np.asarray(Fp)[:, [0, 2, 3]]])
-                    items += [(Pp, tri(Fp), den_p if rgb is None else c3(rgb)) for Pp, Fp, rgb in pa]
-                    items += [stud_mesh(pos, n, r) + (c3(rgb),) for pos, n, r, rgb in su]
-                    items = [it for it in items if len(it[0])]
-                    if not items:
-                        print(f"{name}: no details", flush=True)
-                    else:
-                      Vd_, Fd_, Cd_ = merge(items)
-                      extra_parts.append(dict(name=name + " 디테일", V=to3(Vd_), F=Fd_.astype(np.uint32), col=col8(Cd_), ease=None, look_only=True, parent=name))
-                    print(f"{name}: {len(st)} stitch lines, {len(pa)} patches, {len(su)} studs", flush=True)
-        lin = np.stack([np.interp(0.15 + 0.7 * fade, DEN[:, 0], DEN[:, k]) for k in (1, 2, 3)], 1)
-        col = srgb(lin) / 0.9                   # the twill texture averages ~0.9
-        tex, uv = TWILL, (D["UV"] / TWILL_M).astype(np.float32)
-    elif look.startswith("tex="):
+    if look.startswith("tex="):
         png_, uvf_ = look[4:].split(";")
         from PIL import Image
         tex, uv = png_url(Image.open(png_).convert("RGB")), np.load(uvf_)["uv"].astype(np.float32); nf_ = png_.replace(".png", "_n.png"); uvz_ = np.load(uvf_)
@@ -343,14 +261,7 @@ for g in rest:
     print(f"{name}: {len(V)} points, ease to the body: median {np.median(d_cm):.1f} cm, "
           f"{(d_cm < 0.6).mean() * 100:.0f}% touching (<0.6 cm)", flush=True)
     meshes.append(dict(name=name, V=to3(V), F=F.astype(np.uint32), col=col8(col), ease=col8(ease_col(d_cm)),
-                       tex=tex, uv=uv, relief=relief_, light=light_, rep=tex is TWILL, N=None if Nw is None else to3(Nw)))
-    meshes += extra_parts
-if shoes_p:
-    S = np.load(shoes_p); part = S["part"]
-    pal = {0: [.022, .009, .005], 1: [.025, .018, .014], 2: [.03, .014, .008], 3: [.02, .015, .012]}
-    c = np.array([srgb(np.array(pal.get(int(p), pal[0]))) for p in part])
-    meshes.append(dict(name="신발", V=to3(S["V"]), F=S["F"].astype(np.uint32), col=col8(c), ease=None))
-
+                       tex=tex, uv=uv, relief=relief_, light=light_, N=None if Nw is None else to3(Nw)))
 # centre: the body's middle (in plan) on the turning axis, the lowest point (sole or foot) on the floor
 bv = meshes[0]["V"]; c = np.array([(bv[:, 0].min() + bv[:, 0].max()) / 2, min(m["V"][:, 1].min() for m in meshes),
                                    (bv[:, 2].min() + bv[:, 2].max()) / 2], np.float32)
@@ -358,14 +269,14 @@ for m in meshes:
     m["V"] = m["V"] - c
 # the light that reaches each point (open_sky): how much of the sky it sees past the body and the other cloth, on its outer and inner side
 from open_sky import open_sky
-_solid = [(m["V"], m["F"]) for m in meshes if not m.get("look_only")]
+_solid = [(m["V"], m["F"]) for m in meshes]
 for m in meshes:
     _n = m["N"] if m.get("N") is not None else trimesh.Trimesh(m["V"], m["F"], process=False).vertex_normals
     m["sky"] = np.stack(open_sky(m["V"], _n, _solid), 1).astype(np.float32)
 data = [dict(name=m["name"], sky=b64(m["sky"]), V=b64(m["V"]), F=b64(m["F"]), col=b64(m["col"]),
              ease=b64(m["ease"]) if m["ease"] is not None else None, tex=m.get("tex"), relief=m.get("relief"), light=m.get("light"),
-             uv=b64(m["uv"]) if m.get("uv") is not None else None, rep=bool(m.get("rep")),
-             look_only=bool(m.get("look_only")), parent=m.get("parent"), N=b64(m["N"]) if m.get("N") is not None else None) for m in meshes]
+             uv=b64(m["uv"]) if m.get("uv") is not None else None,
+             N=b64(m["N"]) if m.get("N") is not None else None) for m in meshes]
 legend = "".join(f'<span style="background:rgb({int(r*255)},{int(g*255)},{int(b*255)})"></span>{int(d) if d == int(d) else d}'
                  for d, r, g, b in STOPS[:4])
 html = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>3D 피팅</title>
@@ -426,7 +337,6 @@ const objs = [];
 function lin(u8) { const f = new Float32Array(u8.length);
   for (let i = 0; i < u8.length; i++) { const c = u8[i] / 255; f[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
   return f; }
-let easeMode = false;
 for (const d of DATA) {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(dec(d.V, Float32Array), 3));
   g.setIndex(new THREE.BufferAttribute(dec(d.F, Uint32Array), 1));
@@ -448,7 +358,6 @@ for (const d of DATA) {
     g.setAttribute("uv", new THREE.BufferAttribute(dec(d.uv, Float32Array), 2));
     tex = new THREE.TextureLoader().load(d.tex); tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = r.capabilities.getMaxAnisotropy();
-    if (d.rep) tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     mat.map = tex;
     if (d.relief) { const n = new THREE.TextureLoader().load(d.relief); n.anisotropy = tex.anisotropy; mat.normalMap = n; }
   }
@@ -457,19 +366,16 @@ for (const d of DATA) {
   if (d.name !== "몸") {      // the cloth's inside is drawn apart and a little behind, for the same reason: the far side, edge-on, bled through the front as dots
     const b = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.BackSide, map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2});
     b.onBeforeCompile = mat.onBeforeCompile; const k = new THREE.Mesh(g, b); k.receiveShadow = true; m.add(k); mats.push(b); }
-  const o = {m, mats, look, ease, tex, name: d.name, lookOnly: d.look_only, parent: d.parent, shown: true};
+  const o = {m, mats, look, ease, tex, name: d.name, shown: true};
   scene.add(m); objs.push(o);
-  if (d.look_only) continue;
   const lb = document.createElement("label"); lb.innerHTML = `<input type="checkbox" checked> ${d.name}`;
-  lb.firstChild.onchange = e => { o.shown = e.target.checked; m.visible = o.shown; r.shadowMap.needsUpdate = true;
-    for (const c of objs) if (c.parent === d.name) c.m.visible = o.shown && !easeMode; };
+  lb.firstChild.onchange = e => { o.shown = e.target.checked; m.visible = o.shown; r.shadowMap.needsUpdate = true; };
   document.getElementById("vis").appendChild(lb);
 }
 for (const el of document.querySelectorAll("input[name=m]")) el.onchange = () => {
-  const e = document.querySelector("input[name=m]:checked").value === "ease"; easeMode = e;
+  const e = document.querySelector("input[name=m]:checked").value === "ease";
   document.getElementById("leg").style.display = e ? "block" : "none";
   for (const o of objs) {
-    if (o.lookOnly) { const p = objs.find(q => q.name === o.parent); o.m.visible = !e && (!p || p.shown); continue; }
     if (o.ease) { o.m.geometry.setAttribute("color", e ? o.ease : o.look); for (const q of o.mats) { q.map = e ? null : o.tex; q.needsUpdate = true; } }
     else if (o.name === "몸") { o.m.material.opacity = e ? 0.35 : 1; o.m.material.transparent = e; o.m.material.needsUpdate = true; }
   }

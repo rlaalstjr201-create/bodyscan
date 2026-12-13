@@ -1,40 +1,25 @@
 # 피팅 하네스
 
 옷을 입혀 볼 때는 손으로 단계를 치지 말고 여기 있는 명령을 쓴다. 같은 손작업을 두 번 하게 되면 그 작업을 이 하네스에 옮기고 이 파일을 고친다.
-작업 폴더는 `bodyscan/`. 기록은 `reports/Fable 연구 계획 검토.md`.
+작업 폴더는 `bodyscan/`. 지금 상태는 `STATUS.md`, 기록은 `drape/LOG.md`.
 
 ## 명령
 
 | 하려는 일 | 명령 | 시간 |
 |---|---|---|
-| **상품 → 인벤토리 (자동, 상의)** | ① 사용자 크롬에서 상품 페이지 열고 `drape/musinsa_read.js`를 실행해 `products/m<id>/page.json` 저장(DOM만; 무신사 API·curl 금지) ② `python drape/product_build.py products/m<id> <size>` → 이미지 받기 → 평면 앞·뒤 고르기 → 기준점(비전, 두 크기로 물어 0.5 cm 안 일치만) → 차트 → 암홀 2단계 → 시뮬 → 텍스처 → `viewer/m<id>.html` → `products/inventory.json`. 결과 `report.json`: 검사 하나라도 실패면 status review. 비전 없이 시험: `--front --back --points <정답 점>` | 5~10분 |
-| 상품 → 인벤토리 (하이브리드, 비전 API 없이) | `python drape/product_build.py products/m<id> "<size>" --hybrid` (통과한 비전 모델이 없으면 자동). 1회차: `claude/pick.png`·`claude/*.png` 타일과 `claude/todo.json`을 쓰고 review로 멈춤 → 세션의 Claude가 넓은 그림부터 보고 `pick_claude.json`·`points_claude.json`(`_image` 필수)을 씀 → 2회차가 끝까지. DeepFashion2(`models/deepfashion2`, 비상업) 윤곽 점 + 립 결(rib_detect) + Claude 판독. 성공 기준: `drape/SUCCESS.md` | 1회차 1분, 2회차 5~10분 |
-| 패턴을 평면 사진에 겹쳐 보기 | `python drape/flat_compare_top.py drape/m<id>.json products/m<id>/chart.json <size키> <앞 사진> <out.png>` (원형 목은 직선으로 그려짐) | 2초 |
+| **상품 → 인벤토리 (자동, 상의)** | ① 사용자 크롬에서 상품 페이지 열고 `drape/musinsa_read.js`를 실행해 `products/m<id>/page.json` 저장(DOM만; 무신사 API·curl 금지) ② `python drape/product_build.py products/m<id> <size>` → 이미지 받기 → 평면 앞·뒤 고르기 → 기준점(비전, 두 크기로 물어 0.5 cm 안 일치만) → 차트 → 암홀 2단계 → `drape/gpu/jobs/m<id>.npz`까지 만들고 멈춘다. 천은 GPU에서 계산하고(아래) `--result`로 이어 간다 → 텍스처 → `viewer/m<id>.html` → `inventory.json`. 결과 `report.json`: 검사 하나라도 실패면 status review. 비전 없이 시험: `--front --back --points <정답 점>` | 1~2분 + GPU 6~7분 + 1분 |
+| 상품 → 인벤토리 (하이브리드, 비전 API 없이) | `python drape/product_build.py products/m<id> "<size>" --hybrid` (통과한 비전 모델이 없으면 자동). 1회차: `claude/pick.png`·`claude/*.png` 타일과 `claude/todo.json`을 쓰고 review로 멈춤 → 세션의 Claude가 넓은 그림부터 보고 `pick_claude.json`·`points_claude.json`(`_image` 필수)을 씀 → 2회차가 GPU 작업까지. DeepFashion2(`models/deepfashion2`, 비상업) 윤곽 점 + 립 결(rib_detect) + Claude 판독. | 1회차 1분, 2회차 1~2분 |
 | 립·윤곽 도우미 성질 검사 | `SEED=n python drape/test_rib_edge.py` | 1분 |
 | 정답 점 검사 (벤치·시험 전에) | `python drape/test_truth_points.py`: 윤곽 점은 그림자 뺀 옷 가장자리 0.3 cm 안, 모서리는 윤곽 꺾임 0.3 cm 안. 새 정답 파일을 만들면 반드시 | 5초 |
 | 비전 모델 자격 시험 | `python drape/vision_bench.py <제공자>:<모델>` (제공자·키: `drape/FREE_VISION_KEYS.md`, OpenRouter는 `:free`만). 정답 `products/*/landmarks_truth.json` 모든 점 0.5 cm 안이면 `drape/vision_models.json` 허용 목록에. 혼잡(503)·한도(429)는 판정 안 함. 키: `~/.config/bodyscan/keys.env`(GEMINI_API_KEY), OpenRouter는 `~/agentjrny/.env` | 모델당 2~5분 |
-| 치수표 한 벌을 처음부터 입혀 사진과 대조 (상의·바지) | `bash drape/fit.sh <chart.json> <size> <name> [옵션]` | 40~60초 (+렌더 20초) |
-| 한 옷을 여러 체형에 (3개 동시) | `bash drape/fit_bodies.sh <chart.json> <size> <name> runs/proxy167 runs/proxy_short155 ... -- [옵션]` | 4체형 110~160초 |
-| 이미 입힌 옷을 다른 체형으로 훑어보기 | `bash drape/refit_body.sh <name> <입힌 결과 폴더> <원래 몸(팔 내림)> <새 몸(팔 내림)> <새 결과 폴더>` | 16초 |
+| 사이즈표로 옷본을 만들어 몸 둘레에 세우기 (상의; product_build가 부른다) | `bash drape/fit.sh <chart.json> <size> <name> [옵션]` → `drape/out_<name>/box_mesh.npz` | 10초 |
 | 새 체형 만들기 | `python drape/make_proxy_body.py runs/proxy167 runs/proxy_<이름> <키 cm> <가슴 cm>` 뒤에 `pose_body.py`로 `_am30`(-30), `_down`(30) | 1분 |
-| 바지 위에 상의 입히기 | `python drape/dress_body.py <바지 draped.npz> <몸_down> <새_down> <몸> <새> <몸_am30> <새_am30>` 뒤에 `fit.sh <상의 chart> <size> <name> BODY=<새_am30> BODY_MID=<새> BODY_DOWN=<새_down>` | 10초 + 1분 |
-| 3D 뷰어(돌려 보기, 여유 색) | `python drape/export_viewer.py viewer/<이름>.html <몸 fitted.npz> [신발.npz] "<draped>:<이름>:denim\|r,g,b[:<box_mesh>]" ...` (미리보기 서버 viewer, 8765) | 30초 |
-| 그림 나란히 놓기 | `python drape/side_by_side.py <out.png> <그림::캡션> ...` (캡션에 공백 금지) | 1초 |
-| 입히기가 깨질 때 중간 프레임 보기 | `fit_tee.sh ... SNAP=2,10,22` 뒤에 `python drape/snap_view.py <결과 폴더> <BODY> <name>` | |
-| 상의 패턴을 평면 사진에 겹치기 | `python drape/flat_compare_top.py <패턴 json> <chart.json> <size> <평면 앞 사진> <out.png>` | 2초 |
-| 겉모습(Gemini) 모양 판정 | 흰 모양 렌더 + 마스크 렌더(`render_cycles.py`, 출력은 절대경로) → Gemini 큰 보기 캡처 → `[AI_TOP=yellow\|burgundy] python drape/ai_fit_check_outfit.py <out> <캡처.jpg> <label> [<옷 맨위 cm> <맨아래 cm>]` (높이별 폭 차, 중앙값 뺀 뒤 1 cm) | 3초 |
-| 결과 육안 검수(판정만) | 서브에이전트 `fit-inspector` (`.claude/agents/fit-inspector.md`, sonnet): 결과 그림·상품 사진·치수표·출력 수치를 주면 항목별 PASS/FAIL | 30초 |
-| 겉모습을 3D에 (기본, 상품 사진에서) | 사진 위 기준점을 `products/<옷>/flat_points.json`에 적고 `python drape/flat_texture.py <draped> <pattern.json> products/<옷> <out>/flat/<이름>` → `export_viewer.py ... "<draped>:<이름>:tex=<png>;<_uv.npz>"`. AI 투영(아래 줄)은 그늘·안 보인 곳 번짐 때문에 3D엔 쓰지 않음 | 2초 |
-| 겉모습(Gemini)을 3D 뷰어에 입히기 | ① `VIEWS=front,back,az90,az270` 흰 렌더 + 마젠타 마스크 렌더(절대경로) ② 뷰마다 Gemini(앞은 상품 평면 사진, 뒤·옆은 앞·뒤 결과도 같이 줌, "고른 조명") → `VIEW=<뷰> ai_fit_check_outfit.py`로 모양 확인(`<label>.png`가 그 뷰 그림) ③ `python drape/bake_views.py <draped> <몸 fitted> <out>/bake/<이름> <그림>@<az>@170,290,730,1250@<마스크 렌더> ...` ④ `export_viewer.py ... "<draped>:<이름>:tex=<png>;<_uv.npz>"` | 렌더 2분, Gemini 뷰당 1분, 굽기 9초 |
-| 라벨·로고 자리 표시 | `python drape/label_guide.py <draped> <pattern.json> <패널> <가운데에서 cm> <목옆점 아래 cm> <폭> <높이> <흰 렌더 crop> <out.png> [az] [crop]` → 회색 상자를 그린 그림을 Gemini에 "상자를 라벨로" | 1초 |
-| 겉모습 판정 기준 | `ai_fit_check_outfit.py`의 keep = 윤곽 거리 p95(양방향 각각) ≤ 1.0 cm. 줄 폭은 참고용. 상의만이면 4·5번째 인자(맨 위·맨 아래 cm) 필수. 시험 `python drape/test_outline.py` | 1초 |
+| 3D 뷰어(돌려 보기, 여유 색) | `python drape/export_viewer.py viewer/<이름>.html <몸 fitted.npz> "<draped>:<이름>:tex=<png>;<uv.npz>"` 또는 `:r,g,b` (미리보기 서버 viewer, 8765) | 20초 |
+| 겉모습(상품 사진에서) | 기준점 `products/<옷>/flat_points.json` → `python drape/flat_texture.py <draped> <pattern.json> products/<옷> <out>/flat/<이름>` → 위의 뷰어. 생성 AI로 덧그리지 않는다 | 45초 |
 
-옵션 설명은 각 스크립트 머리말에 있다. `fit_tee.sh`는 `fit.sh`의 옛 이름이다(그대로 동작).
-
-- 옷 종류는 치수표의 `"category"`로 정한다. `"bottom"`이면 바지(`make_pants.py std` → `prep_panels.py`로 몸에 감기 → 허리 밴드를 몸에 고정), 그 밖은 티·맨투맨. 바지 허리는 `"waist"`로: `"elastic"`(밴딩, 윗단 고정), `"fixed"`(청바지: 아무것도 안 잡고 허리 고리로 몸에 걸림). 키가 없으면 예전 방식(밴드를 몸에 고정).
-- 단계마다 재료가 바뀌었을 때만 다시 한다("reused"로 표시). 패턴은 치수표와 `make_*.py`, 감기 전 삼각망은 패턴, 몸에 세운 메시(`out_<이름>/box_mesh.npz`)는 몸·시보리 설정·`prep_*.py`가 바뀌면. `FORCE=1`은 전부 다시.
-- `RENDER=0`: Cycles 렌더 없이 시뮬이 내는 앞·옆 그림으로 대조(체형 비교는 기본이 이것).
-- 결과 폴더마다 메시가 따로 있어 여러 체형을 동시에 돌릴 수 있다. `pose_body.py`는 `ARM_AXES='{"upperarm01.L":[1,1],"upperarm01.R":[1,-1]}'`와 `PYTHONPATH=.pylib`가 필요하다.
+옵션 설명은 각 스크립트 머리말에 있다. 단계마다 재료가 바뀌었을 때만 다시 한다("reused"로 표시). `FORCE=1`은 전부 다시.
+`pose_body.py`는 `ARM_AXES='{"upperarm01.L":[1,1],"upperarm01.R":[1,-1]}'`와 `PYTHONPATH=.pylib`가 필요하다.
+지금 만드는 것은 상의뿐이다. 바지는 옷본(`make_pants.py`)까지만 남아 있다. Blender로 입히던 코드와 신발·청바지는 git 태그 `before-cleanup`에 있다.
 
 ### 마무리·검사 명령 (2026-12-12)
 
@@ -103,7 +88,7 @@
 규칙
 - 사람이 새 종류의 결함을 찾으면: 먼저 `quality_gate.py`에 그 결함을 잡는 검사를 넣고(기존 결과에서 FAIL이 나오는지 확인), 그다음에 고친다. 한도는 조이기만 한다.
 - 증상을 덧대기 전에 묻는다: 이 종류 전체를 없애는 더 쉬운 길(도구·단계 교체)이 있는가. 예: 겹침을 막는 장치를 하나씩 더하던 자체 계산기 → 뚫림이 없다고 보장하는 공개 계산기.
-- 실험은 거친 메쉬(`SP_CM=1.5`, 1회 3~5분)로 방향을 정하고, 정한 설정만 고운 메쉬(`SP_CM=0.75`)로 돌린다.
+- 실험은 거친 메쉬(`SP_CM=1.5`, 1회 3~5분)로 방향을 정하고, 정한 설정만 고운 메쉬(`SP_CM=0.5`)로 돌린다.
 - 숫자가 원인을 못 가르면 바로 6방향 화면을 본다(숫자만 보고 1시간을 쓴 적 있음).
 
 | 검사 | 무엇 | 한도 |
@@ -133,13 +118,6 @@ crease, seam_fold, spike는 주름에 관한 것이라 적기만 하고 막지 �
 
 ## 다른 파일
 
-- `drape/BASELINES.md`: 지금 기준값(천 강직도 등)과 회귀 확인 표. 입히기 코드나 기준값을 바꾸면 이 표의 옷을 다시 돌린다.
-- `drape/LOG.md`: 알려진 문제와 진행 기록(옷마다 무엇이 막혔고 어떻게 풀었나). 새 발견은 여기 아래에 붙인다.
-
-## 다음에 줄일 것 (시간 큰 순)
-
-1. 시뮬과 렌더를 Blender 한 번 실행으로 합치기(시작 6초 + 장면 준비를 아낌).
-2. 동시 실행 개수(`JOBS`)를 2·4로 재서 고르기.
-3. `refit_body.sh`를 `fit_bodies.sh`의 빠른 모드로 넣기(체형 훑어보기 16초).
-
-끝난 것: 결과 폴더별 메시와 동시 실행, 체형만 바뀔 때 패턴 재사용, 체형 비교는 미리보기 그림만(2026-12-09).
+- `STATUS.md`: 지금 상태, 알려진 문제, 다음 할 일. 한 화면을 넘기지 않고, 상태가 바뀔 때마다 고친다.
+- `drape/LOG.md`: 날짜 순서의 기록. 새 발견은 맨 아래에 붙인다.
+- `trust-ledger.md`: 무엇을 믿어도 되나.
