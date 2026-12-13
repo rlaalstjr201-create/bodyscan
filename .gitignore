@@ -36,5 +36,5 @@ __pycache__/
 inventory.json
 keys.env
 .env
-# full texts of papers (not ours to republish)
+# full texts of papers (not ours to republish; size_fit_본문.md holds only our own notes and is tracked)
 *_본문.md

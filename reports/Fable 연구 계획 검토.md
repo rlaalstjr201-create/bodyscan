@@ -1,5 +1,7 @@
 # Fable 연구 계획 검토
 
+> 2026-12-08의 조사와 계획입니다. 여기 나오는 Blender로 입히는 방법은 그 뒤 버렸습니다. 지금 상태는 [STATUS.md](../STATUS.md)에 있습니다.
+
 작성 2026-12-08. 읽은 것: `README.md`, `reports/` 세 편, `calib/원단 실측 대응표.md`, `drape/*.py`, `charts/oheshio_*.json`, `drape/out_outfit/compare_photo.png`, `drape/out_photo/front.png`·`side.png`, `drape/out_outfit/draped.npz`(배열 크기와 범위만).
 시뮬레이션·렌더·다운로드·설치는 하지 않았고 코드도 고치지 않았다. 외부 사실 중 이번에 다시 확인하지 않은 것은 "(기억, 확인 필요)"로 표시했다.
 

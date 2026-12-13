@@ -1,5 +1,6 @@
 # bodyscan
-시작점: `drape/HARNESS.md`(명령), `drape/LOG.md`(한 일), `trust-ledger.md`(무엇을 믿어도 되나).
+시작할 때 읽을 것: `STATUS.md`(지금 상태와 다음 할 일), `drape/HARNESS.md`(명령).
+필요할 때만: `drape/LOG.md`(날짜별 기록과 원인), `trust-ledger.md`(교정 기록).
 
 ## 규칙과 강제수단
 아래는 기억할 필요가 없다. 어기면 커밋(`.githooks/pre-commit`)이나 공개(`inventory.json` status)가 막히고, 막힌 이유가 다음에 쓸 스킬·명령을 알려 준다.

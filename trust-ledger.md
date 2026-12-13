@@ -57,7 +57,7 @@
 | 2026-12-13 | 측정 | 앞판을 잘못 갈라 잰 주름 각도를 사용자에게 원인의 근거로 쓸 뻔함 | 1 | 없음: 실험용 스크립트. 잰 자리의 그림을 먼저 본다 | - |
 | 2026-12-13 | 차단 장치 | (README 세션) 몸 치수 파일 두 개를 시험 없이 커밋할 수 있었음 | 1 | test: test_gates.py | FAULT=rootblind |
 | 2026-12-14 | 차단 장치 | (재검토) 다른 옷으로 그린 화면이 이 옷으로 등록됨 | 2 | test: test_gates.py (mark) | FAULT=byname |
-| 2026-12-14 | 빌드 | (재검토) Blender·측정·신발·시보리 단계가 죽어도 성공으로 끝남 | 2 | test: test_size_chain.py (모든 단계를 하나씩 죽여 봄) | FAULT=deafblender, goeson |
+| 2026-12-14 | 빌드 | (재검토) Blender·측정·신발·시보리 단계가 죽어도 성공으로 끝남 | 2 | test: test_size_chain.py (모든 단계를 하나씩 죽여 봄) | FAULT=goeson |
 | 2026-12-14 | 품질 검사 | (재검토) 좌우 평균이라 짝짝이 소매가 통과, 소매통·암홀·목은 안 봄 | 1 | test: test_size_chain.py (1) | FAULT=mean, blind |
 | 2026-12-14 | 텍스처 | (재검토) 옷과 가까운 색의 가는 글자를 말없이 지움 | 5 | test: test_flat_texture.py (7) | FAULT=kinthin |
 

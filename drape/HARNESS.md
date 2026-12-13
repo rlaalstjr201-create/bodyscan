@@ -1,7 +1,7 @@
 # 피팅 하네스
 
 옷을 입혀 볼 때는 손으로 단계를 치지 말고 여기 있는 명령을 쓴다. 같은 손작업을 두 번 하게 되면 그 작업을 이 하네스에 옮기고 이 파일을 고친다.
-작업 폴더는 `bodyscan/`. 지금 상태는 `STATUS.md`, 기록은 `drape/LOG.md`.
+명령은 모두 저장소의 맨 위 폴더에서 친다. 지금 상태는 `STATUS.md`, 기록은 `drape/LOG.md`.
 
 ## 명령
 
@@ -30,7 +30,7 @@
 | 천 계산 (Colab T4) | 아래 "Colab에서 천 계산" | 티·니트 한 벌 6~7분 |
 | GPU 결과로 이어서 만들기 | `python drape/product_build.py products/m<id> "<size>" --result ~/Downloads/m<id>_worn.npz` | 한 벌 55초, 두 벌 함께 2분(단계마다 초가 찍힌다) |
 | **고친 것이 나아졌나 (점수보다 먼저)** | `python drape/pair.py make <이름> <옛 view_1..6.png 폴더> <새 뷰어 이름>` → 나온 브리프를 **opus** 에이전트에게 그대로 → `python drape/pair.py answer <이름> <답.json>`. 이긴 뷰가 진 뷰보다 많을 때만 남긴다. sonnet은 자리(왼쪽)만 보고 답해서 안 쓴다. 빛·색을 조금 바꾼 것은 opus도 못 가른다(6장 모두 같음) | 그림 40초 |
-| 속성 테스트 | `python gates.py tests` 가 전부 돌린다: `gpu/test_garment_steps.py`, `test_gates.py`(차단 장치 자체), `test_quality_gate.py`, `test_garment_box.py`, `test_sample_edge.py`, `test_rib_edge.py`, `test_inside_triangles.py`, `test_product_build.py`, `test_truth_points.py`. 겉모습: `test_flat_texture.py`(음영과 무늬 가르기), `test_cloth_pieces.py`(시보리·봉제선·라벨 조각), `test_open_sky.py`, `test_turned_edge.py`. 옷본: `test_make_tee.py`. 몸: `test_smooth_body.py`. 사이즈와 중간 단계의 실패: `test_size_chain.py`. 목록은 `gates.py`의 TESTS가 정본 | 각 1분 안 |
+| 속성 테스트 | `python gates.py tests`. 무엇을 돌리는지는 `gates.py`의 TESTS, 시험마다 무엇을 보는지는 그 파일 첫머리에 있다 | 각 1분 안 |
 
 새 결함이 보이면 quality_gate에 항목을 먼저 넣고, 겹침은 "모서리와 삼각형이 그래프에서 몇 칸 떨어져 있나"부터 센다(1~2칸이면 접힘, 멀면 층 통과, 시작과 같은 모서리면 시작 엉킴).
 
@@ -52,21 +52,11 @@
    `host.sh`가 대신 챙기는 것: 릴리스 해시 확인, 우리 빌드 덮기, `LD_LIBRARY_PATH`에 bin을 **더하기**(바꾸면 nvidia-smi가 죽는다), T4가 두 장이라 `CUDA_VISIBLE_DEVICES`를 UUID로 하나 고르기. 이게 빠지면 계산기가 말없이 우리 수정이 없는 CPU판으로 돌아간다(ppf_cloth.usable이 막는다).
 3. 결과(`*_worn.npz`, `*_worn_film.npz` 입히는 장면, `gpu_evidence.txt`)는 `/kaggle/working`에 나온다. 오른쪽 Output에서 파일의 ⋮ → Download. 끝나면 전원 단추로 세션을 끈다(켜 둔 시간도 한도에서 빠진다).
 
-| 한도 기록 | |
-|---|---|
-| 2026-12-12 18:41 | Colab 무료 GPU 소진("현재 Colab의 사용량 제한으로 인해 GPU에 연결할 수 없습니다"). 같은 날 13시쯤부터 썼다. 다시 주는 시각: 아직 못 쟀다 |
-| 2026-12-12 22:07 | Colab 아직 GPU 없음(소진 3시간 26분 뒤). Kaggle로 돌림: 22시대 12분, 23시대 1회 |
-| 2026-12-13 | Kaggle 00시대 1회(두 벌, 19분). Lightning·Paperspace 확인만 함: 아래 |
-| 2026-12-13 02:41 | Colab 아직 GPU 없음(소진 8시간 뒤). Kaggle로 02~04시대 4회, 약 50분. 두 벌 동시 실행은 한 번 해서 티가 "sew: no result"로 실패(원인 확인 못 함). 차례로 돌린다 |
-| 2026-12-13 14~16시 | Kaggle 약 8회(2시간 세션 하나). 두 벌을 동시에 돌리면 한쪽이 바로 멈추는 까닭을 찾음: 계산기의 파이썬 껍데기가 "다른 계산기가 돈다"며 두 번째를 거절한다(`Utils.busy`, `Session.other_solvers`). GPU마다 하나씩 돌리려면 이 둘을 비켜야 한다(아직 안 함) |
-| 2026-12-13 16:40 | **Colab이 다시 T4를 준다**(소진 22시간 뒤에 확인; 언제부터인지는 모름). 17:45에 두 벌 계산 |
+무료 한도 (2026-12-12~13에 겪은 것)
 
-**그다음 Lightning AI, Paperspace** (사용자가 로그인해 둠. 순서: Colab → Kaggle → Lightning → Paperspace. 무료 기계만, 카드 없음, 끝나면 끈다)
-
-| 곳 | 주소 | 2026-12-13에 본 것 |
-|---|---|---|
-| Lightning AI | platform.lightning.ai → My studios | 무료 요금제 "up to 30 credits"인데 잔액이 0.00. 크레딧이 들어와야 GPU를 켤 수 있다. 어떻게 들어오는지(전화 인증 등)는 확인 못 함 |
-| Paperspace | console.paperspace.com → Notebooks | 무료 회원이 쓸 수 있는 것은 `Free-GPU`(8 GB, 최대 6시간) 하나인데 "temporarily at max capacity". `Free-P5000`·`RTX4000`·`RTX5000`·`A4000`은 이름만 Free이고 PRO(유료) 회원용. 우리 계산기가 이 기계(드라이버)에서 도는지는 안 해 봄 |
+- Colab: 5시간 반쯤 쓰고 소진됐고, 22시간 뒤에 다시 되는 것을 확인했다(언제부터 됐는지는 모름).
+- Kaggle: 주 30시간. 옷은 한 벌씩 차례로 돌린다. 계산기의 파이썬 껍데기가 동시에 도는 두 번째 계산을 거절한다(`Utils.busy`, `Session.other_solvers`).
+- 둘 다 막히면 Lightning AI, 그다음 Paperspace. 무료 기계만 쓰고 끝나면 끈다. 2026-12-13에는 둘 다 못 썼다: Lightning은 무료 크레딧이 0, Paperspace는 무료 GPU가 만석이었다.
 
 | 배운 것 (2026-12-12) | |
 |---|---|
@@ -101,12 +91,16 @@
 | spike | 밑단·소매끝·목선이 패턴보다 45도 넘게 꺾인 점 | 0 |
 | notch | 패턴 자체에 파인 V(두 판이 만나는 열린 가장자리) | 0 |
 | tex_stain | 원단 색에서 벗어난(CIEDE2000 4 초과, 5 mm 평균) 면적. 사진의 그늘이 무늬로 칠해진 것을 잡는다. 무지 옷 기준, 프린트 옷은 한도를 따로 정한다 | 1 % |
+| tex_shade | 텍스처 색이 몸통의 가운데 색에서 벗어난 정도(2 cm 평균, 95번째 백분위). 사진의 그늘이 줄무늬로 칠해진 것을 잡는다 | 6 |
 | tex_stretch | 텍스처가 한쪽으로 1.6배 넘게 늘어난 면적(1.6배 아래는 못 잡는다) | 3 % |
 | seam_open | 벌어진 솔기 | 0.1 cm |
 | off_body | 천이 몸에서 떨어진 거리 | 15 cm |
+| turned_up | 밑단이나 소매끝이 1~10 cm 뒤집혀 접힌 비율 | 5 % |
+| fabric | 원단 값이 실측표 그대로인가 | 아니면 탈락 |
+| body | 이 옷을 입힌 그 몸으로 검사하는가 | 아니면 탈락 |
 | size | 계산에 쓴 메쉬의 치수와 사이즈표의 차이. 왼쪽과 오른쪽을 따로, 소매통·목도 | 1 cm |
 
-crease, seam_fold, spike는 주름에 관한 것이라 적기만 하고 막지 않는다(`quality_gate.py`의 LOOK).
+crease, seam_fold, spike와 shear(실이 비틀린 각. 5도 아래면 종이처럼 뻣뻣하다)는 주름에 관한 것이라 적기만 하고 막지 않는다(`quality_gate.py`의 LOOK).
 옷과 같은 색이고 밝기만 조금 다른 프린트는 어떤 검사도 못 잡는다. 사진과 나란히 보는 심사위원이 마지막 확인이다.
 
 ### 겉모습을 고칠 때 (2026-12-13)

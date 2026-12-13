@@ -1,7 +1,7 @@
 # 진행 기록
 
 지금 상태와 다음 할 일은 `STATUS.md`, 명령은 `drape/HARNESS.md`. 여기에는 날짜 순서로 한 일과 원인을 적는다.
-12-11까지의 기록(Blender로 입히던 때, 바지·청바지·신발)은 지웠다. git 태그 `before-cleanup`의 이 파일에 그대로 있다.
+Blender와 직접 만든 계산기로 입히던 때(12-12 새벽까지)와 바지·청바지·신발의 기록은 지웠다. git 태그 `before-cleanup`의 이 파일에 그대로 있다.
 
 ## 옛 기록에서 지금도 맞는 것
 
@@ -9,6 +9,9 @@
 - `landmarks_fit.npz`의 `wrist_*`는 손가락 관절 위에 있다. 손목은 `prep_tee_box.py`의 `cuff_stop`처럼 모양에서 찾는다.
 - 밴딩 바지: 치수표의 `엉덩이단면`은 가랑이 바로 아래 다리 둘레로 읽는다. 평면 사진의 밴드 아래 폭은 이미 모인 폭이라 재단 폭으로 쓰지 않는다. 시작점은 `make_pants.py`.
 - 눈으로 맞춘 원단 값은 다른 옷에서 안 맞았다. 실측표(`fabrics.json`)만 쓴다.
+- GarmentCode의 둥근 선은 원호 그대로 그린다(`prep_panels_lib.sample_edge`, 시험 `test_sample_edge.py`). 2차 곡선으로 그렸을 때 모든 목선 가운데가 V로 꺾였다.
+- 옷본 파일의 판 순서는 만들 때마다 바뀐다. 판 이름은 `box_mesh.npz`에서 읽는다.
+- 겹침의 80 %는 바로 옆 1~2칸 위로 납작하게 접힌 것이었다. 천끼리의 검사는 이웃을 보지 않아 못 막는다.
 
 ## 2026-12-11 상품 주소 → 인벤토리 자동화 (product_build.py)
 - 목표(사용자): 무신사 장바구니 옷이 사람 손 없이 실물과 같은 3D 옷이 되어 인벤토리에 들어감. 결과는 타협 없음: 검사 하나라도 못 넘으면 "review"로 두고 멈춤.
@@ -23,10 +26,6 @@
 - 사이즈표에 없는 값: 립 높이·소맷부리 폭·넥 깊이/폭/립은 사진에서(총장으로 축척), 암홀은 패턴의 몸판 직선 길이(make_tee 1차 실행의 'curve made straight' 값)로 소매를 맞춤, 사진에 가린 겨드랑이 점은 가슴 절반 + 암홀 길이로.
 - 정답 점으로 끝까지 시험(비전 빼고 전부): `product_build.py products/m7779210 FREE --front ... --back ... --points points_truth.json` → status ok.
   - 막힌 것 1: 파이썬의 "bash"가 WSL bash로 잡힘(execvpe /bin/bash 실패) → Git Bash 경로(GIT_BASH)로.
-  - 막힌 것 2: 솔기 틈 2.5 cm(손 차트는 1.2). 넥 폭 15.6(자동) vs 14.8(손)일 때만 생김. 원인을 따라가 보니 오른 앞 어깨 모서리 하나가 첫 프레임부터 2 cm 떨어져 있었음: 곧게 편 진동선 위 외곽 점 세 개가 넓이 0인 삼각형(19 cm 길이)을 만들어 어깨 모서리를 진동선 19 cm 아래에 묶음. 판정(무게중심이 외곽 위)이 반올림에 따라 갈려 넥 폭에 따라 나타났다 사라짐. 고침: prep_tee.outline_mesh에서 품질(4√3·넓이/변 제곱합) 0.05 미만 삼각형 제거. → 2.5 → 0.6 cm, 손 차트도 1.3 → 0.9.
-  - 먼저 의심했다 버린 것: 소매 꼭짓각을 몸판 각과 합 360으로(차이 없음), 세 개 이상 모이는 점 전부 서로 꿰매기(차이 없음), SEW_FORCE 60(2.4). 모두 되돌림.
-  - 기준 옷 다시: FINCA 틈 0.9(전 0.7), 밑단 85.6/81.3(전 85.7/81.5); 맨투맨 틈 0.8(전 0.5), 밑단 83.0/80.7(전 83.5/80.4). 1.5 안, 밑단 0.5 cm 안.
-  - 3D(viewer/m7779210.html): 앞 V넥·패치·립·소매 길이가 손으로 만든 out_mcv160st1.4와 같은 모양. 뒤 어깨-소매 쪽에 세로 주름이 좀 더 보임(남음).
 - 비전: 같은 날 Gemini 무료 하루 한도 소진(429 quota). 10분마다 재시험 중, 한도가 풀리면(태평양 자정) 진짜 자동 빌드.
 - 납작한 삼각형 제거를 `prep_panels_lib.inside_triangles`로 옮겨 상의(prep_tee)와 바지(prep_panels) 둘 다 씀. 시험 `drape/test_inside_triangles.py`(무작위 패널 300개: 납작한 것 없음, 넓이 2 % 안, 외톨이 점 없음). 변형 둘(거르기 없음: 68개 실패, 너무 엄격 0.5: 외톨이 점 3개) 모두 잡힘. 아주 가는 별 모양(각 틈 220~300도)은 원래의 무게중심 판정부터 깨짐: 옷 패널엔 없는 모양이라 시험에서 뺌.
 - 코드 리뷰(sonnet) 뒤 product_build·vision 고침:
@@ -39,7 +38,6 @@
   - vision: 허용 목록이 비면 앞·뒤 고르기도 못 함(전엔 검증 안 된 기본 모델로), 모델 하나가 어떤 이유로 실패해도 다음 모델로, 이상한 답(범위 밖·길이 틀림)은 '못 찾음'으로. Gemini 키는 agentjrny/.env에서 안 읽음(결제 켜진 키일 수 있음).
   - vision_bench: 정답 파일이 하나도 없으면 실행 거부(전엔 증거 없이 합격 기록), 경로를 저장소 기준으로, 기본 백엔드 이름 gemini.
   - 시험 `drape/test_product_build.py`: 사이즈표 읽기, 정답 점 → 손 값 1 cm 안, 밑단 점 8~25 % 이동은 항상 review, 넥 점 6~20 cm 이동은 항상 review(씨앗 6개). 변형 둘(소매길이 검사 끔, 사이즈 열 규칙 끔) 모두 잡힘.
-- 기준 옷 다시(거르기를 상의·바지 둘 다에): FINCA 틈 0.5, 밑단 85.4/81.3 · OHESHIO 티 0.5, 78.7/74.0 · 맨투맨 0.6, 83.5/80.4 · 바지 0.4, 허리 위 103.6, 가랑이 71.4, 밑단 최저 1.7, 무릎 폭 17.3x20.8 / 18.0x20.4(기준 18.6x21.9보다 약 1 cm 좁음: 바지 삼각망이 조금 바뀐 탓으로 봄, 눈으로 확인은 안 함). 마리끌레르 자동 빌드 다시: 새 검사 모두 통과, 틈 0.6, status ok.
 - 소맷부리 점(사용자: 다시 묻는 방법 진행):
   - Gemini 무료는 모델마다 하루 20회(GenerateRequestsPerDayPerProjectPerModel-FreeTier 20). 10분 재시험 루프가 3.5/3.6/3.8-flash·flash-latest 몫을 다 써서 멈춤. robotics-er-2-preview만 남음(혼잡 503 잦음).
   - 3.5-flash 불합격(왼 소맷부리 안쪽 0.98, 소매 립 윗선 0.96 cm, 나머지 0.5 안)을 따라가 보니 정답이 틀렸음: 6배 확대에서 안쪽 모서리 정답 (427,1402)은 바닥 그림자 위, 실제 니트 모서리는 (410,1401)(1.0 cm). 오른쪽도 0.8 cm 그림자 쪽. 립 윗선은 결 정렬도(평직 0.30 → 립 0.88)의 중간(0.59)으로: 가운데 y 1284(전 1290), 바깥쪽이 더 높게 기울어 있음. 두 정답 파일 고침. 모델이 맞았을 수 있음 → 3.5-flash는 한도가 풀리면 다시 시험.
@@ -73,49 +71,11 @@
 - OPEN: with the corrected neck_in points the neck width is 17.2 cm; test_product_build (2) expects the hand value 14.8 -> FAILS now. The opening's edge at the shoulder is where the front bands' ribs end, right below the outline peaks (607 / 880 px): 17.2. 14.8 was read from the old points. Decide by building the neck at 17.2 and comparing the 3D neck to the photo; do not just change the test's number.
 - 2026-12-11 later: neck width 17.2 confirmed by flat_compare_top (its centre came from the top row = one V peak: fixed to the top 2 %); test hand value 14.8 -> 17.2.
 - Second product, DIMITRI BLACK tee m6238769 (M), from Musinsa search (Chrome not logged in: cart empty). musinsa_read.js now opens the 사이즈 tab and keeps size_names; parse_sizes names numeric rows by them; chart size key shell-safe ("1 (M)" -> M); tee path skips the armhole two-pass; cuff check one-sided (chart used); pick_front_back_claude contact sheet; corners without an outline corner (sleeve over body) go to Claude. Built: status ok, gap 0.8, viewer/m6238769.html (colour a bit dark, neck rib not distinct).
-- Width conflict photo vs chart on both products (see SUCCESS.md). Review (Sonnet) fixes: tee-branch kind check + C 암홀, empty mask guards, readings tied to the photo (_image, _candidates), duplicate size rows. test_rib_edge.py: rib top within 1.5 px; follow_edge_up within 0.15 cm, refuses carries longer than the followed edge (was 4 px off).
-- 2026-12-12 user on the 3D (back and side): tee folded under the arm at the back; knit back wrinkled; sides looked caved in. Causes, measured:
-  1. tee armhole: torso kept GarmentCode's curve 27.1/27.4 cm, sleeve cut to the chart's 24 -> 3 cm gathered at the seam. make_tee: ARMHOLE_STRAIGHT=keep now runs for tees too and the sleeve edge takes the torso's straight length (24.2-24.5; seams now match within 0.2 cm).
-  2. tops had no cloth-cloth collision: the lowered sleeve sank into the torso side (41 of 60 sleeve points next to the torso inside it). PRESETS knit/tee: SELF_COLL=0.003 SELF_FROM=45 (as the trousers).
-  3. seams are sewing springs: nothing resists bending across them; fold across seams 2-4x the cloth beside them (armhole 45-76 deg vs 10-26 inside). export_viewer relax_seams (SEAM_RELAX=1 default): Taubin smoothing in a 4 cm band round seams, open edges held, never nearer the body than 4 mm; moves <= 1.7 cm. test_relax_seams.py.
-  4. texture: the flat lay's sleeves lie over the back's sides (knit) and their edge lines/shadows were painted on the 3D torso. flat_texture: torso panels sample a copy of each photo with the sleeves taken off (sleeve_edge_path: darkest thin line, DP path, used only when clear >= 4.5 and smooth <= 0.6 px; covered stretch mirrored from the body), long thin shadow lines (< 0.55 of local median, >= 400 px) inpainted, and a panel wider than the photographed body fitted into it row by row (tee sides had sampled the studio grey: pale streaks).
-- 2026-12-12 (later) user, turning the 3D: label too far out, ridge on the shoulder seam, groove in the back, tee neck rib torn, spike at the sleeve hem, melted cloth behind the arm; "these must not reach me"; goal confirmed = 3D fitting room, physics for shape/size + generative AI for the look only; build a process.
-  1. quality_gate.py (new): stretch / crossing / in_body / crease / seam_fold / spike / notch / tex_stretch. Both shown garments FAIL it: m6238769 crossing 356, crease 4.2 %, seam_fold 136 deg, spike 48, stretch 15.7 %; m7779210 crossing 254, crease 2.3 %, seam_fold 114, spike 44, tex_stretch 13.9 %.
-  2. V in every round neckline: prep_panels_lib.sample_edge drew GarmentCode's circle arcs as a quadratic (centre front 9.5 deg off level). True arc now; test_sample_edge.py (mutant = old curve caught).
-  3. Blender's armpit had no cloth-cloth collision: SELF_COLL leaves out sewn points AND their ring, and at the armpit three seams are within 3 cm. SELF_SKIP=points (new) leaves out only the sewn points. Not enough alone (crossing 389).
-  4. finish_weld.py (new): takes the sim at SNAP=58 (seams closed, arms still out), welds the seams, lowers the arms itself. History of the solver, all on m6238769:
-     - point-by-point (XPBD-like) with near-rigid bending: looked far better (crossing 33-47, crease 0.1 %, seam_fold 38) but cloth 1-5 % long on the shoulders (rigid bending pushes edges longer on curved body; pull of the hanging garment does not reach every point in the passes).
-     - projective dynamics (one sparse solve for the garment): lengths exact (mean +0.03 %). Body contact had to be along the normal only (3n system): a pull in all directions pinned points to where they were heading (+6 % in 16 steps), a weak one let the lowering arm throw the sleeve (60 cm).
-     - bending at the fabric's own softness (bending length 1.7-4 cm) on the 1.5 cm mesh: seams zigzag, armpit tangles. Whole cloth stiff (16 cm): every check but stretch passes, but the tee stands off the body like neoprene. Seams alone stiff (SEAM_STIFF=60): seam_fold 24-28, drape reads as cloth, armpit still tangled (arm - sleeve - body cloth - body needs 9 mm at 3 mm each; the down pose has less under the arm).
-  5. box_mesh.npz now carries the panel names (the pattern file's panel order changed between builds: gate and texture read names from the mesh). prep_tee.py SP_CM. viewer/sheet.html: six fixed views on one page (&ui=0 hides the viewer's panel).
+- Width conflict photo vs chart on both products (the chart is used). Review (Sonnet) fixes: tee-branch kind check + C 암홀, empty mask guards, readings tied to the photo (_image, _candidates), duplicate size rows. test_rib_edge.py: rib top within 1.5 px; follow_edge_up within 0.15 cm, refuses carries longer than the followed edge (was 4 px off).
 
-## 2026-12-12 (밤) — 마무리 단계 완성, 티 m6238769 품질 검사 통과
+## 2026-12-12 (아침) — 통과한 티가 "최악"이었던 이유, 그리고 시스템 재설계
 
-**결과(0.75 cm 메쉬, 끝 자세 = 팔을 조금 벌린 runs/model160t):** stretch 8.1 / crossing 0 / in_body 0 / crease 0.16 / seam_fold 15.5 / spike 0 / notch 0 / tex_stretch 0.1 → GATE PASS. 같은 옷의 Blender 결과는 17.9 / 2272 / 0 / 2.97 / 122.9 / 18 / 2 / 7.2.
-
-무엇이 겹침을 없앴나(순서대로, 숫자는 crossing):
-1. 천끼리 간격을 "직전 간격(0.5 mm~h)"으로 유지. 항상 h로 밀면 겨드랑이 매듭이 부풀어 옷 전체로 번졌다(쌍 8천 → 100만). 고운 메쉬가 처음으로 끝까지 돎: 508.
-2. 겹침의 80 %(800 중 638)는 **바로 옆 1~2칸 위로 납작하게 접힌 것**이었다. 천끼리 검사는 이웃을 보지 않으므로 못 막는다. 모서리 하나를 사이에 둔 두 점을 펼친 거리의 cos(35°) 이상 떨어뜨려 70° 넘는 접힘을 막음(`fold_deg`, `fold_k`) + 모서리-모서리 제약(`edge_rows`): 103, crease 통과.
-3. 남은 103은 시작 상태(Blender 58프레임)에 이미 있던 왼쪽 겨드랑이 엉킴. 시작이 스스로를 지나는 곳을 먼저 평균으로 펴고 시작(`untangle`): 0.
-
-그 밖에:
-- 속도: 행렬 분해를 8스텝마다만 하고 사이는 그 분해를 예조건으로 한 CG. 고운 메쉬 스텝당 5 s → 1.8~2.5 s(전체 6~8분), 거친 메쉬 전체 75 s.
-- 리뷰(sonnet) 지적 4건 반영: 솔기 둘레 표시가 점 번호 순서에 따라 달라짐, 밑단 보 강성이 굽은 가장자리(목선)를 곧게 당김 → 패턴에서 곧은 곳만, boundary_turns가 퇴화 삼각형을 안 뺌, solve_self 평균 희석. 죽은 코드 삭제.
-- notch: 소매 밑단의 겨드랑이 솔기 끝은 검사에서 뺌. 소매는 소매단으로 좁아지고 밑단은 팔 윗선에 직각이라(평면 사진 그대로) 두 모서리 합이 214°가 된다. 옷 자체의 모양.
-- 텍스처: 소매가 몸 위에 접혀 찍힌 사진은 겨드랑이 솔기가 안 보여 네 모서리 맞춤이 무늬를 늘렸다(소매 면적 30 %). 팔 윗선의 축척으로 패널을 그대로 얹고, 옷 윤곽 밖은 윗선 쪽으로 당김: tex_stretch 7.2 → 0.1.
-- product_build: `SIM`(SP_CM=0.75 SELF_SKIP=points SNAP=58) → finish_weld → flat_texture → quality_gate(`products/<id>/gate.json`). 마무리가 실패하면 거기서 멈추고 status review.
-- 테스트: test_finish_weld에 (5) 추가(스스로를 뚫고 접힌 시작 → 겹침 0, 110° 넘는 접힘 없음). 시드 0~3 PASS. mutant: untangle=0 → FAIL(62 edges, 179°), fold_k=0 → FAIL(122°), 앞서 몸 제약 끔·길이 5 % → FAIL.
-
-**안 된 것:**
-- 니트 m7779210: 58프레임에서 긴 소매가 아직 뭉쳐 있다(겹침 1,790, 길이 p99 +44 %, 거의 전부 소매). 마무리 단계가 1스텝에 멈춤(천끼리 쌍 9.8만 → 700만). 펴기 단계를 끄고(untangle=0) 돌려도 똑같이 멈췄으므로 원인은 시작 상태다. status review, 뷰어는 예전 것 그대로. 긴 소매는 넘겨받는 시점(58프레임보다 뒤)이나 소매를 펴서 시작하는 방법을 따로 정해야 한다.
-- 팔을 완전히 내린 자세(_down)는 겨드랑이에서 아직 엉킨다. 지금 보여 주는 자세는 팔을 조금 벌린 자세.
-- 원단 값(BEND_CM 4, RHO 0.2)은 고운 메쉬에서 구겨지지 않는 값이지 착용 사진에 맞춘 값이 아니다.
-
-- 정식 빌드 한 번으로 재확인: `product_build.py products/m6238769 "1 (M)" --hybrid` → status ok, GATE PASS (stretch 8.2 / crossing 0 / crease 0.12 / seam_fold 14.3 / spike 0 / notch 0 / tex_stretch 0.1).
-
-## 2026-12-12 (밤 2) — 통과한 티가 "최악"이었던 이유, 그리고 시스템 재설계
-
-사용자: 옆구리가 평평하고 주름이 자연스럽지 않다. 억지로 주름을 펴는 건 굳은 3D 옷을 만드는 것과 같다. **위의 "GATE PASS"는 취소한다**(status review).
+사용자: 옆구리가 평평하고 주름이 자연스럽지 않다. 억지로 주름을 펴는 건 굳은 3D 옷을 만드는 것과 같다. **새벽에 받은 "GATE PASS"는 취소한다**(status review).
 
 원인(실행으로 확인한 것):
 1. 원단 값이 억지였다. 늘어남 저항 2,000 N/m(실측 면 저지 73~244), 굽힘은 실측의 약 140배, 솔기 60배. 주름 개수 검사를 통과시키려고 올린 값이다.
