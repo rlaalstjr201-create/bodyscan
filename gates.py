@@ -20,7 +20,7 @@ import sys, os, re, json, hashlib, subprocess, time, pathlib, shutil, secrets, z
 SAME = 0.002      # share of the six pictures' points that must differ from a refused pack's before new judges are asked
 ROOT = pathlib.Path(__file__).resolve().parent; EV = ROOT / "evidence"
 CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/import_result.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json"]
-TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_import_result.py", "test_gates.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
+TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_import_result.py", "test_gates.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
 NOT_RUN = {}      # a test file that cannot be run, and why
 # The cloth solver itself is checked on the GPU host against textbook formulas and published fabrics, not against our
 # garments. (files whose content the evidence is for; runs that must be there: mode, seed, planted fault, outcome)
@@ -120,6 +120,37 @@ def code_gate():
     return miss
 
 
+VIEWS = ((0, 4, 1.12, 1.5), (90, 4, 1.12, 1.5), (180, 4, 1.12, 1.5), (270, 4, 1.12, 1.5), (35, 30, 1.25, 1.1), (215, 30, 1.25, 1.1))      # round the figure, up, the height looked at, how far off
+
+
+def flats(name):
+    """the product's own photographs of the front and the back"""
+    L = load(ROOT / f"products/{name}/flat_points.json"); flat = [ROOT / f"products/{name}" / L[k].replace("\\", "/") for k in ("front", "back") if L.get(k)]
+    if len(flat) < 2 or flat[0].read_bytes() == flat[1].read_bytes():      # the front used twice (outside review, 2026-12-13)
+        raise SystemExit("a flat photograph of the product is missing (flat_points.json: front and back)")
+    return flat
+
+
+def shots(page, d):
+    """view_1..6.png in d: six sides of viewer/<page>.html"""
+    [f.unlink() for f in d.glob("view_*.png")]
+    chrome = next(c for c in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if os.path.exists(c))
+
+    def draw(v):      # on the computer's own graphics, three at a time: 220 s for the six on the processor, about 25 so (2026-12-13)
+        k, (az, el, z, dist) = v; prof = d / f"_p{k}"; f = d / f"view_{k + 1}.png"
+        subprocess.run([chrome, "--headless=new", "--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", f"--user-data-dir={prof}", "--window-size=900,1100", "--hide-scrollbars", "--virtual-time-budget=20000",
+                        f"--screenshot={f}", f"http://localhost:8765/{page}.html#t=0,{z},0&az={az}&el={el}&d={dist}&ui=0"], capture_output=True, timeout=180); shutil.rmtree(prof, ignore_errors=True)
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(draw, enumerate(VIEWS)))
+    for k in range(6):
+        if not (d / f"view_{k + 1}.png").exists():
+            raise SystemExit(f"no picture for view {k + 1}: is the viewer server on localhost:8765 running?")
+    if len({f.read_bytes() for f in d.glob("view_*.png")}) < 6:
+        raise SystemExit("two of the six views are the same picture: the page did not load")
+
+
 def pack(name, photos):
     import urllib.request
     p = load(EV / f"page_{name}.json")
@@ -132,28 +163,13 @@ def pack(name, photos):
     if {k: last.get(k) for k in made} == made and (EV / "blind" / name / "view_6.png").exists() and (wait := [j for j in last.get("judges", []) if not any(x["answer"].get("judge") == j for x in seen)]):
         print("the last pack is of this garment as it is and has not been answered by everyone: the same briefs again, for those who have not")      # an answer not liked cannot be left unfiled and asked for anew
         return [print(BRIEF.format(d=(EV / "blind" / name).as_posix(), id=last["id"], j=j)) for j in wait]
-    L = load(ROOT / f"products/{name}/flat_points.json"); flat = [ROOT / f"products/{name}" / L[k].replace("\\", "/") for k in ("front", "back") if L.get(k)]
-    if len(flat) < 2 or flat[0].read_bytes() == flat[1].read_bytes():      # the front used twice (outside review, 2026-12-13)
-        raise SystemExit("a flat photograph of the product is missing (flat_points.json: front and back)")
+    flat = flats(name)
     d = EV / "blind" / name; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
     from PIL import Image
     for kind, files in (("worn", photos), ("flat", flat)):
         for i, p in enumerate(files):
             im = Image.open(p).convert("RGB"); im.thumbnail((1000, 1200)); im.save(d / f"{kind}_{i + 1}.jpg")
-    chrome = next(c for c in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if os.path.exists(c))
-    def draw(v):      # on the computer's own graphics, three at a time: 220 s for the six on the processor, about 25 so (2026-12-13)
-        k, (az, el, z, dist) = v; prof = d / f"_p{k}"; f = d / f"view_{k + 1}.png"
-        subprocess.run([chrome, "--headless=new", "--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", f"--user-data-dir={prof}", "--window-size=900,1100", "--hide-scrollbars", "--virtual-time-budget=20000",
-                        f"--screenshot={f}", f"http://localhost:8765/{name}.html#t=0,{z},0&az={az}&el={el}&d={dist}&ui=0"], capture_output=True, timeout=180); shutil.rmtree(prof, ignore_errors=True)
-
-    from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(3) as pool:
-        list(pool.map(draw, enumerate(((0, 4, 1.12, 1.5), (90, 4, 1.12, 1.5), (180, 4, 1.12, 1.5), (270, 4, 1.12, 1.5), (35, 30, 1.25, 1.1), (215, 30, 1.25, 1.1)))))
-    for k in range(6):
-        if not (d / f"view_{k + 1}.png").exists():
-            raise SystemExit(f"no picture for view {k + 1}: is the viewer server on localhost:8765 running?")
-    if len({f.read_bytes() for f in d.glob("view_*.png")}) < 6:
-        raise SystemExit("two of the six views are the same picture: the page did not load")
+    shots(name, d)
     look = [Image.open(d / f"view_{k + 1}.png").convert("L").resize((90, 110)).tobytes() for k in range(6)]; V = load(EV / f"verdict_{name}.json")
     for q in V.get("packs", []):      # a blank added to the page is not a change of the garment (outside review, 2026-12-13)
         mine = [x["ok"] for x in seen if x["pack"] == q["id"]]      # a refusal left unfiled is found here too (outside review, 2026-12-13)

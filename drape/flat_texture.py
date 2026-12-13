@@ -355,9 +355,14 @@ def lay(kind, X, Y):
                 Xp, Yp = cp.stiff_patch(X, Y, at, UV[by_it], D["V"][by_it] * 100); px_, py_ = np.where(here, mid[0] + sg * Xp * ppc, px_), np.where(here, mid[1] - Yp * ppc, py_)
         w = np.clip(cp.sample(gaussian_filter(core.astype(float), 0.7)[..., None], px_, py_) * 2 - 0.5, 0, 1); bare = T; T = T * (1 - w) + cp.sample(lab, px_, py_) * w; sewn_on[kind] = w[..., 0]; woven[kind] = w[..., 0]
         for k_ in range(1, (parts := cp.label(core))[1] + 1):      # a label that another photo of the garment shows nearer
+            ys_, xs_ = np.nonzero(parts[0] == k_); at_neck = kind == "back" and abs(xs_.mean() - mid[0]) < 3 * ppc and 0 < ys_.mean() - (mid[1] - top * ppc) < 12 * ppc      # where the inside label is: at the middle of the back neck
+            left = cp.show_through(a, parts[0] == k_, nearer, med) if at_neck else None
+            if left is not None:      # it is sewn to the inside: the cloth runs on over it, with its stitches
+                by_, line_ = cp.sewn_behind(a, parts[0] == k_, left, ppc); on_ = np.clip(cp.sample(gaussian_filter((parts[0] == k_).astype(float), 0.7)[..., None], px_, py_) * 2 - 0.5, 0, 1)
+                T = np.where(on_ > 0, bare * (1 - on_) + bare * cp.sample(by_, px_, py_) * on_, T); sewn_on[kind] = sewn_on[kind] - 0.8 * cp.sample(line_[..., None], px_, py_)[..., 0]; print(f"{kind} label: sewn to the inside, {np.round(left, 2).tolist()} of the cloth's colour is left over it"); continue
             near = cp.closeup(a, parts[0] == k_, nearer)
             if near:
-                woven[kind] = 0 * w[..., 0]; b, solid, z_, x0_, y0_ = near; b, solid = cp.clean_rim(b, solid, 0.05 * ppc * z_); bx_, by_ = (px_ - x0_) * z_, (py_ - y0_) * z_; in_ = (bx_ > 0) & (by_ > 0) & (bx_ < b.shape[1] - 1) & (by_ < b.shape[0] - 1); s_ = cp.sample(solid[..., None], np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)); s_ = s_ * in_[..., None]
+                b, solid, z_, x0_, y0_ = near; b, solid = cp.clean_rim(b, solid, 0.05 * ppc * z_); bx_, by_ = (px_ - x0_) * z_, (py_ - y0_) * z_; in_ = (bx_ > 0) & (by_ > 0) & (bx_ < b.shape[1] - 1) & (by_ < b.shape[0] - 1); s_ = cp.sample(solid[..., None], np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)); s_ = s_ * in_[..., None]; woven[kind] = np.where(in_, 0, woven[kind])      # this label's only: the cloth over another one lost its weave (code review, 2026-12-14)
                 light_ = lab[parts[0] == k_].mean(0) / np.maximum(a[parts[0] == k_].mean(0), 1); T = np.where(in_[..., None], bare * (1 - s_) + cp.sample(b, np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)) * light_ * s_, T); sewn_on[kind] = np.where(in_, s_[..., 0], sewn_on[kind])
         T = put(T, hem, Y, X * squeeze_h + (1 if kind == "front" else 3) * hem_cm, hemh);      # its two ends meet at a side seam (at the centre front a rib was cut off)
         q = fc if kind == "front" else bc; dist, u = off_neck(q, X, Y)

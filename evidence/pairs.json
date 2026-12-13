@@ -449,5 +449,31 @@
    "5": "left",
    "6": "right"
   }
+ },
+ {
+  "set": "28f536c4f9",
+  "when": "2026-12-14 05:38",
+  "name": "m6238769",
+  "won": 3,
+  "lost": 3,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "28f536c4f9",
+   "1": "left",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "left",
+   "why": "1: left has more believable soft folds in the sleeve and the body hangs evenly, while right shows a wide near-black strip down one side as if the front panel were twisted, though left's sleeve hem has a small kink. 2: left's back drops close to the body with a slight natural bend and an even hem, while right's back flares out in a stiff straight tent line and the front hem shows a step. 3: right hangs evenly with clean sides and broad soft vertical folds like the flat photo, while left shows a dark strip of the front panel under one arm and a heavier dark fold down one side, though the difference is small. 4: left has an even hem and a calmer fold from chest to hem, while right has a harder dark hollow under the chest and a stepped hem at the front edge; both have the same curled sleeve opening. 5: right's sleeve falls in one broad fold that suits thick cotton, while left's sleeve is pinched into a sharp crumple at the armpit with a kinked cuff, though right's sleeve is a little plain. 6: left has one clean deep fold at the armpit and soft irregular folds across the back, while right has small tangled puckers at the underarm seam and more regular, tube-like back folds; both have the same lumpy shoulder edge and a patch that is only a dotted outline."
+  }
  }
 ]

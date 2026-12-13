@@ -3,6 +3,8 @@ shirt of random size, a tube of two panels round a body:
   (1) a sound one passes: exit 0, "pass": true, every check in the answer
   (2) spoiled in one way, for every check that can fail a garment, it fails: exit 1, "pass": false, and that check named
   (3) what only shows how the cloth folds (a spike at the hem) is counted and fails nothing
+  (4) quality_gate.before, asked of the flat panels lying apart before any cloth is computed, gives the same size and notch as the gate does of the worn garment, and refuses a
+      fabric that is not in the table
 Run: PYTHONPATH=".pylib;drape;drape/gpu" python drape/test_gate_program.py [seed]     FAULT=<name of a check> makes the gate blind to it, FAULT=exit makes it always leave with 0"""
 import sys, os, json, tempfile, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -68,15 +70,22 @@ def shirt(r, how):
 def gate(how):
     d = shirt(np.random.default_rng([seed, len(how), *how.encode()]), how); cmd = [sys.executable, "-W", "ignore", *(["-c", "import sys; s = sys.stdin.read(); exec(compile(s, 'gate', 'exec'), {'__name__': '__main__', '__file__': %r})" % GATE] if FAULT else [GATE])]
     p = subprocess.run(cmd + ["no_such_product", d + "/draped.npz", d + "/body.npz", d + "/tex_uv.npz", "--json", d + "/o.json", "--chart", d + "/chart.json"], input=src if FAULT else None, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-    return how, p, json.load(open(d + "/o.json", encoding="utf-8")) if os.path.exists(d + "/o.json") else {}
+    G = dict(np.load(d + "/box_mesh.npz")); G["F"] = np.load(d + "/draped.npz")["F"]; G["V"] = np.c_[G["UV"][:, 0], G["pid"] * 0.4 - 0.2, G["UV"][:, 1]]; known = [k for k in TAB if not k.startswith("_")]
+    b = {k: q.before(G, json.load(open(d + "/chart.json")), k, TAB) for k in (known[0], "COTTON-GUESS")}; return how, p, json.load(open(d + "/o.json", encoding="utf-8")) if os.path.exists(d + "/o.json") else {}, b
 
 
-FAULTS = [k for k in [*q.LIMITS, *q.AT_LEAST] if k not in q.LOOK] + ["fabric", "body"]; AS = {"one_point": "tex_stretch", "shrunk": "tex_stretch", "pulled": "tex_stretch"}      # spoiled another way, the same check names it
+FAULTS = [k for k in [*q.LIMITS, *q.AT_LEAST] if k not in q.LOOK]; AS = {"one_point": "tex_stretch", "shrunk": "tex_stretch", "pulled": "tex_stretch"}      # spoiled another way, the same check names it
+known0 = next(k for k in TAB if not k.startswith("_"))
 with ThreadPoolExecutor(3) as ex:
-    for how, p, o in ex.map(gate, ["sound", "spike"] + FAULTS + list(AS)):
+    for how, p, o, b in ex.map(gate, ["sound", "spike"] + FAULTS + list(AS)):
         line = next((x for x in p.stdout.splitlines() if x.startswith("GATE")), "no answer: " + p.stderr[-300:]); named = line[11:].split(", ") if line.startswith("GATE FAIL") else []; want = how in FAULTS or how in AS
         if (p.returncode != 0) != want or o.get("pass") is not (not want) or want and AS.get(how, how) not in named:
             bad.append(f"seed {seed} {how}: exit {p.returncode}, pass {o.get('pass')}, {line}" + ("" if want else " " + "; ".join(f"{k} {v['value']} {v['where']}" for k, v in o.get("checks", {}).items() if k in named)))
+        for k in ("size", "notch"):
+            if (b[known0][k][0], b[known0][k][0] > q.LIMITS[k]) != ((v := o.get("checks", {}).get(k, {}).get("value")), v is not None and v > q.LIMITS[k]):
+                bad.append(f"(4) seed {seed} {how}: {k} {b[known0][k]} before, {v} after")
+        if b[known0]["fabric"][0] or not b["COTTON-GUESS"]["fabric"][0]:
+            bad.append(f"(4) seed {seed} {how}: fabric {b[known0]['fabric']}, made up {b['COTTON-GUESS']['fabric']}")
         if set(o.get("checks", {})) != set(q.LIMITS) | set(q.AT_LEAST) | {"fabric", "body"} or how == "spike" and not o["checks"]["spike"]["value"]:
             bad.append(f"seed {seed} {how}: checks missing {sorted((set(q.LIMITS) | set(q.AT_LEAST) | {'fabric', 'body'}) ^ set(o.get('checks', {})))}, spike {o.get('checks', {}).get('spike')}")
 print("PASS" if not bad else "FAIL\n  " + "\n  ".join(bad[:14])); sys.exit(1 if bad else 0)

@@ -40,9 +40,10 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LIMITS = {"stretch": 10.0, "crossing": 0, "in_body": 0, "crease": 0.5, "seam_fold": 40.0, "spike": 0, "notch": 0, "tex_stretch": 3.0, "tex_shade": 6.0, "tex_stain": 1.0, "turned_up": 5.0, "seam_open": 0.1, "off_body": 15.0, "size": 1.0}
+LIMITS = {"fabric": 0, "body": 0, "stretch": 10.0, "crossing": 0, "in_body": 0, "crease": 0.5, "seam_fold": 40.0, "spike": 0, "notch": 0, "tex_stretch": 3.0, "tex_shade": 6.0, "tex_stain": 1.0, "turned_up": 5.0, "seam_open": 0.1, "off_body": 15.0, "size": 1.0}
 AT_LEAST = {"shear": 5.0}
 LOOK = {"crease", "seam_fold", "spike", "shear"}       # how the cloth folds: shown, never a reason to fail (see the top)
+STAGE = {"size": "pattern", "notch": "pattern", "tex_stretch": "texture", "tex_shade": "texture", "tex_stain": "texture"}       # what has to be made again when a check fails; every other check is of the cloth as computed
 
 
 def weld_pairs(n, sew, V=None, dist=0.006, pid=None):
@@ -224,6 +225,32 @@ def turned_up(V, UV, pid, names):
     return worst
 
 
+def notches(T, UV, inv, pid, names, neck, where):
+    """the check "notch" of boundary_turns' T: it needs the flat pattern alone, so it can be asked before the cloth is computed (before)"""
+    ti_ = T[:, 0].astype(int); two = np.bincount(inv)[ti_] > 1
+    # not a fault: the under-arm seam's end at a sleeve hem. A sleeve narrows to the cuff and its hem is cut square
+    # to the over-arm line (the flat-lay photo shows both), so the two under-arm corners add to more than 180
+    # (m6238769: 107 + 107). The garment has that corner; only the cloth's own turn there is judged (spike).
+    cuff = np.array([all("sleeve" in names[pid[i]] for i in np.nonzero(inv == v)[0]) for v in ti_], bool)
+    own = np.full(len(T), 180.0)                   # the angle the product itself has there
+    if neck and neck.get("shape", "").startswith("V"):
+        for t_, v in enumerate(ti_):
+            i = np.nonzero(inv == v)[0]; ps = {names[pid[k]] for k in i}; mid_ = UV[[k for k in range(len(UV)) if names[pid[k]] in ps], 1].mean()
+            if len(ps) == 2 and all("torso" in p for p in ps) and UV[i, 1].min() > mid_:
+                own[t_] = point_angle(neck) if all("ftorso" in p for p in ps) else T[t_, 2] if any("ftorso" in p for p in ps) else 180.0
+    nt = T[two & ~cuff & (np.abs(T[:, 2] - own) > 12)]
+    return len(nt), (where(int(nt[np.argmax(np.abs(nt[:, 2] - 180)), 0])) + f" {nt[np.argmax(np.abs(nt[:, 2] - 180)), 2]:.0f} deg in the pattern") if len(nt) else ""
+
+
+def before(G, chart, fabric, tab):
+    """the checks that need no computed cloth, of the panels as they go to the GPU (box_mesh.npz): {check: (value, where)}, with the same limits, so that
+    a wrong pattern is found in seconds and not after the cloth has been computed of it (user, 2026-12-14)"""
+    UV, pid, sew, V = G["UV"], G["pid"], G["sew"], G["V"]; names = [str(x) for x in G["names"]]; inv = weld_pairs(len(UV), sew, V, pid=pid); P = np.zeros((inv.max() + 1, 3)); np.add.at(P, inv, V); P /= np.bincount(inv)[:, None]
+    first = np.zeros(len(P), int); first[inv[::-1]] = np.arange(len(UV))[::-1]; where = lambda w: f"{names[pid[first[w]]]} ({100 * UV[first[w], 0]:.1f}, {100 * UV[first[w], 1]:.1f}) cm"
+    T = boundary_turns(P, G["F"], UV, inv); real = measured({"name": fabric, **tab.get(fabric, {})}, tab)
+    return {"size": size_off(UV, pid, sew, names, chart), "notch": notches(T, UV, inv, pid, names, chart.get("neck"), where) if len(T) else (1, "no open edge: not a garment"), "fabric": (0 if real else 1, fabric if real else f"{fabric}: not in the measured table")}
+
+
 def run(name, draped, bodyf, texuv=None, neck=None):
     D = np.load(draped); V, F = D["V"], D["F"]; G = np.load(os.path.join(os.path.dirname(draped), "box_mesh.npz"))
     UV, pid, sew = G["UV"], G["pid"], G["sew"]
@@ -261,19 +288,7 @@ def run(name, draped, bodyf, texuv=None, neck=None):
     bad = T[np.abs(T[:, 1] - T[:, 2]) > 45] if len(T) else T
     R["spike"] = (len(bad), where(int(bad[np.argmax(np.abs(bad[:, 1] - bad[:, 2])), 0])) if len(bad) else "")
     if len(T):
-        ti_ = T[:, 0].astype(int); two = np.bincount(inv, minlength=n)[ti_] > 1
-        # not a fault: the under-arm seam's end at a sleeve hem. A sleeve narrows to the cuff and its hem is cut square
-        # to the over-arm line (the flat-lay photo shows both), so the two under-arm corners add to more than 180
-        # (m6238769: 107 + 107). The garment has that corner; only the cloth's own turn there is judged (spike).
-        cuff = np.array([all("sleeve" in names[pid[i]] for i in np.nonzero(inv == v)[0]) for v in ti_], bool)
-        own = np.full(len(T), 180.0)                   # the angle the product itself has there
-        if neck and neck.get("shape", "").startswith("V"):
-            for t_, v in enumerate(ti_):
-                i = np.nonzero(inv == v)[0]; ps = {names[pid[k]] for k in i}; mid_ = UV[[k for k in range(len(UV)) if names[pid[k]] in ps], 1].mean()
-                if len(ps) == 2 and all("torso" in p for p in ps) and UV[i, 1].min() > mid_:
-                    own[t_] = point_angle(neck) if all("ftorso" in p for p in ps) else T[t_, 2] if any("ftorso" in p for p in ps) else 180.0
-        nt = T[two & ~cuff & (np.abs(T[:, 2] - own) > 12)]
-        R["notch"] = (len(nt), (where(int(nt[np.argmax(np.abs(nt[:, 2] - 180)), 0])) + f" {nt[np.argmax(np.abs(nt[:, 2] - 180)), 2]:.0f} deg in the pattern") if len(nt) else "")
+        R["notch"] = notches(T, UV, inv, pid, names, neck, where)
     if texuv:
         from PIL import Image
         png = texuv[:-len("_uv.npz")] + ".png"; ratio, area = tex_stretch(F, UV, np.load(texuv)["uv"].astype(float), pid, Image.open(png).size if os.path.exists(png) else None)
@@ -325,9 +340,9 @@ if __name__ == "__main__":
     R["size"] = size_off(G["UV"], G["pid"], G["sew"], [str(x) for x in G["names"]] if "names" in G.files else [], chart)
     fu = os.path.join(os.path.dirname(a[1]), "fabric_used.json"); tab = json.load(open(os.path.join(HERE, "fabrics.json"), encoding="utf-8")); used = json.load(open(fu))["fabric"] if os.path.exists(fu) else {}
     real = measured(used, tab)
-    R["fabric"] = (0 if real else 1, used.get("name", "unknown") + ("" if real else ": not a measured fabric's values (forced)")); LIMITS["fabric"] = 0
+    R["fabric"] = (0 if real else 1, used.get("name", "unknown") + ("" if real else ": not a measured fabric's values (forced)"))
     sys.path.append(os.path.join(HERE, "gpu")); from garment_steps import stamp          # the body looked at must be the one it was worn on (outside review, 2026-12-12: any body was taken)
-    same = os.path.exists(fu) and json.load(open(fu)).get("body_stamp") == stamp(np.load(a[2])["V"]); R["body"] = (0 if same else 1, "" if same else "not the body this garment was worn on"); LIMITS["body"] = 0
+    same = os.path.exists(fu) and json.load(open(fu)).get("body_stamp") == stamp(np.load(a[2])["V"]); R["body"] = (0 if same else 1, "" if same else "not the body this garment was worn on")
     for k, (v, w) in R.items():
         lo = k in AT_LEAST; lim = AT_LEAST[k] if lo else LIMITS[k]; ok = v >= lim if lo else v <= lim; fail += [] if ok or k in LOOK else [k]
         print(f"  {'look' if k in LOOK else 'ok  ' if ok else 'FAIL'} {k:11s} {v:>7} ({'at least' if lo else 'limit'} {lim})  {w}")

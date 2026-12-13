@@ -336,6 +336,51 @@ def beside(a, z, cloth, colour, px):
     return None if ring.sum() < 50 or not inner.any() else float(lin(np.median(a[inner], 0)).mean() / max(lin(np.median(a[ring], 0)).mean(), 1e-6) * lin(np.asarray(colour, float)).mean())
 
 
+def over_black(R, sx):
+    """how bright (linear, 0 to 1) cloth that is R in many layers looks with black right behind one layer of it that scatters sx: Kubelka and Munk's formula. Where it takes in much
+    light nothing comes back from behind: a black label under white cotton shows, the same under dark red does not"""
+    R = np.clip(np.asarray(R, float), 1e-4, 0.999); a = (1 / R + R) / 2; b = (1 / R - R) / 2; return 1 / (a + b / np.tanh(np.maximum(b * sx, 1e-9)))
+
+
+def show_through(a, z, others, colour, alike=0.5):
+    """what is left of the cloth's colour (linear, a channel each) at the label z of photo a, if it is a dark one sewn to the inside that shows through: None if that cannot be told. Told from
+    the same picture in a paler colour among `others`: a shop photographs one garment and tints it. How far the label shows through the palest says how much the cloth lets through,
+    and over_black what is left of that in this colour; the tint makes it far darker. (The tee's was at half its cloth's brightness, "a sticker" to nine judges; the one colour that
+    was photographed by itself shows its stitches only. 2026-12-14.) What lies on the outside gives None: it is brighter than its cloth in `a`, or printed, or of another hue than the
+    pale cloth, or it keeps its colour while the cloth's changes. A plain outside label that was tinted along with its cloth cannot be told from an inside one: the caller asks only
+    about the place where a garment has its inside label (code review, 2026-12-14)"""
+    lin = lambda c: np.where(c <= 10.31, c / 3294.6, ((c / 255 + 0.055) / 1.055) ** 2.4); ys, xs = np.nonzero(z); g = 12; at = np.s_[max(ys.min() - g, 0):ys.max() + g + 1, max(xs.min() - g, 0):xs.max() + g + 1]
+    t = np.where(z, edt(z), -edt(~z))[at]; size = edt(z).max(); inner, ring = t > 0.35 * size, (t < -4) & (t > -g)
+    def fine(b):
+        L = b[at].mean(2); f = [gaussian_filter(L * q, 1.5) / np.maximum(gaussian_filter(q, 1.5), 1e-3) for q in (inner * 1.0, ring * 1.0)]; return (L / (f[0] + 1))[inner], (L / (f[1] + 1))[ring]      # the weave and the creases, not the label's outline: another garment's label has that too
+    def like(p, q):      # on the label and beside it, each by itself: together the step between the two made any dark shape alike (code review, 2026-12-14)
+        return min(np.corrcoef(u, v)[0, 1] if len(u) > 2 and min(u.std(), v.std()) > 1e-3 else 0 for u, v in zip(p, q))
+    if not inner.any() or not ring.any():
+        return None
+    best = None; own = fine(a); bright = lin(np.median(a[at][ring], 0)).mean()
+    if lin(np.median(a[at][inner], 0)).mean() >= bright:
+        return None
+    for b in others:
+        if b.shape == a.shape and like(own, fine(b)) > alike:
+            (c, l), (c0, l0) = ([np.median(q[at][m], 0) for m in (ring, inner)] for q in (b, a)); cloth, lab = float(lin(c).mean()), float(lin(l).mean())
+            if cloth > max(bright, 0.5) and lab < cloth and (best is None or cloth > best[0]):
+                hue = lin(l) / np.maximum(lin(c), 1e-4); ink = gaussian_filter(b[at].mean(2) * inner, 1.5)[inner] / np.maximum(gaussian_filter(inner * 1.0, 1.5)[inner], 1e-3)
+                best = cloth, lab, hue.max() > 1.3 * hue.min() or ink.std() > 0.15 * ink.mean() or np.abs(l - l0).max() < 0.35 * np.abs(c - c0).max()
+    if best is None or best[2]:
+        return None
+    s = np.geomspace(0.01, 100, 4000); sx = s[np.argmin(np.abs(over_black(best[0], s) - best[1]))]; R = lin(np.asarray(colour, float)); return over_black(R, sx) / np.maximum(R, 1e-4)
+
+
+def sewn_behind(a, z, left, px):
+    """(what the cloth's colour is multiplied by, how deep the stitches lie 0..1) where a label is sewn to the inside: `left` of its colour over the label (show_through), and along
+    its outline the photo's own stitches, which go through. They are read up to 3 mm in from the outline and drawn 1 mm in: the row in the photo is never quite straight (read at
+    1 mm only, the tee's was broken off where it bends)"""
+    t = edt(z); L = a.mean(2); gy, gx = np.gradient(gaussian_filter(t, 1.0)); n = np.maximum(np.hypot(gy, gx), 1e-6); y, x = np.mgrid[:z.shape[0], :z.shape[1]].astype(float)
+    across = lambda lo, hi: np.min([sample(L[..., None], x + (d - t) * gx / n, y + (d - t) * gy / n)[..., 0] for d in np.arange(lo * px, hi * px, 0.5)], 0)      # the darkest on the way in, straight across the outline
+    row = (t > 0) & (t < 0.3 * px); L = np.clip(across(0.0, 0.3) / np.maximum(np.median(across(0.4, 0.7)[row]), 1), 0.3, 1)
+    line = np.exp(-((t - 0.1 * px) / (0.07 * px)) ** 2) * z; return np.where(z[..., None], np.maximum(left, 0) ** (1 / 2.2), 1) * (1 - line * (1 - L))[..., None], line
+
+
 def label_piece(a, cut, cloth, colour, px):
     """a sewn-on label as it would look in even light, and where it is (bool): its colours times what the light on the cloth round it lacks. Only its full
     shape, without dents: a smudge of the photo hanging on it (under half its width) is not part of it."""

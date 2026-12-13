@@ -62,14 +62,14 @@
    "where": ""
   },
   "tex_shade": {
-   "value": 1.2,
+   "value": 1.1,
    "limit": 6.0,
-   "where": "(-0.00, +0.09, 1.29) left_btorso 12"
+   "where": "(-0.21, +0.01, 1.26) right_btorso 4"
   },
   "tex_stain": {
-   "value": 0.3,
+   "value": 0.0,
    "limit": 1.0,
-   "where": "(-0.02, +0.09, 1.30) right_btorso 10"
+   "where": "(+0.01, +0.09, 1.27) left_btorso 5"
   },
   "size": {
    "value": 0.1,
@@ -87,8 +87,8 @@
    "where": ""
   }
  },
- "garment": "cbf35ad352929b59",
- "code": "013c49c88c8a61aa",
+ "garment": "132a3334c1416771",
+ "code": "6cbe1ce5fa5f8d42",
  "body": "runs/model160t_s_down/fitted.npz",
- "when": "2026-12-14 02:14"
+ "when": "2026-12-14 05:38"
 }

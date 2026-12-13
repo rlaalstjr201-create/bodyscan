@@ -3,11 +3,30 @@
 옷을 입혀 볼 때는 손으로 단계를 치지 말고 여기 있는 명령을 쓴다. 같은 손작업을 두 번 하게 되면 그 작업을 이 하네스에 옮기고 이 파일을 고친다.
 명령은 모두 저장소의 맨 위 폴더에서 친다. 지금 상태는 `STATUS.md`, 기록은 `drape/LOG.md`.
 
+## 옷 하나를 만드는 세 단계 (2026-12-14)
+
+| 단계 | 명령 | 끝나면 나오는 것 |
+|---|---|---|
+| 1 만들기 | `python drape/product_build.py products/m<id> "<size>" [--hybrid]` | 사진 → 점 → 사이즈 → 옷본 → 몸 둘레에 세운 메쉬. GPU에 올리기 전에 치수(1 cm), 옷본의 파인 V, 원단 값을 품질 검사의 한도 그대로 본다. 통과하면 올릴 파일 하나(`drape/gpu/_up/m<id>.zip`)와 거기서 칠 줄을 찍는다 |
+| 2 계산 | 찍힌 줄을 Colab에서, Colab 한도가 끝났으면 Kaggle에서 | `m<id>_worn.npz` |
+| 3 판정 | 1의 명령에 `--result <받은 파일>` | 텍스처, 뷰어, 품질 검사, 옛 옷과 새 옷의 짝 그림. 마지막 줄 `ANSWER`가 답이다 |
+
+`ANSWER`는 셋 중 하나다.
+
+- **broken at pattern / upload / cloth / texture**: 어느 단계가 왜 망가졌고 무엇부터 다시 돌리는지. 망가진 단계와 그 뒤만 다시 한다.
+- **same or worse**: 간직한 옷이 제자리로 돌아온다. 진 옷은 `drape/out_<이름>/refused`에 남는다. 다른 방법을 찾는다.
+- **better**: 새 옷이 간직하는 옷이 된다(`drape/out_<이름>/kept`). 첫 옷은 비교할 것이 없으니 그대로 간직한다.
+
+검사를 통과한 옷은 `next:` 뒤의 브리프를 글자 그대로 아무것도 모르는 **opus** 에이전트 하나에게 주고, 답을 `python drape/pair.py answer m<id> <답.json>`에 넣어야 `ANSWER`가 나온다. 그림이 한 점도 다르지 않으면 묻지 않고 same이다.
+점수 심사(`gates.py pack`, 두 명)는 내보내기 직전에 한 번만 한다. 합격선(둘 다 7점 이상, 심각 0)은 그대로다.
+제자리로 돌아오는 것은 옷의 파일뿐이다. 코드는 git으로 되돌린다.
+티로 잰 시간(2026-12-14): 1단계 2분, 2단계 6분 10초(Kaggle, 계산기 준비와 올리기 빼고), 3단계 1분 38초(심판 답 빼고).
+
 ## 명령
 
 | 하려는 일 | 명령 | 시간 |
 |---|---|---|
-| **상품 → 인벤토리 (자동, 상의)** | ① 사용자 크롬에서 상품 페이지 열고 `drape/musinsa_read.js`를 실행해 `products/m<id>/page.json` 저장(DOM만; 무신사 API·curl 금지) ② `python drape/product_build.py products/m<id> <size>` → 이미지 받기 → 평면 앞·뒤 고르기 → 기준점(비전, 두 크기로 물어 0.5 cm 안 일치만) → 차트 → 암홀 2단계 → `drape/gpu/jobs/m<id>.npz`까지 만들고 멈춘다. 천은 GPU에서 계산하고(아래) `--result`로 이어 간다 → 텍스처 → `viewer/m<id>.html` → `inventory.json`. 결과 `report.json`: 검사 하나라도 실패면 status review. 비전 없이 시험: `--front --back --points <정답 점>` | 1~2분 + GPU 6~7분 + 1분 |
+| **상품 → 인벤토리 (자동, 상의)** | ① 사용자 크롬에서 상품 페이지 열고 `drape/musinsa_read.js`를 실행해 `products/m<id>/page.json` 저장(DOM만; 무신사 API·curl 금지) ② `python drape/product_build.py products/m<id> <size>` → 이미지 받기 → 평면 앞·뒤 고르기 → 기준점(비전, 두 크기로 물어 0.5 cm 안 일치만) → 차트 → 암홀 2단계 → `drape/gpu/jobs/m<id>.npz`까지 만들고 멈춘다. 천은 GPU에서 계산하고(아래) `--result`로 이어 간다 → 텍스처 → `viewer/m<id>.html` → `inventory.json` → 옛 옷과 비교. 결과 `report.json`: 검사 하나라도 실패면 status review. 비전 없이 시험: `--front --back --points <정답 점>` | 1~2분 + GPU 6~7분 + 1분 |
 | 상품 → 인벤토리 (하이브리드, 비전 API 없이) | `python drape/product_build.py products/m<id> "<size>" --hybrid` (통과한 비전 모델이 없으면 자동). 1회차: `claude/pick.png`·`claude/*.png` 타일과 `claude/todo.json`을 쓰고 review로 멈춤 → 세션의 Claude가 넓은 그림부터 보고 `pick_claude.json`·`points_claude.json`(`_image` 필수)을 씀 → 2회차가 GPU 작업까지. DeepFashion2(`models/deepfashion2`, 비상업) 윤곽 점 + 립 결(rib_detect) + Claude 판독. | 1회차 1분, 2회차 1~2분 |
 | 립·윤곽 도우미 성질 검사 | `SEED=n python drape/test_rib_edge.py` | 1분 |
 | 정답 점 검사 (벤치·시험 전에) | `python drape/test_truth_points.py`: 윤곽 점은 그림자 뺀 옷 가장자리 0.3 cm 안, 모서리는 윤곽 꺾임 0.3 cm 안. 새 정답 파일을 만들면 반드시 | 5초 |
@@ -27,9 +46,9 @@
 |---|---|---|
 | 품질 검사 (보여 주기 전) | `python drape/quality_gate.py <name> <draped.npz> <body fitted.npz> [tex_uv.npz] [--json out.json]` → 항목별 ok/FAIL과 가장 나쁜 곳의 좌표·판 이름. product_build가 자동으로 돌리고 `evidence/quality_<name>.json`에 남긴다 | 20초 |
 | 6방향 한 화면 | 뷰어 서버에서 `viewer/sheet.html?m=<뷰어 이름>` (앞·양옆·뒤·목어깨 위 2장) | - |
-| 천 계산 (Colab T4) | 아래 "Colab에서 천 계산" | 티·니트 한 벌 6~7분 |
+| 천 계산 (Colab T4) | 1단계가 찍은 파일과 줄. 손으로 할 때는 아래 "Colab에서 천 계산" | 티·니트 한 벌 6~7분 |
 | GPU 결과로 이어서 만들기 | `python drape/product_build.py products/m<id> "<size>" --result ~/Downloads/m<id>_worn.npz` | 한 벌 55초, 두 벌 함께 2분(단계마다 초가 찍힌다) |
-| **고친 것이 나아졌나 (점수보다 먼저)** | `python drape/pair.py make <이름> <옛 view_1..6.png 폴더> <새 뷰어 이름>` → 나온 브리프를 **opus** 에이전트에게 그대로 → `python drape/pair.py answer <이름> <답.json>`. 이긴 뷰가 진 뷰보다 많을 때만 남긴다. sonnet은 자리(왼쪽)만 보고 답해서 안 쓴다. 빛·색을 조금 바꾼 것은 opus도 못 가른다(6장 모두 같음) | 그림 40초 |
+| **고친 것이 나아졌나 (점수보다 먼저)** | 옷을 고쳤으면 3단계가 부른다: `python drape/pair.py compare <이름>` → 브리프를 **opus**에게 → `pair.py answer <이름> <답.json>`. 이긴 뷰가 진 뷰보다 많을 때만 새 옷이 남는다. 파일을 옮기지 않는 실험은 `pair.py make <이름> <옛 view_1..6.png 폴더> <새 뷰어 이름>`. 묻지 않고 간직하려면 `pair.py keep <이름>`(품질 검사를 통과한 옷만). 새 옷을 포기하고 옛 옷으로 돌아가려면 `pair.py back <이름>`. sonnet은 자리(왼쪽)만 보고 답해서 안 쓴다. 빛·색을 조금 바꾼 것은 opus도 못 가른다(6장 모두 같음) | 그림 40초 |
 | 속성 테스트 | `python gates.py tests`. 무엇을 돌리는지는 `gates.py`의 TESTS, 시험마다 무엇을 보는지는 그 파일 첫머리에 있다 | 각 1분 안 |
 
 새 결함이 보이면 quality_gate에 항목을 먼저 넣고, 겹침은 "모서리와 삼각형이 그래프에서 몇 칸 떨어져 있나"부터 센다(1~2칸이면 접힘, 멀면 층 통과, 시작과 같은 모서리면 시작 엉킴).
@@ -47,8 +66,8 @@
 
 **Colab 한도가 끝나면 Kaggle** (T4 x2, 드라이버 580·CUDA 13.0 확인, 주 30시간, 화면 오른쪽 "Session options → Accelerator → GPU T4 x2"). Colab이 다시 GPU를 주면 Colab으로 돌아간다.
 
-1. 올리기(`gpu/host.sh` 포함, zip은 git에서 빠지는 `drape/gpu/_up/`에 만든다; 이름은 `ppfjob one, two …`, 노트북에는 Add Input → Your Work + Datasets): `Upload → New Dataset`에 zip 하나(위 2번 파일들 + `results/solver_rest_from_uv.tgz`), Private. `/kaggle/input/datasets/<계정>/<이름>/`에 풀려 있다.
-2. 칸 하나에 한 줄: `!cp -r /kaggle/input/datasets/<계정>/<이름> /content/j && cd /content/j && bash host.sh setup && bash host.sh garment m7779210 WOOL-MILANO && bash host.sh tests` (한 벌 3분, 시험 5개 4분). Colab에서도 같은 스크립트를 쓴다.
+1. 올리기: 1단계가 만든 `drape/gpu/_up/m<id>.zip` 하나를 `Upload → New Dataset`에, Private(이름은 찍힌 줄과 같게 `m<id>`, 노트북에는 Add Input에서 더한다). `/kaggle/input/datasets/<계정>/<이름>/`에 풀려 있다.
+2. **코드 칸**(왼쪽에 `[ ]`가 보이는 칸) 하나에 한 줄: `!cp -r /kaggle/input/datasets/<계정>/<이름> /content/j && cd /content/j && bash host.sh setup && bash host.sh garment m7779210 WOOL-MILANO && bash host.sh tests` (한 벌 3분, 시험 5개 4분). Colab에서도 같은 스크립트를 쓴다.
    `host.sh`가 대신 챙기는 것: 릴리스 해시 확인, 우리 빌드 덮기, `LD_LIBRARY_PATH`에 bin을 **더하기**(바꾸면 nvidia-smi가 죽는다), T4가 두 장이라 `CUDA_VISIBLE_DEVICES`를 UUID로 하나 고르기. 이게 빠지면 계산기가 말없이 우리 수정이 없는 CPU판으로 돌아간다(ppf_cloth.usable이 막는다).
 3. 결과(`*_worn.npz`, `*_worn_film.npz` 입히는 장면, `gpu_evidence.txt`)는 `/kaggle/working`에 나온다. 오른쪽 Output에서 파일의 ⋮ → Download. 끝나면 전원 단추로 세션을 끈다(켜 둔 시간도 한도에서 빠진다).
 
@@ -65,15 +84,14 @@
 | 고운 메쉬로 바로 봉제하면 6분에 한 땀이 걸려 안 닫힘 | 거친 메쉬로 봉제·착용, 고운 메쉬는 그 모양을 패턴 좌표로 이어받아 가라앉힌다 |
 | SEDDI 굽힘 계수 → 교과서 굽힘 | ×4.5 (다른 저지 13종으로 골랐고, 우리가 쓰는 5종으로 확인: 평균 오차 4점) |
 
-## 절차 (2026-12-12 정립: 결함은 사용자가 보기 전에 우리가 먼저 잡는다)
+## 절차 (결함은 사용자가 보기 전에 우리가 먼저 잡는다)
 
-옷 하나를 만드는 순서. 앞 단계가 통과하지 않으면 다음으로 가지 않고, 4번이 통과하기 전에는 보여 주지 않는다.
+맨 위의 세 단계를 돈다. 앞 단계가 통과하지 않으면 다음으로 가지 않고, 3단계가 통과하기 전에는 보여 주지 않는다.
 
-1. 패턴·치수: `product_build.py` (사이즈표 + 평면 사진). 통과: report.json의 checks.
-2. 판 세우기(몸은 `runs/model160t_s*`: 원래 몸은 면이 2 cm라 천이 그 모서리를 그대로 탄다. 새 몸은 `python drape/smooth_body.py runs/<몸> runs/<몸>_am30 runs/<몸>_down`으로 먼저 매끈하게): product_build가 거친 것과 고운 것 두 메쉬를 몸 둘레에 세우고 `drape/gpu/jobs/m<id>.npz`로 묶는다.
-3. 입히기: Colab에서 `ppf_garment.py`(위). 원단은 fabrics.json의 실측값 그대로. 주름을 펴거나 만드는 단계는 없다.
-4. 품질 검사: `gates.py quality <name> <body>`(product_build가 부른다) 결함 항목 통과 → `viewer/sheet.html?m=<name>`의 6방향을 본다 → `gates.py pack`의 그림을 이 프로젝트를 모르는 에이전트가 판정한다.
-5. 겉모습(텍스처, 나중에 생성 AI): 모양·사이즈는 3번까지에서 끝낸다. 겉모습 단계는 모양을 바꾸지 않는다.
+1. 만들기. 새 몸은 `python drape/smooth_body.py runs/<몸> runs/<몸>_am30 runs/<몸>_down`으로 먼저 매끈하게 한다(원래 몸은 면이 2 cm라 천이 그 모서리를 그대로 탄다). 옷은 `runs/model160t_s*`에 입힌다. GPU로 올라가는 것은 만들어 낸 몸(`runs/model*`, `runs/proxy*`)뿐이고, 사람에게서 잰 몸이면 파일을 만들지 않는다.
+2. 계산. 원단은 fabrics.json의 실측값 그대로. 주름을 펴거나 만드는 단계는 없다.
+3. 판정. 결함 검사 → 옛 옷과 나란히 비교. 겉모습 단계(텍스처)는 모양을 바꾸지 않는다. `viewer/sheet.html?m=<이름>`의 6방향은 우리도 본다.
+4. 내보내기 직전에만: `gates.py pack`의 그림을 이 프로젝트를 모르는 에이전트 둘이 판정한다.
 
 규칙
 - 사람이 새 종류의 결함을 찾으면: 먼저 `quality_gate.py`에 그 결함을 잡는 검사를 넣고(기존 결과에서 FAIL이 나오는지 확인), 그다음에 고친다. 한도는 조이기만 한다.
@@ -106,7 +124,7 @@ crease, seam_fold, spike와 shear(실이 비틀린 각. 5도 아래면 종이처
 ### 겉모습을 고칠 때 (2026-12-13)
 
 - 기준은 진짜 착용 사진이다. 상품 페이지에 그 옷을 입은 사진이 있으면 밝기 분포·알갱이·같은 밝기에서의 색을 숫자로 맞춘다.
-- 고친 것이 정말 나은지는 점수가 아니라 나란히 비교로 정한다: `python drape/pair.py make <이름> <옛 그림 폴더> <뷰어 이름>` → 답을 `pair.py answer`로 넣는다. 이기지 못하면 되돌린다. 숫자가 맞아도 진 적이 있다(천의 얼룩, 0승 6패).
+- 고친 것이 정말 나은지는 점수가 아니라 나란히 비교로 정한다: 3단계가 그렇게 한다. 이기지 못하면 옛 옷이 돌아온다. 숫자가 맞아도 진 적이 있다(천의 얼룩, 0승 6패).
 - 천 계산은 Colab T4에서 한 벌에 6~7분(바느질 1 + 입히기 2.3 + 내려앉기 3.3분). 전에는 11분.
 - 이 PC는 메모리가 16 GB라 리뷰 에이전트와 전체 시험을 함께 돌리지 않는다.
 

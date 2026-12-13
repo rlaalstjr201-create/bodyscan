@@ -1,6 +1,11 @@
-"""One command from a product page to an inventory item: chart, pattern, sim on the body, texture, 3D viewer, report.
+"""From a product page to a garment in the 3D viewer, in three stages (user, 2026-12-14):
 
-    python drape/product_build.py products/m<id> <size> [--body runs/model160t] [--stage all|photos|points|chart|sim]
+    1 make      python drape/product_build.py products/m<id> <size> [--body runs/model160t_s]
+    2 compute   on the free GPU: the file and the line to run there are printed by stage 1 (Colab first, Kaggle when Colab's hours are used up)
+    3 judge     python drape/product_build.py products/m<id> <size> --result <result.npz>
+
+Each half ends in one line, ANSWER: "broken at <pattern|upload|cloth|texture>" with what failed and the command that makes that
+stage and those after it again, or (pair.py) first version / same or worse / better than the version we keep.
 
 Input: products/m<id>/page.json, read from the product page by drape/musinsa_read.js (the user's Chrome; Musinsa
 refuses scripts outside the browser). Everything after that is automatic:
@@ -10,10 +15,10 @@ refuses scripts outside the browser). Everything after that is automatic:
           not agree on to 0.5 cm is dropped, never averaged in (drape/vision.py, models in drape/vision_models.json)
   chart   the size table, with what it leaves out (rib heights, cuff width, neck depth and width) measured on the
           photo with the chart's total length as the scale; the armhole from the pattern's own body armhole
-  job     fit.sh up to the panels stood round the body, packed for the GPU host: drape/gpu/jobs/m<id>.npz. This PC has no
-          GPU: the cloth is done there (drape/gpu/ppf_garment.py, see drape/HARNESS.md), then
-              python drape/product_build.py products/m<id> <size> --result <result.npz>
-          goes on from the same report: flat_texture.py, quality_gate.py, export_viewer.py, gates.py
+  check   the panels against the chart (1 cm), notches in the pattern, the fabric in the measured table: quality_gate.before,
+          with the gate's own limits, before anything goes to the GPU
+  job     the panels stood round the body, packed for the GPU host with all it needs: drape/gpu/_up/m<id>.zip. This PC has no GPU
+  --result goes on from the same report: flat_texture.py, quality_gate.py, export_viewer.py, gates.py, pair.py
 Every check lands in products/m<id>/report.json: "ok" only if all pass; any failure marks the item "review" and
 says which value and why. Nothing is guessed past a failed check.
 """
@@ -23,12 +28,34 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(__file__))
-import vision, cloth_mask
+import vision, cloth_mask, pair
+import quality_gate as qg
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+GATE = "quality gate (drape/quality_gate.py): do not show the garment until this passes"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 AGREE_CM = 0.5
 GIT_BASH = os.environ.get("GIT_BASH", r"C:\Program Files\Git\bin\bash.exe")   # not WSL bash
+
+
+NEXT = {"pattern": "mend the pattern or its points, then stage 1 again (product_build.py without --result), the GPU and --result",
+        "cloth": "the cloth again on the GPU, from drape/gpu/_up/{name}.zip, then --result. If the GPU's programs are mended first: this --result once more makes that file anew",
+        "upload": "what it says, then stage 1 again: the pattern is not to blame",
+        "texture": "--result again with the same file: pattern and cloth stay"}
+MADE = {"worn cloth taken over": "cloth", "texture made": "texture", "3D viewer written": "texture", "the file for the GPU host made": "upload"}      # checks by the stage they are of; every other one is the pattern's
+
+
+def broken(checks, quality):
+    """(stage, what failed) of the earliest stage with a failed check, None if none failed. quality: the gate's own checks, {name: {value, limit, where}}"""
+    of = lambda n: "upload" if re.match(r"before the GPU.*: fabric", n) else MADE.get(n, "pattern")
+    bad = [(of(c["name"]), f"{c['name']}: {c['detail']}") for c in checks if not c["ok"] and c["name"] != GATE]; order = ["pattern", "upload", "cloth", "texture"]
+    for k, v in quality.items():
+        low = k in qg.AT_LEAST
+        if k not in qg.LOOK and (v["value"] < v["limit"] if low else v["value"] > v["limit"]):
+            bad.append((qg.STAGE.get(k, "cloth"), f"{k} {v['value']} (limit {v['limit']}) {v['where']}"))
+    if not bad and any(not c["ok"] for c in checks):
+        bad = [("cloth", next(c["name"] + ": " + c["detail"] for c in checks if not c["ok"]))]
+    first = min((order.index(s) for s, _ in bad), default=None); return None if first is None else (order[first], "; ".join(w for s, w in bad if s == order[first])[:600])
 
 
 class Report:
@@ -36,7 +63,7 @@ class Report:
     "review"/"error" there, never an older run's "ok" (review finding, 2026-12-11)"""
     def __init__(self, d):
         self.p = d / "report.json"; self.r = {"checks": [], "status": "ok", "started": time.strftime("%Y-%m-%d %H:%M")}
-        self.name = d.name; self.entry = {}
+        self.name = d.name; self.entry = {}; self.quality = {}
         self.save(status_now="running")
 
     def inventory(self, status):
@@ -57,6 +84,8 @@ class Report:
         self.r.update(kw); st = status_now or self.r["status"]
         self.p.write_text(json.dumps(dict(self.r, status=st), ensure_ascii=False, indent=1), encoding="utf-8")
         self.inventory("review" if st == "ok" else st)
+        if st == "review" and (b := broken(self.r["checks"], self.quality)):
+            print(f"ANSWER {self.name}: broken at {b[0]}: {b[1]}\n  next: {NEXT[b[0]].format(name=self.name)}")
         if st == "ok":                                # the build's own checks are not enough: an outside judge decides (gates.py)
             import gates
             gates.release(self.name)
@@ -631,7 +660,7 @@ def main():
     ap.add_argument("--front"); ap.add_argument("--back"); ap.add_argument("--points")
     ap.add_argument("--hybrid", action="store_true", help="DeepFashion2 + rib texture + Claude-read tiles even if a vision API passed")
     ap.add_argument("--result", help="the GPU host's result for this garment's job: go on from there")
-    A = ap.parse_args(); d = (ROOT / A.dir).resolve()
+    A = ap.parse_args(); d = (ROOT / A.dir).resolve(); pair.seed(d.name)
     if A.result:
         return finish(d, A)
     rep = Report(d)
@@ -720,14 +749,37 @@ def main():
         rc, log = sh(f"export PYTHONPATH=.pylib; env FORCE=1 {env} SP_CM={cm} bash drape/fit.sh {chart_r} {size_q} {name} BODY={B}_am30 BODY_MID={B} BODY_DOWN={B}_down", d / f"fit_{cm}.log")
         if not rep.check(f"panels stood round the body, {cm} cm mesh", rc == 0 and mesh.exists(), log.strip()[-200:]):
             return rep.save(chart=str(chart))
+        for k, (v, w) in qg.before(np.load(mesh), json.loads(chart.read_text(encoding="utf-8")), FABRIC[kind], json.loads((ROOT / "drape/fabrics.json").read_text(encoding="utf-8"))).items():
+            rep.check(f"before the GPU, {cm} cm mesh: {k} within {qg.LIMITS[k]}", v <= qg.LIMITS[k], f"{v}  {w}")
+        if rep.r["status"] != "ok":
+            return rep.save(chart=str(chart))
         made.append(mesh.read_bytes()); mesh.unlink()
         (ROOT / out / f).write_bytes(made[-1])
     job = f"drape/gpu/jobs/{name}.npz"; (ROOT / job).parent.mkdir(exist_ok=True)
     rc, log = sh(f"export PYTHONPATH=.pylib; python -W ignore drape/gpu/pack_job.py {out}/box_mesh.npz {out}/box_mesh_c.npz '{B}_am30/fitted.npz;{B}/fitted.npz;{B}{END_POSE}/fitted.npz' {job}", d / "job.log")
     if not rep.check("job packed for the GPU host", rc == 0, log.strip()[-300:]):
         return rep.save(chart=str(chart))
+    up = bundle(name, B)
+    rep.check("the file for the GPU host made", up, f"{up}" if up else f"{B} may come from a real person, or solver_rest_from_uv.tgz is missing: nothing is uploaded")
     rep.save(status_now="waiting for the GPU" if rep.r["status"] == "ok" else None, chart=str(chart), label=label, fabric=FABRIC[kind], body=B, mesh=file_hash(mesh))
-    print(f"next, on the GPU host: ppf_garment.py {name}.npz {FABRIC[kind]} {name}_worn.npz; then --result")
+    if up:
+        run = f"cd /content/j && bash host.sh setup && bash host.sh garment {name} {FABRIC[kind]}"
+        print(f"next, on the free GPU, {up.relative_to(ROOT).as_posix()}:\n  Colab first (file to /content): !rm -rf /content/j && unzip -qo /content/{name}.zip -d /content/j && {run}"
+              f"\n  Kaggle if Colab has no hours left (file as a private dataset): !rm -rf /content/j && mkdir -p /content && cp -r /kaggle/input/datasets/*/{name} /content/j && {run}\nthen --result with {name}_worn.npz")
+
+
+def bundle(name, body):
+    """everything the GPU host needs in one file, drape/gpu/_up/<name>.zip. It leaves this computer: only with a body made up by make_proxy_body (runs/model*, runs/proxy*),
+    never one measured off a person"""
+    import zipfile
+    g = ROOT / "drape/gpu"; solver = g / "results/solver_rest_from_uv.tgz"
+    if not re.fullmatch(r"runs/(model|proxy)\w*", body) or not solver.exists():
+        return None
+    up = g / f"_up/{name}.zip"; up.parent.mkdir(exist_ok=True); new = up.with_suffix(".new")      # in its place only when whole
+    with zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in [*sorted(g.glob("*.py")), g / "host.sh", g / "seddi_other_jerseys.json", ROOT / "drape/quality_gate.py", ROOT / "drape/fabrics.json", solver, g / f"jobs/{name}.npz"]:
+            z.write(f, f.name)
+    os.replace(new, up); return up
 
 
 def file_hash(p):
@@ -759,7 +811,11 @@ def finish(d, A):
         steps(rep, name, out, shown, dir_r, A.result, old)
     finally:
         rep.save()
+    if (b := broken(rep.r["checks"], rep.quality)) and b[0] == "cloth":      # the answer sends this file to the GPU again: with the GPU's programs as they are now, or its result is refused again
+        bundle(name, old["body"])
     print("status:", rep.r["status"])
+    if rep.r["status"] == "ok":
+        pair.compare(name)
 
 
 def steps(rep, name, out, shown, dir_r, result, old):
@@ -779,7 +835,8 @@ def steps(rep, name, out, shown, dir_r, result, old):
     rc3, log3 = sh(f"export PYTHONPATH='.pylib;drape'; SEAM_RELAX=0 SMOOTH=1 EDGE_MM={EDGE_MM[old['fabric']]} python drape/export_viewer.py viewer/{name}.html {shown} "
                    + q(f"{out}/draped.npz:{old['label']}:tex={out}/flat/tex.png;{out}/flat/tex_uv.npz"), d / "viewer.log")
     rcg, logg = gate.result()
-    rep.check("quality gate (drape/quality_gate.py): do not show the garment until this passes", rcg == 0,
+    rep.quality = json.loads(f.read_text(encoding="utf-8"))["checks"] if (f := ROOT / f"evidence/quality_{name}.json").exists() else {}
+    rep.check(GATE, rcg == 0,
               "; ".join(l.strip()[:60] for l in logg.splitlines() if "FAIL" in l) or "all checks pass")
     if not rep.check("3D viewer written", rc3 == 0 and sh(f"python gates.py page {name}", d / "page.log")[0] == 0, f"viewer/{name}.html"):
         return

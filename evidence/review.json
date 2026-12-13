@@ -1,31 +1,93 @@
 {
- "code": "7da4a401d83ef9a3",
+ "code": "ddb106dda8c4e560",
  "reviewers": [
-  "fable (fresh, 2026-12-14, the clean-up; saw the code before the last small fixes)",
-  "opus (fresh, 2026-12-14, the clean-up; saw every change up to this code)"
+  "fable (fresh, 2026-12-14: the whole change, then twice what was mended; saw everything but pair.compare's and pair.lies's last mending, pair.py back and the last cases of test_stages)",
+  "opus (fresh, 2026-12-14: the whole change, then three times what was mended; saw everything but its own last two small findings mended: one condition in pair.lies and the command pair.py back)",
+  "fable and opus (another pair, 2026-12-14: the label alone, before the three stages)"
  ],
  "findings": [
   {
-   "title": "fit.sh sent a trousers chart to the tee maker",
-   "proved_by": "both: charts/oheshio_*.json ended in KeyError",
+   "title": "an outside label paler than its cloth, dark or lettered was erased as if it lay inside",
+   "proved_by": "the first pair: made-up garments",
    "fixed": true
   },
   {
-   "title": "export_viewer.py kept code for denim tiles and details nothing sets",
-   "proved_by": "opus: search and the page's script run before and after",
+   "title": "the weave was taken from the whole panel, a dark shape without texture passed as the same picture",
+   "proved_by": "the first pair",
    "fixed": true
   },
   {
-   "title": "gates.py commit crashed on a Korean path, or let a Korean-named pipeline file pass",
-   "proved_by": "opus: sandbox repositories, quotepath true and false",
+   "title": "a refusal broken off while the kept version was put back left a mixture of two garments and could not be finished",
+   "proved_by": "both: copy broken off at every file",
+   "fixed": true
+  },
+  {
+   "title": "one file of the kept version open in another program, and the rest of it was deleted",
+   "proved_by": "both: a file held open",
+   "fixed": true
+  },
+  {
+   "title": "compared again after a refusal, the refused version was overwritten",
+   "proved_by": "fable",
+   "fixed": true
+  },
+  {
+   "title": "red cloth against green of the same grey was 'same' and thrown away unasked",
+   "proved_by": "opus",
+   "fixed": true
+  },
+  {
+   "title": "the Kaggle line run twice computed the old job",
+   "proved_by": "opus: the line in Git Bash",
+   "fixed": true
+  },
+  {
+   "title": "the file for the GPU kept old programs after they were mended, or lost its job when broken off",
+   "proved_by": "opus, fable",
+   "fixed": true
+  },
+  {
+   "title": "a garment only an older quality gate passed counted as passed; a judge was asked although the answer could not be filed",
+   "proved_by": "fable, opus",
+   "fixed": true
+  },
+  {
+   "title": "a body or a fabric that may not be used was answered with 'mend the pattern'",
+   "proved_by": "both",
+   "fixed": true
+  },
+  {
+   "title": "the inventory kept the refused version's size, body and status",
+   "proved_by": "both",
+   "fixed": true
+  },
+  {
+   "title": "a judge's answer could be lost from pairs.json when broken off",
+   "proved_by": "both",
+   "fixed": true
+  },
+  {
+   "title": "compare while stage 1 waits for the GPU removed the new pattern",
+   "proved_by": "opus",
+   "fixed": true
+  },
+  {
+   "title": "tests that a planted fault passed: show-through never strong, a left-over file on one seed only",
+   "proved_by": "fable",
+   "fixed": true
+  },
+  {
+   "title": "a mistyped name was 'the kept version'; no command gave a new version up",
+   "proved_by": "opus",
    "fixed": true
   }
  ],
  "limits": [
-  "a plain washed charcoal tee is refused as if it had a print (left_out); to be fixed before tees of other colours",
+  "a plain outside label at the back neck that was tinted along with the whole picture cannot be told from an inside one",
+  "pair.compare's answer comes from one judge: the same garment computed twice was 3 to 3 with no pair called alike, so 4 to 2 may be chance",
+  "a plain washed charcoal tee is refused as if it had a print (left_out)",
   "a print of the cloth's own hue, only somewhat darker or lighter, is not told of",
-  "dark purple on burgundy is found only in part",
   "an arm hole cut 3 to 6 cm deeper than make_tee's is not seen by size_off"
  ],
- "when": "2026-12-14 01:39"
+ "when": "2026-12-14 06:10"
 }
