@@ -63,6 +63,11 @@
 | 2026-12-15 | 마네킹 | (스스로 찾음) 팔을 내린 자세라고 믿었는데 팔꿈치가 42도 굽어 있었다. 소매를 세 번 고친 뒤에야 쟀다 | 1 | test: test_pose_body.py (1)(3)(5) | FAULT=none, twist, one |
 | 2026-12-15 | 시험 | (코드 리뷰) 시험이 뼈만 보고 저장된 몸을 안 봄. 아래팔 8 mm 짧음, 발끝 2 cm 일그러짐 | 2 | test: test_pose_body.py (4)(6)(7)(8) | FAULT=stale, half, rest, toes, wrap, lift |
 | 2026-12-15 | 절차 | (사용자) 고칠 때마다 전체 검수를 돌려 느리다 | 1 | doc: CLAUDE.md 검수 세 단계 | 없음 |
+| 2026-12-16 | 절차 | (사용자) 심사 12번이 모두 부푼 소매를 지적했는데 잡지 못했다. 지적은 파일에 쌓이기만 하고, 같은 지적이 되풀이되는지 세는 것도, 고친 뒤 사라졌는지 묻는 것도 없다. 원단을 바꾼 뒤 사라졌는지 확인하지 않고 "원단"으로 적었다(위 2026-12-13 원단 줄). pair.py는 새것과 예전 것만 비교해 둘이 같이 틀린 옷본은 못 본다 | 1 | test: test_remarks.py, test_gates.py (pack이 멈춤), test_pattern_outline.py | FAULT=small, once, forever, stale, nearer, again; remarks; mean, blind, lopsided, place. 간직한 니트가 6곳에서 걸림 |
+| 2026-12-16 | 품질 검사 | (스스로 찾음) 겨드랑이의 가까운 봉제 점을 합쳐 없는 교차를 만들고 멀쩡한 천을 탈락시킴. 2026-12-12에도 같은 종류 | 2 | test: test_quality_gate.py (10) | FAULT=joined |
+| 2026-12-16 | 상품 읽기 | (스스로 찾음) 보이지 않는 겨드랑이를 접힌 자리에서 읽고, 같은 값으로 옷본 대조 검사까지 만들어 통과시킴 | 1 | test: test_armhole_seam.py, test_pattern_outline.py, test_make_tee.py (9) | FAULT=fold, cap, stays |
+| 2026-12-16 | 절차 | (사용자) 실수가 계속 나온다. 기다리던 명령이 실패로 끝난 것을 안 읽고 한 시간 전 파일을 결과로 넣음. 멈춘 계산을 16분 넘게 모름 | 2 | arch: fetch_result.py가 결과를 받는 유일한 길(도장으로 확인), `caught`, `untangle` 시간 제한. test: test_fetch_result.py, test_garment_steps.py (12) | FAULT=newest, patient, unseen. 그날의 실제 파일에서 exit 1, 실제 봉제에서 0.14초 |
+| 2026-12-16 | 입히기 | (스스로 찾음) 손이 솔기 가장자리보다 낮다고 재고도 괜찮다고 보고 GPU를 한 번 더 씀 | 1 | test: test_wrap_sleeve.py (4), GPU 파일 만들기 전에 멈춤 | FAULT=high, silent. 실제 실패 두 번 -1.0 cm |
 
 ## 영역 판정
 | 영역 | 표본 커밋 | revert | 강제수단 없는 교정 | 검증 경로 | 단계 | 근거 |
