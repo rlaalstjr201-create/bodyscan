@@ -69,6 +69,7 @@
 1. 올리기: 1단계가 만든 `drape/gpu/_up/m<id>.zip` 하나를 `Upload → New Dataset`에, Private(이름은 찍힌 줄과 같게 `m<id>`, 노트북에는 Add Input에서 더한다). `/kaggle/input/datasets/<계정>/<이름>/`에 풀려 있다.
 2. **코드 칸**(왼쪽에 `[ ]`가 보이는 칸) 하나에 한 줄: `!cp -r /kaggle/input/datasets/<계정>/<이름> /content/j && cd /content/j && bash host.sh setup && bash host.sh garment m7779210 WOOL-MILANO && bash host.sh tests` (한 벌 3분, 시험 5개 4분). Colab에서도 같은 스크립트를 쓴다.
    `host.sh`가 대신 챙기는 것: 릴리스 해시 확인, 우리 빌드 덮기, `LD_LIBRARY_PATH`에 bin을 **더하기**(바꾸면 nvidia-smi가 죽는다), T4가 두 장이라 `CUDA_VISIBLE_DEVICES`를 UUID로 하나 고르기. 이게 빠지면 계산기가 말없이 우리 수정이 없는 CPU판으로 돌아간다(ppf_cloth.usable이 막는다).
+   같은 옷을 다시 돌리면 앞 결과가 지워진다(실패해도). 좋은 결과는 먼저 내려받는다. 멈추면 그때까지의 프레임 `_worn_sew_film.npz`(봉제), `_worn_film.npz`(입히기)가 남아 어느 봉제선이 열렸는지 볼 수 있다.
 3. 결과(`*_worn.npz`, `*_worn_film.npz` 입히는 장면, `gpu_evidence.txt`)는 `/kaggle/working`에 나온다. 오른쪽 Output에서 파일의 ⋮ → Download. 끝나면 전원 단추로 세션을 끈다(켜 둔 시간도 한도에서 빠진다).
 
 무료 한도 (2026-12-12~13에 겪은 것)

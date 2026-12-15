@@ -12,8 +12,10 @@ sleeve panels a side; random size, mesh, tilt of the body) and a made-up body:
   (9) ppf_cloth.usable: goes on only when the GPU program says it can run here (else the solver would take the unpatched CPU one)
   (8) open_hands: a palm wider than the wrist is carried from beyond the fingers to its own place, not past it, without growing on the way, the
       thumb in, on a stem thinner than the wrist; the end is the hand itself
+  (11) pack_job: the sleeve has as much room above the arm as below it, the arm as it is while the seams close: with the hand drawn together.
+      (Measured with the open hand, which hangs lower, the sleeve lay 1.9 cm over the arm and 8 under it, and its upper seam closed below the arm: 2026-12-15)
   (10) sway: begins and ends in the last pose, gets as far back as it was told, up and down alike, and never moves more than a tenth of its way in a step
-Run: PYTHONPATH=".pylib;drape" python drape/gpu/test_garment_steps.py [seed]     FAULT=winding|refine|untangle|near|sleeve|hands|grain|rib|pose|inward|grow|thumb|both|cpu|stay|pushed|wall plants a fault"""
+Run: PYTHONPATH=".pylib;drape" python drape/gpu/test_garment_steps.py [seed]     FAULT=winding|refine|untangle|near|sleeve|hands|grain|rib|pose|inward|grow|thumb|both|cpu|stay|pushed|wall|open plants a fault"""
 import sys, os, subprocess, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
@@ -60,14 +62,19 @@ def body(g):
     z = g["top"]; parts = [tube((0, 0, 0), (0, 0, 0.1), 0.08), tube((0, 0, z + 0.01), (0, 0, g["tall"]), 0.06)] + [tube((0, 0, 0.3), (0, 0, z - 0.06), 0.12, 24, 40)] + [tube((s * 0.16, 0.02, z - 0.1), (s * 0.75, -g["fwd"], z - 0.1 - g["drop"]), 0.035, 12, 60) for s in (1, -1)]
     o, V, F = 0, [], []
     for v, f in parts:
+        tip = np.abs(v[:, 0]).max(); v[:, 2] -= g["droop"] * np.clip((np.abs(v[:, 0]) - tip + 0.1 * g["tall"]) / (0.1 * g["tall"]), 0, 1) if tip > 0.5 else 0      # the hand hangs lower than the arm
         V.append(v); F.append(f + o); o += len(v)
     return np.vstack(V), np.vstack(F)
 
 
 for case in range(6):
-    r = np.random.default_rng(1000 * seed + case); g = dict(W=r.uniform(0.42, 0.62), H=r.uniform(0.5, 0.75), sw=r.uniform(0.17, 0.24), sl=r.uniform(0.15, 0.5), top=r.uniform(1.32, 1.4), tall=1.6, fwd=r.uniform(0, 0.2), drop=r.uniform(0.0, 0.1)); g["tall"] = r.uniform(1.5, 1.9); g["top"] *= g["tall"] / 1.6; tag = f"seed {seed} case {case} " + str({k: round(v, 3) for k, v in g.items()})
+    r = np.random.default_rng(1000 * seed + case); g = dict(W=r.uniform(0.42, 0.62), H=r.uniform(0.5, 0.75), sw=r.uniform(0.17, 0.24), sl=r.uniform(0.15, 0.5), top=r.uniform(1.32, 1.4), tall=1.6, fwd=r.uniform(0, 0.2), drop=r.uniform(0.0, 0.1), droop=r.uniform(0.0, 0.05)); g["tall"] = r.uniform(1.5, 1.9); g["top"] *= g["tall"] / 1.6; tag = f"seed {seed} case {case} " + str({k: round(v, 3) for k, v in g.items()})
     tmp = tempfile.mkdtemp(); C, G = garment(g, 0.03), garment(g, 0.013, r.permutation(8)); BV, BF = body(g); np.savez(tmp + "/f.npz", **G); np.savez(tmp + "/c.npz", **C); np.savez(tmp + "/b.npz", V=BV, F=BF); BV2 = BV + np.where(np.abs(BV[:, :1]) > 0.2, [0, 0, -0.05], 0); np.savez(tmp + "/b2.npz", V=BV2, F=BF)
-    p = subprocess.run([sys.executable, "-W", "ignore", HERE + "/pack_job.py", tmp + "/f.npz", tmp + "/c.npz", f"{tmp}/b.npz;{tmp}/b2.npz", tmp + "/j.npz"], capture_output=True, text=True)
+    pack = HERE + "/pack_job.py"
+    if FAULT == "open":
+        src = open(pack, encoding="utf-8").read(); old = src.replace("arm = small_hands(np.stack([b[\"V\"] for b in B]), H)[0]", "arm = b0"); assert old != src; pack = tmp + "/pack.py"
+        open(pack, "w", encoding="utf-8").write(old.replace("os.path.abspath(__file__)", repr(HERE + "/pack_job.py")))
+    p = subprocess.run([sys.executable, "-W", "ignore", pack, tmp + "/f.npz", tmp + "/c.npz", f"{tmp}/b.npz;{tmp}/b2.npz", tmp + "/j.npz"], capture_output=True, text=True)
     if p.returncode:
         bad.append(f"(4) {tag}: pack_job stopped: {p.stderr.strip().splitlines()[-1][:150]}"); continue
     J = dict(np.load(tmp + "/j.npz"))
@@ -90,6 +97,11 @@ for case in range(6):
         arm = BV[(BV[:, 0] * d > (a[:, 0] * d).min() + 0.02) & (BV[:, 0] * d < (a[:, 0] * d).max() - 0.02) & (BV[:, 2] > 1)]
         if len(arm) and not ((arm[:, 1] > a[:, 1].min()) & (arm[:, 1] < a[:, 1].max())).all():
             bad.append(f"(4) {tag}: the arm is not between the sleeve's front and back")
+        # (11)
+        hem = C["sew"][slv[C["sew"]].all(1) & (s[C["sew"][:, 0]] == d)][:, 0]; P = J["c_V"][hem]; hi = P[:, 2] > P[:, 2].mean(); sewn = gs.small_hands(np.stack([BV, BV2]), float(J["height"]))[0]
+        sewn = sewn[(sewn[:, 0] * d > (P[:, 0] * d).min()) & (sewn[:, 0] * d < (P[:, 0] * d).max()) & (sewn[:, 2] > 1)]
+        if len(sewn) and abs((P[hi, 2].mean() - sewn[:, 2].max()) - (sewn[:, 2].min() - P[~hi, 2].mean())) > 0.015:
+            bad.append(f"(11) {tag}: {100 * (P[hi, 2].mean() - sewn[:, 2].max()):.1f} cm above the arm, {100 * (sewn[:, 2].min() - P[~hi, 2].mean()):.1f} below")
     # (1)
     if FAULT == "winding":
         J["c_V"] = J["c_V"] * [1, 0, 1]

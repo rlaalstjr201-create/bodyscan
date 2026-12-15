@@ -1,14 +1,14 @@
 {
- "code": "21044d6de7769f8e",
- "when": "2026-12-15 19:44",
+ "code": "dd6b45fbd2aef43f",
+ "when": "2026-12-15 21:32",
  "tests": {
   "gpu/test_garment_steps.py 0": {
    "ok": true,
-   "tail": "nds, 242 points moved, by up to 2.0 mm\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nweld: 0 rounds, 0 points moved, by up to 0.0 mm\nweld: 5 rounds, 69 points moved, by up to 56.6 mm\nweld: 13 rounds, 37 points moved, by up to 12.0 mm\nweld: 4 rounds, 244 points moved, by up to 3.0 mm\nPASS"
+   "tail": "nds, 242 points moved, by up to 2.0 mm\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nweld: 0 rounds, 0 points moved, by up to 0.0 mm\nweld: 4 rounds, 67 points moved, by up to 36.5 mm\nweld: 16 rounds, 37 points moved, by up to 15.0 mm\nweld: 4 rounds, 244 points moved, by up to 3.0 mm\nPASS"
   },
   "gpu/test_garment_steps.py 1": {
    "ok": true,
-   "tail": "ounds, 242 points moved, by up to 2.0 mm\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nweld: 0 rounds, 0 points moved, by up to 0.0 mm\nweld: 3 rounds, 37 points moved, by up to 44.9 mm\nweld: 5 rounds, 19 points moved, by up to 4.0 mm\nweld: 3 rounds, 242 points moved, by up to 2.0 mm\nPASS"
+   "tail": "nds, 244 points moved, by up to 3.0 mm\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nweld: 0 rounds, 0 points moved, by up to 0.0 mm\nweld: 4 rounds, 66 points moved, by up to 32.5 mm\nweld: 15 rounds, 37 points moved, by up to 14.0 mm\nweld: 4 rounds, 242 points moved, by up to 3.0 mm\nPASS"
   },
   "gpu/test_import_result.py": {
    "ok": true,
@@ -148,7 +148,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_left 0.96 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
   }
  }
 }

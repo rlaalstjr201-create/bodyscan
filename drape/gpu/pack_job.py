@@ -7,11 +7,14 @@ body from the knees to the chin goes along (no tee or sweater reaches further).
 A sleeve starts off the torso panels: where it lay over them, the torso's side stood between the sleeve's front and back
 and the under-arm seam could only close by crushing it (cloth here cannot pass through cloth). It is slid out along the arm."""
 import sys, os, numpy as np
-sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]; from garment_steps import stamp, mesh_stamp
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]; from garment_steps import stamp, mesh_stamp, small_hands
 fine, G = np.load(sys.argv[1]), np.load(sys.argv[2]); B = [np.load(p) for p in sys.argv[3].split(";")]; nm = [str(n) for n in G["names"]]; sl = np.array(["sleeve" in n for n in nm])[G["pid"]]
 V = G["V"].copy(); V[:, 0] += np.array([0.002 if n.startswith("left") else -0.002 if n.startswith("right") else 0 for n in nm])[G["pid"]]
 b0, F = B[0]["V"], B[0]["F"]; H = np.ptp(b0[:, 2]); top = 0.912 * H; hand = np.abs(b0[:, 0]) > 0.2; keep = ((b0[:, 2] > 0.279 * H) & (b0[:, 2] < top)) | hand
 sleeve = sl.copy()
+# The arm as it is while the seams close: with the hand drawn together. The open hand hangs lower and drew the
+# sleeve down with it, until its upper seam closed below the arm (176 cm body, 2026-12-15).
+arm = small_hands(np.stack([b["V"] for b in B]), H)[0]
 for sd, side in ((1, "left"), (-1, "right")):
     k = sleeve & np.array([n.startswith(side) for n in nm])[G["pid"]]
     if not k.any():
@@ -22,7 +25,7 @@ for sd, side in ((1, "left"), (-1, "right")):
     V[front, 1] = min(V[front, 1].min(), near.min() - 0.025); V[k & ~front, 1] = max(V[k & ~front, 1].max(), near.max() + 0.025)      # the forearm reaches forward
     S = G["sew"]; S = S[k[S].all(1) & (G["pid"][S[:, 0]] != G["pid"][S[:, 1]])][:, 0]; x, z = V[S, 0] * sd, V[S, 2]; up = z - V[k, 2].mean() > d[2] * (x - (V[k, 0] * sd).mean()); A_, B_ = [-1], [-1]
     for a in np.arange(max(x[up].min(), x[~up].min()), min(x[up].max(), x[~up].max()), 0.02):      # the arm must lie between the two seams of the sleeve
-        q_ = b0[(np.abs(b0[:, 0] * sd - a) < 0.012) & (b0[:, 2] > 1.0), 2]
+        q_ = arm[(np.abs(arm[:, 0] * sd - a) < 0.012) & (arm[:, 2] > 1.0), 2]
         if len(q_):
             lo, hi = (np.interp(a, x[u_][np.argsort(x[u_])], z[u_][np.argsort(x[u_])]) for u_ in (~up, up)); A_.append(lo - q_.min()); B_.append(q_.max() - hi)
     lift = (max(B_) - max(A_)) / 2; V[k, 2] += lift; miss = (max(A_) + max(B_)) / 2      # up or down until the arm is in the middle

@@ -527,5 +527,31 @@
    "6": "right",
    "why": "1: right has a fuller, boxier body and clean wide sleeves with an even hem like the flat photo, while left has a pinched, dented sleeve hem and a narrower body. 2: left has a sleeve that hangs wide with a mostly smooth hem, while right's sleeve is narrower and its hem kinks and flips out at the corners. 3: right hangs in long, straight vertical folds with a straight side like heavy cotton, while left has a kinked side outline and the body draws in at the hem. 4: left's body falls in one calm, clean line from chest to hem, while right has blotchy dents on the front and a step at the front hem; both have the same unnatural curled sleeve hem. 5: right's sleeve falls in broader, simpler folds suited to thick jersey, while left's sleeve is crumpled with a sharp bulge above the hem. 6: right's sleeve drops along the arm with a natural bend and soft armpit folds, while left's sleeve sticks out stiffly in a straight line with a hard fold under the arm and a wavy far sleeve hem."
   }
+ },
+ {
+  "set": "593fbc7905",
+  "when": "2026-12-15 21:03",
+  "name": "m7779210",
+  "won": 2,
+  "lost": 4,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "593fbc7905",
+   "1": "left",
+   "2": "left",
+   "3": "right",
+   "4": "right",
+   "5": "left",
+   "6": "right",
+   "why": "1: left has sleeves that slouch and gather above the cuffs and a body that blouses over the rib like a worn heavy knit, though its hem ripples and the cuff folds are a little lumpy, while the right is stiff and smooth with flared, open cuffs. 2: left has a clean sleeve and a readable ribbed cuff as in the flat photo, though the sleeve is tube-like and the hem kicks out at the back, while the right sleeve collapses at the wrist into a pinched fold with a dark hole. 3: right has the body blousing softly over the hem rib and natural gathers at the cuffs, though the gathers are somewhat bulbous, while the left has stiff sleeves with pointed underarm flaps and gaps. 4: right has a tidy sleeve and an even cuff matching the real one, though it is stiff and the hem flares at the back, while the left cuff is crushed into a sharp, unnatural fold. 5: left has a relaxed sleeve gathering at the cuff and a smooth body, though the cuff fold is slightly heavy, while the right has a jagged, wavy line where the body meets the hem rib and a stiff sleeve. 6: right has a smoother back and a calmer underarm fold, though the sleeve is still bulky, while the left has a lumpy hanging flap under the arm and a jagged, buckled hem rib."
+  }
  }
 ]

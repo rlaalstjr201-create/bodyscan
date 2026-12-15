@@ -1,40 +1,20 @@
 {
- "code": "21044d6de7769f8e",
+ "code": "dd6b45fbd2aef43f",
  "reviewers": [
-  "fable (fresh, 2026-12-15: the whole change, then twice what was mended)",
+  "fable (fresh, 2026-12-15: the whole change, then what was mended; not the last word of host.sh, which is the one it proposed)",
   "opus (fresh, 2026-12-15: the whole change, then twice what was mended)"
  ],
  "findings": [
   {
-   "title": "the new test read only the bones: a saved body with the old elbows passed",
-   "proved_by": "both: mutants of pose_body.py",
+   "title": "after a failed run host.sh hands over films and results of an earlier run of the same name",
+   "proved_by": "both: the real host.sh with a stand-in for the solver, two runs in a row",
    "fixed": true
   },
   {
-   "title": "forearm and hand 8 mm short on the default body: moved from the wrong starting pose",
-   "proved_by": "fable: lengths between fixed rings of the mesh",
-   "fixed": true
-  },
-  {
-   "title": "toes that carry an arm label moved by 2 cm",
-   "proved_by": "opus: old against new body below 0.3 m",
-   "fixed": true
-  },
-  {
-   "title": "an elbow under about 3 deg was refused",
-   "proved_by": "both: ELBOW=0 and 2",
-   "fixed": true
-  },
-  {
-   "title": "the test had no body in its rest pose",
-   "proved_by": "fable: mutant m3",
-   "fixed": true
-  },
-  {
-   "title": "arms saved 30 mm off the trunk passed the test",
-   "proved_by": "opus: mutant lift, on bodies in the un-turned pose; on rest-pose bodies not judged, STATUS.md",
+   "title": "no film when the solver stops early, and the last frame can be missing from it",
+   "proved_by": "both: solve() against a stand-in solver",
    "fixed": true
   }
  ],
- "when": "2026-12-15 19:45"
+ "when": "2026-12-15 21:32"
 }

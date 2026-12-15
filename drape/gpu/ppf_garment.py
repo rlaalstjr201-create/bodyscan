@@ -44,9 +44,16 @@ def solve(tag, V, F, uv, seconds, gravity, dt, body, sew=None, moves=(), frictio
         p.set("inactive-momentum")
     t = time.time(); fs = se.build(); fs.start(blocking=True); got = fs.get.vertex(); assert got is not None, tag + ": no result"; X, fr = np.asarray(got[0], float), got[1]
     ci = np.asarray(sc._map_by_name["cloth"]); old = fs.get.vertex(max(fr - FPS // 2, 0)); mv = np.linalg.norm(X[ci] - np.asarray(old[0], float)[ci], axis=1)
-    print(f"{tag}: {len(V)} points, {time.time() - t:.0f} s, frame {fr} of {n}, moved in the last 0.5 s: max {mv.max() * 1000:.1f} mm, mean {mv.mean() * 1000:.2f}", flush=True); assert fr >= n - 1, tag + " stopped early"
-    if tag == "wear":                                 # how the garment got there, five times a second: for finding out, not for the result
-        film = [np.asarray(fs.get.vertex(i)[0], np.float32) for i in range(0, fr + 1, 6)]; bi = np.asarray(sc._map_by_name["body"]); np.savez_compressed(name + "_film.npz", cloth=np.stack([x[ci] for x in film]), body=np.stack([x[bi] for x in film]), fps=5)
+    print(f"{tag}: {len(V)} points, {time.time() - t:.0f} s, frame {fr} of {n}, moved in the last 0.5 s: max {mv.max() * 1000:.1f} mm, mean {mv.mean() * 1000:.2f}", flush=True)
+    if tag in ("sew", "wear"):
+        # How the garment got there, five times a second: for finding out, not for the result. An open seam is found in the sewing's.
+        film = [np.asarray(fs.get.vertex(i)[0], np.float32) for i in sorted({*range(0, fr + 1, 6), fr})]      # the last one too: it is what the checks judge
+        where = sc._map_by_name
+        still = np.asarray(body, np.float32)      # a body that does not move is not in the solver's list
+        bodies = [x[np.asarray(where["body"])] if "body" in where else still for x in film]
+        file = name + ("_film.npz" if tag == "wear" else "_sew_film.npz")
+        np.savez_compressed(file, cloth=np.stack([x[ci] for x in film]), body=np.stack(bodies), fps=5)
+    assert fr >= n - 1, tag + " stopped early"      # after the film: it is needed most then
     last[tag] = float(mv.mean()); return X[ci]
 
 

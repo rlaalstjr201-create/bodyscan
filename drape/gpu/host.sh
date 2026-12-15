@@ -1,7 +1,7 @@
 #!/bin/bash
 # The GPU host's side, the same on Colab and Kaggle (its files unpacked beside this one, the solver's tgz too):
 #   bash host.sh setup                       the solver: release, our build of it (solver_rest_from_uv.tgz)
-#   bash host.sh garment <job name> <fabric>  -> <out>/<job name>_worn.npz, _film.npz, log_<job name>.txt
+#   bash host.sh garment <job name> <fabric>  -> <out>/<job name>_worn.npz, _film.npz, log_<job name>.txt; if it fails, the films made so far (_sew_film, _film)
 #   bash host.sh tests                       -> <out>/gpu_evidence.txt (for gates.py gpu)
 set -e
 here=$(cd "$(dirname "$0")" && pwd); rel=/content/ppf/ppf-contact-solver-2026-12-11-12-23-linux-x86_64; out=/kaggle/working; [ -d $out ] || out=/content
@@ -14,7 +14,8 @@ cd $rel; export PYTHONPATH=$rel PYTHONUNBUFFERED=1 LD_LIBRARY_PATH=$rel/bin:$LD_
 export CUDA_VISIBLE_DEVICES=$(nvidia-smi --query-gpu=uuid --format=csv,noheader | sed -n "${GPU:-1}p")      # Kaggle has two, the solver wants one named: GPU=1 and GPU=2 for two garments at once
 target/cuda/release/ppf-contact-solver --probe
 case $1 in
-garment) python/bin/python3 $here/ppf_garment.py $here/$2.npz $3 $2_worn.npz > $out/log_$2.txt 2>&1 || { tail -5 $out/log_$2.txt; exit 1; }
+garment) rm -f $2_worn* $out/$2_worn*      # an earlier run of the same name must not be handed over as this one's
+  python/bin/python3 $here/ppf_garment.py $here/$2.npz $3 $2_worn.npz > $out/log_$2.txt 2>&1 || { tail -5 $out/log_$2.txt; cp $2_worn_*film.npz $out/ || true; exit 1; }
   grep -E '^(params|sew|seams|weld|wear|fine|settle|done)' $out/log_$2.txt; cp $2_worn.npz $2_worn_film.npz $out/;;
 tests) : > $out/gpu_evidence.txt; for t in "- 0" "- 1" "bend 0" "stretch 0" "rest 0"; do set -- $t; f=$1; [ $f = - ] && f=
     echo "== FAULT=$f test $2" >> $out/gpu_evidence.txt; FAULT=$f python/bin/python3 $here/ppf_tests.py test $2 2>&1 | grep -v '^$' | grep -vE 'progress|build s|scene checks|>>>' >> $out/gpu_evidence.txt || true; tail -2 $out/gpu_evidence.txt; done;;
