@@ -475,5 +475,57 @@
    "6": "left",
    "why": "1: left has more believable soft folds in the sleeve and the body hangs evenly, while right shows a wide near-black strip down one side as if the front panel were twisted, though left's sleeve hem has a small kink. 2: left's back drops close to the body with a slight natural bend and an even hem, while right's back flares out in a stiff straight tent line and the front hem shows a step. 3: right hangs evenly with clean sides and broad soft vertical folds like the flat photo, while left shows a dark strip of the front panel under one arm and a heavier dark fold down one side, though the difference is small. 4: left has an even hem and a calmer fold from chest to hem, while right has a harder dark hollow under the chest and a stepped hem at the front edge; both have the same curled sleeve opening. 5: right's sleeve falls in one broad fold that suits thick cotton, while left's sleeve is pinched into a sharp crumple at the armpit with a kinked cuff, though right's sleeve is a little plain. 6: left has one clean deep fold at the armpit and soft irregular folds across the back, while right has small tangled puckers at the underarm seam and more regular, tube-like back folds; both have the same lumpy shoulder edge and a patch that is only a dotted outline."
   }
+ },
+ {
+  "set": "3b4f5c6a1a",
+  "when": "2026-12-15 18:20",
+  "name": "m7779210",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "3b4f5c6a1a",
+   "1": "left",
+   "2": "right",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "left",
+   "why": "1: left has sleeves that hang long and full with readable ribbed cuffs at the wrist, the right one's cuffs are crumpled and swallowed by the sleeve; the left sleeves are still a bit balloon-like. 2: right has a sleeve that falls naturally and a nearly level hem, the left one's hem is pulled up at the front; the right one still has a small dark hole-like fold above the cuff and a sharp point behind the elbow. 3: left has smooth hanging sleeves, the right one's are angular with the cuffs almost hidden; the left one's gathers are somewhat bulky. 4: right has a calm, straight-hanging sleeve and a level hem, the left one a lumpy forearm; the right one has a stiff crease behind the arm. 5: right has a clean sleeve with one soft gather, the left one's far sleeve is bunched into rubbery lumps; the right one is slightly too smooth. 6: left has a natural sleeve line, the right one's juts out to a sharp elbow point; the left one is worse in the pinched fold under the armpit."
+  }
+ },
+ {
+  "set": "d32299d187",
+  "when": "2026-12-15 18:46",
+  "name": "m6238769",
+  "won": 3,
+  "lost": 3,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "d32299d187",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1: right has a fuller, boxier body and clean wide sleeves with an even hem like the flat photo, while left has a pinched, dented sleeve hem and a narrower body. 2: left has a sleeve that hangs wide with a mostly smooth hem, while right's sleeve is narrower and its hem kinks and flips out at the corners. 3: right hangs in long, straight vertical folds with a straight side like heavy cotton, while left has a kinked side outline and the body draws in at the hem. 4: left's body falls in one calm, clean line from chest to hem, while right has blotchy dents on the front and a step at the front hem; both have the same unnatural curled sleeve hem. 5: right's sleeve falls in broader, simpler folds suited to thick jersey, while left's sleeve is crumpled with a sharp bulge above the hem. 6: right's sleeve drops along the arm with a natural bend and soft armpit folds, while left's sleeve sticks out stiffly in a straight line with a hard fold under the arm and a wavy far sleeve hem."
+  }
  }
 ]

@@ -1,93 +1,40 @@
 {
- "code": "ddb106dda8c4e560",
+ "code": "21044d6de7769f8e",
  "reviewers": [
-  "fable (fresh, 2026-12-14: the whole change, then twice what was mended; saw everything but pair.compare's and pair.lies's last mending, pair.py back and the last cases of test_stages)",
-  "opus (fresh, 2026-12-14: the whole change, then three times what was mended; saw everything but its own last two small findings mended: one condition in pair.lies and the command pair.py back)",
-  "fable and opus (another pair, 2026-12-14: the label alone, before the three stages)"
+  "fable (fresh, 2026-12-15: the whole change, then twice what was mended)",
+  "opus (fresh, 2026-12-15: the whole change, then twice what was mended)"
  ],
  "findings": [
   {
-   "title": "an outside label paler than its cloth, dark or lettered was erased as if it lay inside",
-   "proved_by": "the first pair: made-up garments",
+   "title": "the new test read only the bones: a saved body with the old elbows passed",
+   "proved_by": "both: mutants of pose_body.py",
    "fixed": true
   },
   {
-   "title": "the weave was taken from the whole panel, a dark shape without texture passed as the same picture",
-   "proved_by": "the first pair",
+   "title": "forearm and hand 8 mm short on the default body: moved from the wrong starting pose",
+   "proved_by": "fable: lengths between fixed rings of the mesh",
    "fixed": true
   },
   {
-   "title": "a refusal broken off while the kept version was put back left a mixture of two garments and could not be finished",
-   "proved_by": "both: copy broken off at every file",
+   "title": "toes that carry an arm label moved by 2 cm",
+   "proved_by": "opus: old against new body below 0.3 m",
    "fixed": true
   },
   {
-   "title": "one file of the kept version open in another program, and the rest of it was deleted",
-   "proved_by": "both: a file held open",
+   "title": "an elbow under about 3 deg was refused",
+   "proved_by": "both: ELBOW=0 and 2",
    "fixed": true
   },
   {
-   "title": "compared again after a refusal, the refused version was overwritten",
-   "proved_by": "fable",
+   "title": "the test had no body in its rest pose",
+   "proved_by": "fable: mutant m3",
    "fixed": true
   },
   {
-   "title": "red cloth against green of the same grey was 'same' and thrown away unasked",
-   "proved_by": "opus",
-   "fixed": true
-  },
-  {
-   "title": "the Kaggle line run twice computed the old job",
-   "proved_by": "opus: the line in Git Bash",
-   "fixed": true
-  },
-  {
-   "title": "the file for the GPU kept old programs after they were mended, or lost its job when broken off",
-   "proved_by": "opus, fable",
-   "fixed": true
-  },
-  {
-   "title": "a garment only an older quality gate passed counted as passed; a judge was asked although the answer could not be filed",
-   "proved_by": "fable, opus",
-   "fixed": true
-  },
-  {
-   "title": "a body or a fabric that may not be used was answered with 'mend the pattern'",
-   "proved_by": "both",
-   "fixed": true
-  },
-  {
-   "title": "the inventory kept the refused version's size, body and status",
-   "proved_by": "both",
-   "fixed": true
-  },
-  {
-   "title": "a judge's answer could be lost from pairs.json when broken off",
-   "proved_by": "both",
-   "fixed": true
-  },
-  {
-   "title": "compare while stage 1 waits for the GPU removed the new pattern",
-   "proved_by": "opus",
-   "fixed": true
-  },
-  {
-   "title": "tests that a planted fault passed: show-through never strong, a left-over file on one seed only",
-   "proved_by": "fable",
-   "fixed": true
-  },
-  {
-   "title": "a mistyped name was 'the kept version'; no command gave a new version up",
-   "proved_by": "opus",
+   "title": "arms saved 30 mm off the trunk passed the test",
+   "proved_by": "opus: mutant lift, on bodies in the un-turned pose; on rest-pose bodies not judged, STATUS.md",
    "fixed": true
   }
  ],
- "limits": [
-  "a plain outside label at the back neck that was tinted along with the whole picture cannot be told from an inside one",
-  "pair.compare's answer comes from one judge: the same garment computed twice was 3 to 3 with no pair called alike, so 4 to 2 may be chance",
-  "a plain washed charcoal tee is refused as if it had a print (left_out)",
-  "a print of the cloth's own hue, only somewhat darker or lighter, is not told of",
-  "an arm hole cut 3 to 6 cm deeper than make_tee's is not seen by size_off"
- ],
- "when": "2026-12-14 06:10"
+ "when": "2026-12-15 19:45"
 }

@@ -2,9 +2,9 @@
  "pass": true,
  "checks": {
   "stretch": {
-   "value": 7.0,
+   "value": 7.8,
    "limit": 10.0,
-   "where": "(-0.24, -0.14, 0.83) right_sleeve_b 34 %"
+   "where": "(-0.24, -0.05, 0.80) right_sleeve_b 34 %"
   },
   "shear": {
    "value": 2.4,
@@ -24,12 +24,12 @@
   "seam_open": {
    "value": 0.0,
    "limit": 0.1,
-   "where": "(-0.00, +0.12, 0.79) left_btorso"
+   "where": "(-0.00, +0.13, 0.79) left_btorso"
   },
   "off_body": {
-   "value": 7.7,
+   "value": 7.9,
    "limit": 15.0,
-   "where": "(+0.13, +0.12, 1.02) left_btorso"
+   "where": "(-0.14, +0.12, 1.02) right_btorso"
   },
   "in_body": {
    "value": 0,
@@ -37,14 +37,14 @@
    "where": ""
   },
   "crease": {
-   "value": 0.06,
+   "value": 0.08,
    "limit": 0.5,
-   "where": "(-0.17, +0.09, 1.00) right_sleeve_b 139 deg"
+   "where": "(-0.16, +0.07, 1.02) right_sleeve_b 158 deg"
   },
   "seam_fold": {
-   "value": 19.7,
+   "value": 18.0,
    "limit": 40.0,
-   "where": "(+0.13, +0.03, 1.06) left_btorso 114 deg"
+   "where": "(-0.22, -0.03, 0.83) right_sleeve_b 106 deg"
   },
   "spike": {
    "value": 0,
@@ -64,7 +64,7 @@
   "tex_shade": {
    "value": 1.6,
    "limit": 6.0,
-   "where": "(+0.14, -0.06, 1.18) left_ftorso 77"
+   "where": "(+0.14, -0.07, 1.18) left_ftorso 77"
   },
   "tex_stain": {
    "value": 0.4,
@@ -87,8 +87,8 @@
    "where": ""
   }
  },
- "garment": "060182e5e67b55f7",
+ "garment": "c40ba737b25f559b",
  "code": "6cbe1ce5fa5f8d42",
- "body": "runs/model160t_s_down/fitted.npz",
- "when": "2026-12-14 05:39"
+ "body": "runs/model160h_s_down/fitted.npz",
+ "when": "2026-12-15 18:18"
 }

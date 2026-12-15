@@ -1,9 +1,13 @@
 {
- "garment": "060182e5e67b55f7",
- "page": "50411a1ec928b0bd",
- "id": "f6f62454",
+ "garment": "c40ba737b25f559b",
+ "page": "781a7a24608f0e0f",
+ "id": "86587320",
  "judges": [
-  "5ab98b",
-  "f07f5e"
+  "f4c03c",
+  "b4e64a"
+ ],
+ "refused": [
+  "b4e64a",
+  "f4c03c"
  ]
 }

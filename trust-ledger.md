@@ -60,6 +60,9 @@
 | 2026-12-14 | 빌드 | (재검토) Blender·측정·신발·시보리 단계가 죽어도 성공으로 끝남 | 2 | test: test_size_chain.py (모든 단계를 하나씩 죽여 봄) | FAULT=goeson |
 | 2026-12-14 | 품질 검사 | (재검토) 좌우 평균이라 짝짝이 소매가 통과, 소매통·암홀·목은 안 봄 | 1 | test: test_size_chain.py (1) | FAULT=mean, blind |
 | 2026-12-14 | 텍스처 | (재검토) 옷과 가까운 색의 가는 글자를 말없이 지움 | 5 | test: test_flat_texture.py (7) | FAULT=kinthin |
+| 2026-12-15 | 마네킹 | (스스로 찾음) 팔을 내린 자세라고 믿었는데 팔꿈치가 42도 굽어 있었다. 소매를 세 번 고친 뒤에야 쟀다 | 1 | test: test_pose_body.py (1)(3)(5) | FAULT=none, twist, one |
+| 2026-12-15 | 시험 | (코드 리뷰) 시험이 뼈만 보고 저장된 몸을 안 봄. 아래팔 8 mm 짧음, 발끝 2 cm 일그러짐 | 2 | test: test_pose_body.py (4)(6)(7)(8) | FAULT=stale, half, rest, toes, wrap, lift |
+| 2026-12-15 | 절차 | (사용자) 고칠 때마다 전체 검수를 돌려 느리다 | 1 | doc: CLAUDE.md 검수 세 단계 | 없음 |
 
 ## 영역 판정
 | 영역 | 표본 커밋 | revert | 강제수단 없는 교정 | 검증 경로 | 단계 | 근거 |

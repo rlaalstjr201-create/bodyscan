@@ -1,6 +1,6 @@
 """From a product page to a garment in the 3D viewer, in three stages (user, 2026-12-14):
 
-    1 make      python drape/product_build.py products/m<id> <size> [--body runs/model160t_s]
+    1 make      python drape/product_build.py products/m<id> <size> [--body runs/model160a_s]
     2 compute   on the free GPU: the file and the line to run there are printed by stage 1 (Colab first, Kaggle when Colab's hours are used up)
     3 judge     python drape/product_build.py products/m<id> <size> --result <result.npz>
 
@@ -655,7 +655,7 @@ END_POSE = "_down"  # the pose shown: arms hanging, as on the product page's pho
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("dir"); ap.add_argument("size")
-    ap.add_argument("--body", default="runs/model160t_s")
+    ap.add_argument("--body", default="runs/model160a_s")      # h: the arms hang, elbows 15 deg (pose_body.py ELBOW); t_s held its forearms out in front
     # testing only: skip the vision model with given photos and points (the report says so)
     ap.add_argument("--front"); ap.add_argument("--back"); ap.add_argument("--points")
     ap.add_argument("--hybrid", action="store_true", help="DeepFashion2 + rib texture + Claude-read tiles even if a vision API passed")

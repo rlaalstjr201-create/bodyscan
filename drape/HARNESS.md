@@ -32,7 +32,7 @@
 | 정답 점 검사 (벤치·시험 전에) | `python drape/test_truth_points.py`: 윤곽 점은 그림자 뺀 옷 가장자리 0.3 cm 안, 모서리는 윤곽 꺾임 0.3 cm 안. 새 정답 파일을 만들면 반드시 | 5초 |
 | 비전 모델 자격 시험 | `python drape/vision_bench.py <제공자>:<모델>` (제공자·키: `drape/FREE_VISION_KEYS.md`, OpenRouter는 `:free`만). 정답 `products/*/landmarks_truth.json` 모든 점 0.5 cm 안이면 `drape/vision_models.json` 허용 목록에. 혼잡(503)·한도(429)는 판정 안 함. 키: `~/.config/bodyscan/keys.env`(GEMINI_API_KEY), OpenRouter는 `~/agentjrny/.env` | 모델당 2~5분 |
 | 사이즈표로 옷본을 만들어 몸 둘레에 세우기 (상의; product_build가 부른다) | `bash drape/fit.sh <chart.json> <size> <name> [옵션]` → `drape/out_<name>/box_mesh.npz` | 10초 |
-| 새 체형 만들기 | `python drape/make_proxy_body.py runs/proxy167 runs/proxy_<이름> <키 cm> <가슴 cm>` 뒤에 `pose_body.py`로 `_am30`(-30), `_down`(30) | 1분 |
+| 새 체형 만들기 | `python drape/make_proxy_body.py runs/proxy167 runs/proxy_<이름> <키 cm> <가슴 cm>` 뒤에 `pose_body.py <몸> <새 몸> <팔 각도>`를 세 번: `runs/<새 몸>`(0), `_am30`(-30), `_down`(30). **`ELBOW=15`를 꼭 준다**: 안 주면 팔꿈치가 42도 굽어 손을 앞으로 내밀고, 긴 소매가 소맷부리 위에 쌓인다. 끝으로 `smooth_body.py`(아래 절차 1) | 1분 |
 | 3D 뷰어(돌려 보기, 여유 색) | `python drape/export_viewer.py viewer/<이름>.html <몸 fitted.npz> "<draped>:<이름>:tex=<png>;<uv.npz>"` 또는 `:r,g,b` (미리보기 서버 viewer, 8765) | 20초 |
 | 겉모습(상품 사진에서) | 기준점 `products/<옷>/flat_points.json` → `python drape/flat_texture.py <draped> <pattern.json> products/<옷> <out>/flat/<이름>` → 위의 뷰어. 생성 AI로 덧그리지 않는다 | 45초 |
 
@@ -88,7 +88,7 @@
 
 맨 위의 세 단계를 돈다. 앞 단계가 통과하지 않으면 다음으로 가지 않고, 3단계가 통과하기 전에는 보여 주지 않는다.
 
-1. 만들기. 새 몸은 `python drape/smooth_body.py runs/<몸> runs/<몸>_am30 runs/<몸>_down`으로 먼저 매끈하게 한다(원래 몸은 면이 2 cm라 천이 그 모서리를 그대로 탄다). 옷은 `runs/model160t_s*`에 입힌다. GPU로 올라가는 것은 만들어 낸 몸(`runs/model*`, `runs/proxy*`)뿐이고, 사람에게서 잰 몸이면 파일을 만들지 않는다.
+1. 만들기. 새 몸은 `python drape/smooth_body.py runs/<몸> runs/<몸>_am30 runs/<몸>_down`으로 먼저 매끈하게 한다(원래 몸은 면이 2 cm라 천이 그 모서리를 그대로 탄다). 옷은 `runs/model160a_s*`에 입힌다(팔을 늘어뜨린 160 cm, 2026-12-15부터. `model160h_s*`는 아래팔이 8 mm 짧은 첫 판이며 지금 보이는 니트만 입고 있다). GPU로 올라가는 것은 만들어 낸 몸(`runs/model*`, `runs/proxy*`)뿐이고, 사람에게서 잰 몸이면 파일을 만들지 않는다.
 2. 계산. 원단은 fabrics.json의 실측값 그대로. 주름을 펴거나 만드는 단계는 없다.
 3. 판정. 결함 검사 → 옛 옷과 나란히 비교. 겉모습 단계(텍스처)는 모양을 바꾸지 않는다. `viewer/sheet.html?m=<이름>`의 6방향은 우리도 본다.
 4. 내보내기 직전에만: `gates.py pack`의 그림을 이 프로젝트를 모르는 에이전트 둘이 판정한다.
