@@ -3,7 +3,7 @@ Body params are the BODY's, except shoulder_w = the chart's shoulder (a dropped 
 Chest, length and sleeve length are matched to the chart by rescaling the design parameters (2 passes).
 Usage: python drape/make_tee.py <run_dir|std> <chart.json> <size> <out_name>   (std: body-independent garment)
 """
-import sys, os, json, types
+import sys, os, json, types, copy
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 GC = os.path.join(ROOT, "third_party", "GarmentCode-main")
@@ -151,13 +151,23 @@ print("sleeve over-arm", round(float(np.ptp(sv[:, 0])), 1), "opening", round(flo
 # hanging down has a hand's width of cloth too much in the arm pit: it crumpled there into a lump that looked melted (user).
 # A drop shoulder in knitted cloth has a cap of 5-9 cm on an armhole 25-28 cm deep (musearkstudio.com, a garment factory's
 # table of drop-shoulder against set-in sleeves, read 2026-12-12): the middle of both is taken, not what looks best.
+# Only where the photo does not show the sleeve: else width and cap are the photo's (소매폭, 소매산: armhole_seam.py).
 CAP_SHARE = 7.0 / 26.5
 
 
-def cut_cap(Vs, end, und, ah):
+def cut_cap(Vs, end, und, ah, width=None):
     """the sleeve's armhole edge from the over-arm fold to the under-arm corner: as long as the body's armhole (ah), the corner
-    CAP_SHARE of it nearer the cuff"""
-    cap = CAP_SHARE * ah; Vs[und] = [Vs[end, 0] - np.sign(Vs[end, 0]) * cap, -np.sqrt(ah ** 2 - cap ** 2)]
+    CAP_SHARE of it nearer the cuff, or where the sleeve is `width` wide"""
+    assert width is None or width < ah, f"a sleeve {width} cm wide does not fit an armhole of {ah:.1f}"
+    cap = CAP_SHARE * ah if width is None else np.sqrt(ah ** 2 - width ** 2)
+    Vs[und] = [Vs[end, 0] - np.sign(Vs[end, 0]) * cap, -np.sqrt(ah ** 2 - cap ** 2)]
+
+
+def sleeve_edge(C, ah):
+    """how long the sleeve's edge at the arm hole is cut: as the photo's width and cap take, where it shows them; the body's
+    arm hole is moved to that later (raise_armhole). Cut to GarmentCode's own (ah, 23.5 cm for the knit), a sleeve
+    wider than that could not be made at all (code review, 2026-12-16)"""
+    return float(np.hypot(C["소매폭"], C["소매산"])) if "소매산" in C else ah
 
 
 def join_armhole(pat):
@@ -199,7 +209,7 @@ if STD and "암홀" in C and os.environ.get("TEE_SLEEVE", "1") == "1":   # TEE_S
         cuff = int(np.nonzero(~far & (Vs[:, 1] < -1))[0][0])
         # lengths straight from the chart (GarmentCode's sleeve length stops at 1.15 x arm; a sweatshirt's is longer)
         Vs[end, 0] = np.sign(Vs[end, 0]) * C["소매길이"]
-        cut_cap(Vs, end, und, C["암홀"]); Vs[cuff, 1] = -SLEEVE_OPEN
+        cut_cap(Vs, end, und, sleeve_edge(C, C["암홀"]), C.get("소매폭")); Vs[cuff, 1] = -SLEEVE_OPEN
         pn["vertices"] = Vs.tolist()
         for e in pn["edges"]:
             e.pop("curvature", None)
@@ -236,10 +246,10 @@ def smooth_neck(pat):
         e["curvature"] = {"type": "cubic", "params": [rel(c1), rel(c2)] if e["endpoints"][0] == i else [rel(c2), rel(c1)]}
 
 
-def true_armhole(pat):
+def true_armhole(pat, width=None):
     """armhole and sleeve cap trued, as a pattern cutter does it: where pieces meet, their corners make 180 degrees in pairs. The armhole leaves the shoulder seam at a right
     angle and runs out to the side seam at a right angle, the cap does the same from the over-arm fold to the under-arm seam; cap and armhole are one length (the sleeve
-    is made as wide as that takes, its cap stays as high). Cut straight, the four corners under the arm made 512 degrees: half as much cloth again as lies flat, and it
+    is made as wide as that takes, its cap stays as high; with `width` the sleeve is that wide and the cap as high as it takes). Cut straight, the four corners under the arm made 512 degrees: half as much cloth again as lies flat, and it
     was pinched there into a lump on every garment; 384 at the shoulder's end gave it a step (blind judges, 2026-12-13)"""
     unit = lambda v: v / np.linalg.norm(v); P_ = pat["panels"]; size = lambda V, e: np.linalg.norm(np.diff(sample_edge(V, e, 600), axis=0), axis=1).sum(); long_ = []
     def curve(V, e, i, ti, tj, hi, hj):      # the edge e from its corner i: leaves along ti, arrives from the way tj points, with handles hi, hj
@@ -253,10 +263,50 @@ def true_armhole(pat):
     for n, pn in P_.items():
         if "sleeve" in n:
             V, edges = np.array(pn["vertices"], float), pn["edges"]; far = np.abs(V[:, 0]) > 1; top, un = int(np.nonzero(far & (np.abs(V[:, 1]) < 1))[0][0]), int(np.nonzero(far & (V[:, 1] < -1))[0][0]); e = next(e for e in edges if set(e["endpoints"]) == {top, un}); lo, hi = 0.6 * want, want
+            if width is not None:
+                V[un, 1] = -width
+                side = np.sign(V[top, 0])
+                low, high = 0.0, want      # the cap's height
+                for _ in range(40):
+                    V[un, 0] = V[top, 0] - side * (low + high) / 2
+                    curve(V, e, top, np.array([0.0, -1.0]), square(V, e, un, V[top]), width / 3, width / 4)
+                    low, high = (low, (low + high) / 2) if size(V, e) > want else ((low + high) / 2, high)
+                pn["vertices"] = V.tolist()
+                continue
             for _ in range(40):
                 V[un, 1] = -(lo + hi) / 2; curve(V, e, top, np.array([0.0, -1.0]), square(V, e, un, V[top]), -V[un, 1] / 3, -V[un, 1] / 4); lo, hi = (lo, -V[un, 1]) if size(V, e) > want else (-V[un, 1], hi)
             pn["vertices"] = V.tolist()
     return want
+
+
+def raise_armhole(pat, width, cap):
+    """the body's under-arm corners moved up or down the side seams, front and back alike, until the arm hole is as long as
+    a sleeve `width` wide with a cap `cap` high takes (true_armhole). GarmentCode's arm hole is only a default: the knit
+    m7779210's was 25.5 cm where its photo gives about 21, and its sleeve got a cap three times too high for it
+    (2026-12-16). Returns the move, cm"""
+    ends = {}
+    for n, pn in pat["panels"].items():
+        if n.endswith("torso"):
+            e = next(e for e in pn["edges"] if "armhole" in (e.get("label") or ""))
+            ends[n] = min(e["endpoints"], key=lambda k: pn["vertices"][k][1])
+    def moved(up):
+        new = copy.deepcopy(pat)
+        for n, k in ends.items():
+            new["panels"][n]["vertices"][k][1] += up
+        return new
+    def height(up):
+        new = moved(up)
+        true_armhole(new, width)
+        V = np.array(new["panels"][next(n for n in new["panels"] if "sleeve" in n)]["vertices"], float)
+        far = np.abs(V[np.abs(V[:, 0]) > 1, 0])
+        return float(np.ptp(far))
+    low, high = -8.0, 12.0
+    assert height(high) < cap < height(low), f"no arm hole gives a sleeve {width} cm wide a cap of {cap} cm"
+    for _ in range(24):
+        mid = (low + high) / 2
+        low, high = (mid, high) if height(mid) > cap else (low, mid)
+    pat["panels"] = moved(low)["panels"]
+    return low
 
 
 if NK.get("shape") == "CircleNeckHalf" and "front_depth_cm" in NK:
@@ -329,7 +379,7 @@ if chords and abs(np.mean(chords) - C["암홀"]) <= 1.5:
     for n, pn in pat["panels"].items():
         if "sleeve" in n:
             Vs = np.array(pn["vertices"], float); far = np.abs(Vs[:, 0]) > 1
-            und = int(np.nonzero(far & (Vs[:, 1] < -1))[0][0]); cut_cap(Vs, int(np.nonzero(far & (np.abs(Vs[:, 1]) < 1))[0][0]), und, ch); pn["vertices"] = Vs.tolist()
+            und = int(np.nonzero(far & (Vs[:, 1] < -1))[0][0]); cut_cap(Vs, int(np.nonzero(far & (np.abs(Vs[:, 1]) < 1))[0][0]), und, sleeve_edge(C, ch), C.get("소매폭")); pn["vertices"] = Vs.tolist()
     print(f"sleeve armhole edge {C['암홀']} -> {ch:.1f} cm (the torso's straight armhole)")
 def as_cut(pat):
     """the sizes a shop would measure on the pattern as it leaves here, cm: shoulder, tip to tip; chest, the body laid flat at its widest under the arm; hem; length"""
@@ -352,7 +402,9 @@ def to_chart(pat, C):
 
 if SLEEVE_CUT:
     print("moved out to the chart, each side, cm:", to_chart(pat, C))
-    print(f"armhole and sleeve cap trued: both {true_armhole(pat):.1f} cm long")
+    if "소매산" in C:      # read off the photo (armhole_seam.py)
+        print(f"under-arm moved up {raise_armhole(pat, C['소매폭'], C['소매산']):.1f} cm for a cap {C['소매산']} cm high")
+    print(f"armhole and sleeve cap trued: both {true_armhole(pat, C.get('소매폭')):.1f} cm long")
 print("panels", {n: (np.round(p["translation"], 1).tolist(), np.round(p["rotation"], 1).tolist()) for n, p in pat["panels"].items()})
 print("measure", measure(pat), "chart", C)
 

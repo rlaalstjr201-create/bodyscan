@@ -553,5 +553,83 @@
    "6": "right",
    "why": "1: left has sleeves that slouch and gather above the cuffs and a body that blouses over the rib like a worn heavy knit, though its hem ripples and the cuff folds are a little lumpy, while the right is stiff and smooth with flared, open cuffs. 2: left has a clean sleeve and a readable ribbed cuff as in the flat photo, though the sleeve is tube-like and the hem kicks out at the back, while the right sleeve collapses at the wrist into a pinched fold with a dark hole. 3: right has the body blousing softly over the hem rib and natural gathers at the cuffs, though the gathers are somewhat bulbous, while the left has stiff sleeves with pointed underarm flaps and gaps. 4: right has a tidy sleeve and an even cuff matching the real one, though it is stiff and the hem flares at the back, while the left cuff is crushed into a sharp, unnatural fold. 5: left has a relaxed sleeve gathering at the cuff and a smooth body, though the cuff fold is slightly heavy, while the right has a jagged, wavy line where the body meets the hem rib and a stiff sleeve. 6: right has a smoother back and a calmer underarm fold, though the sleeve is still bulky, while the left has a lumpy hanging flap under the arm and a jagged, buckled hem rib."
   }
+ },
+ {
+  "set": "f303e89e22",
+  "when": "2026-12-16 01:57",
+  "name": "m7779210",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "f303e89e22",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "right",
+   "5": "left",
+   "6": "left",
+   "why": "1: right has rounded, dropped shoulders with the armhole seam on the upper arm and full sleeves gathering above the cuffs like a real loose knit, though the bunching at the wrists is a little heavy and lumpy; left has boxy, padded-looking shoulder corners and stiff, smooth tube sleeves with open cuffs standing off the wrist. 2: left has a clean dropped shoulder seam, a roomy sleeve and believable folds above a cuff that sits at the wrist, though there is a small dark gap at the cuff and a sharp fold behind the elbow; right has the seam too high with a wavy sleeve cap and a straight, fold-free sleeve ending in a rigid flared cuff. 3: right matches the low diagonal armhole seams and wide sleeves of the back photograph and slopes naturally over the shoulders, though the wrist bunching is somewhat strong; left has shoulders sticking out in hard corners with a notch at the seam and narrow, stiff sleeves. 4: right has a smooth dropped seam and a sleeve that hangs with weight and gathers at the wrist, though there is an odd pointed fold behind the arm; left has a jagged, high armhole seam and a board-like sleeve with a cuff like a hard tube. 5: left has a soft shoulder falling into a dropped seam, with natural folds at the armpit and cuff, though the sleeve is rather bulky; right has a bumpy, peaked shoulder edge and a stiff sleeve with a loose, standing cuff, although its hem rib looks good. 6: left has a rounded shoulder, a low seam as in the back photograph and soft folds under the arm, though the folds near the armpit are slightly pinched; right has a pointed shoulder tip with a dent on the far side, a wobbly armhole seam and an odd crease at the lower side."
+  }
+ },
+ {
+  "set": "40c3e9b95e",
+  "when": "2026-12-16 03:00",
+  "name": "m7779210",
+  "won": 3,
+  "lost": 3,
+  "same": 0,
+  "new": [
+   "left",
+   "left",
+   "left",
+   "right",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "40c3e9b95e",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "right",
+   "5": "left",
+   "6": "right",
+   "why": "1: right has slack sleeves that pile up above a snug cuff and a body that blouses over the rib like a worn heavy knit, while left has stiff, nearly fold-free sleeves and cuffs that flare into flat wedges (right's label is more warped, though). 2: left has a clean sleeve line and an even ribbed cuff like the real one, while right has a crumpled cuff with a dark hole-like pocket and a sharp fold jutting out behind the elbow. 3: right has fuller sleeves gathering over the cuffs and the body bagging softly over the hem rib, while left's sleeves are smooth, stiff cones with no slack at the wrist, although right's gathers are a bit lumpy. 4: right has an intact cuff and a smooth, believable sleeve and hem, while left has a cuff kinked sideways with a pinched fold and a hard-edged flap behind the arm. 5: left has a soft sleeve gathering at the wrist and an even drape on the chest, while right has a stiff sleeve and a hem rib with a wavy, lumpy upper edge. 6: right has a collar lying flat, a natural underarm fold and a visible gathered hem, while left has an odd knotted fold behind the arm and a far sleeve with a jagged, chopped outline; this one is close, since right's hem rib is also distorted at the side."
+  }
+ },
+ {
+  "set": "ccef6368fd",
+  "when": "2026-12-16 05:47",
+  "name": "m7779210",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "ccef6368fd",
+   "1": "left",
+   "2": "right",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1: left has roomy sleeves that sag and stack above the cuffs like a heavy loose knit, though the wrist folds are lumpy, while right has smooth, stiff, slim sleeves with almost no folds. 2: right has a clean sleeve running into a neat ribbed cuff, while left has a crushed wrist with a dark hole-like gap and a pointed flap of cloth behind the elbow. 3: left has sleeves that fall cleanly into cuffs shaped like the real ones and a believable blouse over the hem rib, while right has sleeves collapsed into twisted lumps at the wrists and angular flaps by the elbows. 4: left has a continuous sleeve and an even, readable cuff, while right has a cuff that is bent and crumpled with a sharp fold and an odd ledge behind the upper arm. 5: right has a relaxed drape with soft folds at the sleeve and wrist, while left has a hem rib with a wavy, scalloped join that rides up and a stiff, inflated-looking body. 6: right has soft vertical folds in the back, a clean armhole and a visible ribbed hem, while left has a jagged outline on the far sleeve and a pinched, angular fold under the near arm."
+  }
  }
 ]

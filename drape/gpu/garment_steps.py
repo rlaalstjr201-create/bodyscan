@@ -1,6 +1,6 @@
 """The geometry of ppf_garment.py's steps, without the solver: so that it can be tested where there is no GPU
 (test_garment_steps.py)."""
-import hashlib, os
+import hashlib, os, time
 import numpy as np
 from scipy.spatial import cKDTree
 import quality_gate as q
@@ -34,7 +34,7 @@ class Cloth:
         # All panels were laid with the same side to the front, so the back ones are inside out. Sewn like that, a flat
         # side seam is "folded by 180 deg" to the solver and its bending force folds every side, shoulder and sleeve
         # seam into a ridge (seen 2026-12-12). Turn the back panels' triangles over; their pattern is mirrored with them.
-        back = self.V[F][:, :, 1].mean(1) > 0; F[back] = F[back][:, [0, 2, 1]]; uv[back] = uv[back][:, [0, 2, 1]] * [-1.0, 1.0]
+        back = J[pre + "back"][F[:, 0]]; F[back] = F[back][:, [0, 2, 1]]; uv[back] = uv[back][:, [0, 2, 1]] * [-1.0, 1.0]
         self.F, self.uv, self.inv = F, uv, q.weld_pairs(len(self.V), self.sew); self.Fw = self.inv[F]; w = self.Fw
         assert (w[:, 0] != w[:, 1]).all() and (w[:, 1] != w[:, 2]).all() and (w[:, 2] != w[:, 0]).all(), "a triangle lost a side in the weld"
         e = np.r_[w[:, [0, 1]], w[:, [1, 2]], w[:, [2, 0]]]; assert len(np.unique(e, axis=0)) == len(e), "two triangles at a seam face opposite ways"
@@ -49,7 +49,15 @@ def cuts(a, b, T):
     return bool(((x[:, 0] > 0) & (x[:, 0] < 1) & (x[:, 1] > 0) & (x[:, 2] > 0) & (x[:, 1] + x[:, 2] < 1)).any())
 
 
-def untangle(V, F, body, BF, rounds=200):
+def caught(X, sew, body, BF):
+    """the pairs of seam points between whose two sides the body stands: that seam can never be joined. (The cuff's seam
+    closed on the thumb, 7 mm open and so within the limit, and untangle went on for 16 minutes, 2026-12-16)"""
+    T = body[BF]
+    near = cKDTree(T.mean(1)).query_ball_point(X[sew].mean(1), 0.02)
+    return np.array([i for i, k in enumerate(near) if k and cuts(X[sew[i, 0]], X[sew[i, 1]], T[k])], int)
+
+
+def untangle(V, F, body, BF, rounds=200, seconds=120):
     """where the cloth cuts through the body its points there are moved out of it, 1 mm a round; where it cuts through
     itself they are evened out with their neighbours; until nothing cuts through anything. (Evened out over a shoulder,
     which is round, cloth only goes deeper into it: two crossings there never ended.) Only the surroundings of what was
@@ -58,7 +66,9 @@ def untangle(V, F, body, BF, rounds=200):
     N = np.zeros_like(body); fn = np.cross(body[BF[:, 1]] - body[BF[:, 0]], body[BF[:, 2]] - body[BF[:, 0]]); [np.add.at(N, BF[:, k], fn) for k in range(3)]; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; kb = cKDTree(body)
     own = set(map(tuple, q.crossings(body, BF).tolist()))      # the body's own (an arm pit may close): not the cloth's doing
     moved = None
+    end = time.time() + seconds
     for it in range(rounds):
+        assert time.time() < end, f"the joined cloth still cuts through something after {seconds:.0f} s, {it} rounds"
         fc, fb = F, BF
         if moved is not None:
             kd = cKDTree(V[moved]); fc, fb = F[kd.query(V[F].mean(1), distance_upper_bound=0.05)[0] < 0.05], BF[kd.query(body[BF].mean(1), distance_upper_bound=0.05)[0] < 0.05]
@@ -108,13 +118,36 @@ def along(P, wrist, hand, tip):
     w = P[wrist].mean(0); ax = P[tip] - w; ax /= np.linalg.norm(ax); v = P[hand] - w; a = v @ ax; return w, ax, a, v - a[:, None] * ax
 
 
+def thumb_in(a, r, L, tuck):
+    """the hand's points, r off its axis and a along it, with the thumb laid against the palm by tuck (0..1): what stands
+    out beyond the palm's other edge is pressed to an eighth"""
+    palm = (a > 0.2 * L) & (a < 0.7 * L)
+    th = r[palm][np.argmax(np.linalg.norm(r[palm], axis=1))]
+    th = th / np.linalg.norm(th)
+    s = r @ th
+    return r - (tuck * 0.875 * np.maximum(s + 1.1 * s[palm].min(), 0))[:, None] * th
+
+
+def forearm(P, w, ax):
+    """the direction of the last 10 cm of the arm before the wrist's middle w, the hand pointing along ax"""
+    v = P - w
+    a = v @ ax
+    near = (np.abs(a + 0.10) < 0.01) & (np.linalg.norm(v - a[:, None] * ax, axis=1) < 0.08)
+    f = w - 0.5 * (P[near].min(0) + P[near].max(0))
+    return f / np.linalg.norm(f)
+
+
 def small_hands(B, height, k=0.3):
     """the body's poses with the hands drawn together into a thin, short stump, as a hand is put through a sleeve: with
-    the hand open the cuff closed in front of the fingers and the sleeve hung from them, stretched by half. B (poses, n, 3)"""
+    the hand open the cuff closed in front of the fingers and the sleeve hung from them, stretched by half. The thumb is laid in:
+    left out, it stood in the gap of the sleeve's lower seam, and the seam closed on it (the knit, 2026-12-16).
+    In the first pose, in which the sleeve is sewn, the hand goes on straight from the forearm; by the last it hangs as it does. Hanging, 14 degrees
+    down, it lay lower than the sleeve's open edges, and the cuff closed above it. B (poses, n, 3)"""
     out = B.copy()
     for wrist, hand, tip in hands_of(B, height):
         for i, P in enumerate(B):
-            w, ax, a, r = along(P, wrist, hand, tip); t = np.clip(a / 0.04, 0, 1); t = t * t * (3 - 2 * t)
+            w, ax, a, r = along(P, wrist, hand, tip); t = np.clip(a / 0.04, 0, 1); t = t * t * (3 - 2 * t); r = thumb_in(a, r, 0.108 * height, t)
+            own = i / max(len(B) - 1, 1); ax = (1 - own) * forearm(P, w, ax) + own * ax; ax = ax / np.linalg.norm(ax)
             out[i, hand] = w + np.where(a > 0.04, 0.04 + k * (a - 0.04), a)[:, None] * ax + (1 - (1 - k) * t)[:, None] * r
     return out
 
@@ -139,8 +172,7 @@ def drawn_hands(B, height, front, short, stem, wide, tuck):
     against the palm (what stands out beyond the palm's other edge, pressed to an eighth). (NECK, 1, 1, 1, 0) is the hand."""
     P = B[-1]; out = P.copy(); L = 0.108 * height
     for wrist, hand, tip in hands_of(B, height):
-        w, ax, a, r = along(P, wrist, hand, tip); k_ = (a > 0.2 * L) & (a < 0.7 * L); th = r[k_][np.argmax(np.linalg.norm(r[k_], axis=1))]; th /= np.linalg.norm(th); s_ = r @ th
-        r = r - (tuck * 0.875 * np.maximum(s_ + 1.1 * s_[k_].min(), 0))[:, None] * th; f = lambda z: np.clip(z, 0, 1) ** 2 * (3 - 2 * np.clip(z, 0, 1))
+        w, ax, a, r = along(P, wrist, hand, tip); r = thumb_in(a, r, L, tuck); f = lambda z: np.clip(z, 0, 1) ** 2 * (3 - 2 * np.clip(z, 0, 1))
         size = 1 + (stem - 1) * f(a / 0.015) + (wide - stem) * f((a - NECK + 0.005) / RAMP); go = np.where(a > NECK, front + short * (a - NECK), np.where(a > 0, a * front / NECK, a)); out[hand] = w + go[:, None] * ax + size[:, None] * r
     return out
 

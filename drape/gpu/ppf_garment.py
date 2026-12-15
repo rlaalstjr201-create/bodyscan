@@ -19,7 +19,7 @@ job.npz (drape/gpu/pack_job.py): V F UV sew pid sleeve(face) shrink(point), the 
 import sys, os, json, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]; import ppf_cloth as P
-from garment_steps import Cloth, untangle, refine, small_hands, open_hands, sway, code_stamp, file_stamp, STEPS
+from garment_steps import Cloth, untangle, refine, small_hands, open_hands, sway, caught, code_stamp, file_stamp, STEPS
 from frontend import App
 job, fabric, out = sys.argv[1:4]; rest_s = float(sys.argv[4]) if len(sys.argv) > 4 else 3.0
 J = np.load(job); fab = json.load(open(next(p for p in (os.path.join(d, "fabrics.json") for d in sys.path[:2]) if os.path.exists(p)), encoding="utf-8"))[fabric]; par = P.params(fab); assert not P.SET_BY_HAND, f"{P.SET_BY_HAND} set by hand"; P.patched()
@@ -60,6 +60,7 @@ def solve(tag, V, F, uv, seconds, gravity, dt, body, sew=None, moves=(), frictio
 print("params", {k: round(v, 5) if isinstance(v, float) else v for k, v in par.items()}, flush=True)
 c, f, S = Cloth(J, "c_"), Cloth(J, ""), small_hands(B, float(J["height"]))
 X = solve("sew", c.V, c.F, c.uv, 0.8, False,4e-3, S[0], sew=c.sew, friction=SLIP); g = np.linalg.norm(X[c.sew[:, 0]] - X[c.sew[:, 1]], axis=1); print(f"seams open max {g.max() * 1000:.1f} mm, mean {g.mean() * 1000:.1f}"); assert g.max() < 0.008, "a seam is open"
+stuck = caught(X, c.sew, S[0], BF); assert not len(stuck), f"a seam has closed on the body: {len(stuck)} of its points, up to {g[stuck].max() * 1000:.1f} mm open, round {X[c.sew[stuck, 0]].mean(0).round(2)}"
 T0, MOVE, HANG, OPEN, n, mv = 0.3, 1.6, 1.2, 3.0, 24, []
 for i in range(n):                                    # arms: through every pose given, slow at both ends
     a, b = [(len(B) - 1) * (0.5 - 0.5 * np.cos(np.pi * x / n)) for x in (i, i + 1)]; k = min(int(b - 1e-9), len(B) - 2); mv.append((S[k] + (b - k) * (S[k + 1] - S[k]), T0 + MOVE * i / n, T0 + MOVE * (i + 1) / n))

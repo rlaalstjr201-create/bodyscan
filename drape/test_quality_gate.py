@@ -9,8 +9,9 @@
   (7) weld_pairs never makes one point of two places of one panel that only touch in a fold, and does of a corner where
       different panels meet
   (9) turned_up reads the share of a hem or a cuff that is folded back, wherever it stands in space and however it waves, and 0 when none is
+  (10) two seams that lie close together, as under an arm, are no crossing; the same cloth pushed through itself is one
   (8) a fabric passes as measured exactly when it is an entry of fabrics.json, value for value under its own name
-Run: PYTHONPATH=".pylib;drape" python drape/test_quality_gate.py [seed]     FAULT=rib|deep|chunk|picture|neck|straight|stain|fold|fabric|short plants a fault"""
+Run: PYTHONPATH=".pylib;drape" python drape/test_quality_gate.py [seed]     FAULT=rib|deep|chunk|picture|neck|straight|stain|fold|fabric|short|joined plants a fault"""
 import sys, os, json, tempfile
 import numpy as np, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import quality_gate as q
@@ -110,6 +111,42 @@ for case in range(20):
     o = r.permutation(3); M = np.vstack([np.vstack([L, L]) + [0, 0.005 * k, 0] for k in o]); inv = q.weld_pairs(6 * n, np.c_[np.arange(6 * n).reshape(3, 2, n)[:, 0].ravel(), np.arange(6 * n).reshape(3, 2, n)[:, 1].ravel()], M, pid=np.concatenate([np.repeat([(0, 1), (2, 3), (0, 4)][k], n) for k in o])).reshape(3, 2, n)      # three seams side by side, the outer two both of panel 0
     if (inv[list(o).index(0), 0] == inv[list(o).index(2), 0]).any():
         bad.append(f"(7) seed {seed} case {case}: two places of one panel became one point through a third")
+# (10)
+if FAULT == "joined":      # the points other measures join are joined here too
+    def joined(V, F, sew):
+        inv = q.weld_pairs(len(V), sew, V)
+        P = np.zeros((inv.max() + 1, 3))
+        np.add.at(P, inv, V)
+        Fw = inv[F]
+        Fw = Fw[(Fw[:, 0] != Fw[:, 1]) & (Fw[:, 1] != Fw[:, 2]) & (Fw[:, 0] != Fw[:, 2])]
+        return q.crossings(P / np.bincount(inv)[:, None], Fw)[:, 0]
+    q.cloth_crossings = joined
+
+
+def two_seams(r, through):
+    """two pairs of sewn strips, one 4 to 5.5 mm above the other, bent down over it like a roof and turned against it;
+    through: pushed below it from the third point on"""
+    n, gap, turn, roof = 14, r.uniform(0.004, 0.0055), r.uniform(0.2, 0.5), r.uniform(0.3, 0.45)
+    V, F, sew = [], [], []
+    for up in (0, 1):
+        for side in (-1, 1):
+            at = len(V) * 2 * n
+            x = np.repeat(np.arange(n) * 0.005, 2)
+            y = np.tile([0.0, side * 0.006], n)
+            a = turn * up
+            z = up * (gap - roof * np.abs(y) - through * 2 * gap * (x > 0.0075))
+            V.append(np.c_[np.cos(a) * x - np.sin(a) * y, np.sin(a) * x + np.cos(a) * y, z])
+            quad = at + 2 * np.arange(n - 1)[:, None]
+            F += [quad + [0, 1, 2], quad + [1, 3, 2]]
+            sew.append(at + 2 * np.arange(n))
+    return np.concatenate(V), np.concatenate(F), np.concatenate([np.c_[sew[0], sew[1]], np.c_[sew[2], sew[3]]])
+
+
+for case in range(30):
+    r = np.random.default_rng(10000 + 1000 * seed + case)
+    clean, pushed = (len(q.cloth_crossings(*two_seams(r, t))) for t in (False, True))
+    if clean or not pushed:
+        bad.append(f"(10) seed {seed} case {case}: two seams close together read {clean} crossings, pushed through each other {pushed}")
 # (8)
 tab = json.load(open(os.path.join(os.path.dirname(os.path.abspath(q.__file__)), "fabrics.json"), encoding="utf-8")); fabs = [k for k in tab if k[0] != "_"]; r = np.random.default_rng(8000 + seed); ask = (lambda u: u.get("name") in tab) if FAULT == "fabric" else (lambda u: q.measured(u, tab))
 for k in fabs:

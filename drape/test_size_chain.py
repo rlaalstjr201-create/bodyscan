@@ -11,7 +11,7 @@ seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAU
 if FAULT == "mean":      # left and right averaged
     q.worst = lambda v, want: float(np.mean(v))
 for case in range(20):
-    r = np.random.default_rng(1000 * seed + case); L, sh, ch, hem, sl, ah, cu, nw, nd = r.uniform(50, 80), r.uniform(38, 60), r.uniform(40, 66), r.uniform(40, 66), r.uniform(16, 60), r.uniform(18, 26), r.uniform(8, 20), r.uniform(12, 20), r.uniform(3, 5.5); chart = {"총장": L, "어깨너비": sh, "가슴단면": ch, "밑단단면": hem, "소매길이": sl, "소매통단면": cu}; neck = {"width_cm": nw, "front_depth_cm": nd}; odd = r.uniform(2, 8); UV, pid, names, sew = [], [], [], []
+    r = np.random.default_rng(1000 * seed + case); L, sh, ch, hem, sl, ah, cu, nw, nd = r.uniform(50, 80), r.uniform(38, 60), r.uniform(40, 66), r.uniform(40, 66), r.uniform(16, 60), r.uniform(18, 26), r.uniform(8, 20), r.uniform(12, 20), r.uniform(3, 5.5); chart = {"총장": L, "어깨너비": sh, "가슴단면": ch, "밑단단면": hem, "소매길이": sl, "소매통단면": cu, "소매폭": ah}; neck = {"width_cm": nw, "front_depth_cm": nd}; odd = r.uniform(2, 8); UV, pid, names, sew = [], [], [], []
     for s in (1, -1):
         for p in ("ftorso", "btorso"):
             t = np.linspace(0, 1, 20)[:, None]; tip, arm = np.array([s * sh / 2, L - 5]), np.array([s * ch / 2, L - 5 - ah]); hole = tip + t * (arm - tip); hole[-2] = arm - [s * 0.9, 0.02]; inn = np.c_[s * r.uniform(0, min(sh, hem, ch) / 2 - 1, 60), r.uniform(0, L - 6, 60)]; pts = np.r_[hole, [[0, 0], [s * hem / 2, 0], [s * nw / 2, L], [0, L - (nd if p[0] == "f" else 1)]], inn]; a0 = len(np.concatenate(UV)) if UV else 0

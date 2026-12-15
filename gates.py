@@ -12,6 +12,7 @@ not forgotten"). Evidence is tied to a hash of what it was made for: change the 
   python gates.py page <name>               file that viewer/<name>.html was just made of this garment (product_build)
   python gates.py pack <name> [photo ...]   make the blind review pack of a garment: evidence/blind/<name>/ (unlabelled
                                             pictures only) and print two briefs, one for each of two fresh agents, word for word
+                                            (refused while a remark made twice has no measured cause: drape/remarks.py)
   python gates.py verdict <name> <json>     file that agent's answer as it stands
   python gates.py release <name>            the garment's inventory status: "ok" only with every gate met
   python gates.py commit                    (pre-commit hook) refuse staged pipeline code without tests and review"""
@@ -19,8 +20,8 @@ import sys, os, re, json, hashlib, subprocess, time, pathlib, shutil, secrets, z
 
 SAME = 0.002      # share of the six pictures' points that must differ from a refused pack's before new judges are asked
 ROOT = pathlib.Path(__file__).resolve().parent; EV = ROOT / "evidence"
-CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/import_result.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json"]
-TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_import_result.py", "test_gates.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
+CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/wrap_sleeve.py", "drape/gpu/import_result.py", "drape/gpu/fetch_result.py", "drape/gpu/gate_stamp.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/sleeve_shape.py", "drape/remarks.py", "drape/pattern_outline.py", "drape/armhole_seam.py", "drape/rib_shape.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json"]
+TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
 NOT_RUN = {}      # a test file that cannot be run, and why
 # The cloth solver itself is checked on the GPU host against textbook formulas and published fabrics, not against our
 # garments. (files whose content the evidence is for; runs that must be there: mode, seed, planted fault, outcome)
@@ -78,6 +79,13 @@ unpack8 = lambda s: zlib.decompress(base64.b64decode(s))
 
 def put(p, d):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def remarks():
+    """drape/remarks.py: what the judges keep saying"""
+    sys.path.append(str(ROOT / "drape"))
+    import remarks
+    return remarks
 
 
 def tests():
@@ -163,6 +171,8 @@ def pack(name, photos):
     if {k: last.get(k) for k in made} == made and (EV / "blind" / name / "view_6.png").exists() and (wait := [j for j in last.get("judges", []) if not any(x["answer"].get("judge") == j for x in seen)]):
         print("the last pack is of this garment as it is and has not been answered by everyone: the same briefs again, for those who have not")      # an answer not liked cannot be left unfiled and asked for anew
         return [print(BRIEF.format(d=(EV / "blind" / name).as_posix(), id=last["id"], j=j)) for j in wait]
+    if held := remarks().before_judges(name, EV):
+        raise SystemExit(held)
     flat = flats(name)
     d = EV / "blind" / name; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
     from PIL import Image
@@ -189,6 +199,7 @@ def verdict(name, f):
     ok = v["would_you_show_it_to_a_customer"] is True and not any(x.get("serious") for x in v["faults"]) and v["looks_like_real_cloth"] >= 7
     answers.append({"pack": p["id"], "garment": p.get("garment"), "page": p.get("page"), "ok": ok, "when": time.strftime("%Y-%m-%d %H:%M"), "answer": v}); put(EV / f"verdict_{name}.json", dict(old, answers=answers)); put(EV / f"blind_{name}_pack.json", dict(p, refused=sorted({*p.get("refused", []), *([] if ok else [v["judge"]])})))
     print("blind verdict:", "ok" if ok else "not to be shown")
+    remarks().table(name, EV)
 
 
 def quality(name, body):

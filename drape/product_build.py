@@ -28,8 +28,10 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(__file__))
-import vision, cloth_mask, pair
+import vision, armhole_seam, cloth_mask, pair, pattern_outline, remarks
 import quality_gate as qg
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gpu"))
+import gate_stamp
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GATE = "quality gate (drape/quality_gate.py): do not show the garment until this passes"
@@ -42,7 +44,8 @@ NEXT = {"pattern": "mend the pattern or its points, then stage 1 again (product_
         "cloth": "the cloth again on the GPU, from drape/gpu/_up/{name}.zip, then --result. If the GPU's programs are mended first: this --result once more makes that file anew",
         "upload": "what it says, then stage 1 again: the pattern is not to blame",
         "texture": "--result again with the same file: pattern and cloth stay"}
-MADE = {"worn cloth taken over": "cloth", "texture made": "texture", "3D viewer written": "texture", "the file for the GPU host made": "upload"}      # checks by the stage they are of; every other one is the pattern's
+HELD = "what the judges keep saying has a measured cause"
+MADE = {HELD: "upload", "worn cloth taken over": "cloth", "texture made": "texture", "3D viewer written": "texture", "the file for the GPU host made": "upload"}      # checks by the stage they are of; every other one is the pattern's
 
 
 def broken(checks, quality):
@@ -566,7 +569,9 @@ def write_chart(d, page, size, C, m, kind, rep):
         s["밑단단면"] = C["가슴단면"]                                   # body width above the rib (pipeline rule)
     if "소매립h" in m and m["소매립h"] > 1.0:
         s["소매립"] = [round(m["소매립h"], 1), round(m["cuff_w"], 1)]
-        s["소매통단면"] = round(max(m["sleeve_end_w"], m["cuff_w"] * 1.1), 1)
+        # as wide as the sleeve would be there without its rib, where the photo shows how it widens; else a tenth more than
+        # the cuff, a guess
+        s["소매통단면"] = C.get("소매통단면") or round(max(m["sleeve_end_w"], m["cuff_w"] * 1.1), 1)
     elif "cuff_w" in m:
         s["소매통단면"] = round(C.get("소매부리단면", m["cuff_w"]), 1)
     s.setdefault("암홀", 24.0)                                         # replaced by the pattern's own (two-pass)
@@ -721,7 +726,16 @@ def main():
         point, rough = neck_point(a, P, m["ppc"]); w_, d_ = m["neck_width"] / 2, m["neck_depth"]; as_cut = 2 * float(np.degrees(np.arctan2(w_, d_) + np.arctan(4 * np.mean(bow) / np.hypot(w_, d_))))
         if rep.check("V's point read off the photo is the one its bow makes (15 deg), its edge clear (0.15 cm)", abs(point - as_cut) <= 15 and rough <= 0.15, f"{point:.0f} deg read, {as_cut:.0f} from the bow, edge scatters {rough:.2f} cm"):
             m["neck_point"] = point
+    under = None
+    if back and C["소매길이"] > 35:      # a long sleeve: how wide and how deep under the arm, no chart says it
+        rear = np.asarray(Image.open(back).convert("RGB"))
+        under, why = armhole_seam.read(rear, C["총장"], C["소매길이"], m.get("cuff_w"))
+        rep.check("the sleeve under the arm, from the back photo", True, why if under else f"not read, the usual cap is cut: {why}")
+        if under:
+            C = dict(C, 소매폭=under["width"], 소매산=under["cap"], 소매통단면=under["open"])
     chart = write_chart(d, page, skey, C, m, kind, rep)
+    seen = pattern_outline.photo(a, P, m["ppc"], under, json.loads(chart.read_text(encoding="utf-8"))["sizes"][skey].get("소매립"))
+    chart.write_text(json.dumps(dict(json.loads(chart.read_text(encoding="utf-8")), photo=seen), ensure_ascii=False, indent=1), encoding="utf-8")
     if rep.r["status"] != "ok":
         print("review: stopping before the sim (see report.json)")
         return rep.save(chart=str(chart))
@@ -743,7 +757,7 @@ def main():
         chart.write_text(json.dumps(cj, ensure_ascii=False, indent=1), encoding="utf-8"); C = dict(C, 암홀=cj["sizes"][skey]["암홀"])
     else:
         return rep.save(chart=str(chart))
-    flat_points(d, front, back, P, m, C)
+    flat_points(d, front, back, P, m, dict(C, 암홀=float(np.hypot(under["width"], under["cap"]))) if under else C)
     mesh = ROOT / out / "box_mesh.npz"; made = []
     for cm, f in (("1.5", "box_mesh_c.npz"), (FINE_CM, "box_mesh.npz")):      # coarse to sew and dress, fine for the finish
         rc, log = sh(f"export PYTHONPATH=.pylib; env FORCE=1 {env} SP_CM={cm} bash drape/fit.sh {chart_r} {size_q} {name} BODY={B}_am30 BODY_MID={B} BODY_DOWN={B}_down", d / f"fit_{cm}.log")
@@ -751,6 +765,7 @@ def main():
             return rep.save(chart=str(chart))
         for k, (v, w) in qg.before(np.load(mesh), json.loads(chart.read_text(encoding="utf-8")), FABRIC[kind], json.loads((ROOT / "drape/fabrics.json").read_text(encoding="utf-8"))).items():
             rep.check(f"before the GPU, {cm} cm mesh: {k} within {qg.LIMITS[k]}", v <= qg.LIMITS[k], f"{v}  {w}")
+        like_photo(rep, np.load(mesh), seen, cm)
         if rep.r["status"] != "ok":
             return rep.save(chart=str(chart))
         made.append(mesh.read_bytes()); mesh.unlink()
@@ -759,13 +774,25 @@ def main():
     rc, log = sh(f"export PYTHONPATH=.pylib; python -W ignore drape/gpu/pack_job.py {out}/box_mesh.npz {out}/box_mesh_c.npz '{B}_am30/fitted.npz;{B}/fitted.npz;{B}{END_POSE}/fitted.npz' {job}", d / "job.log")
     if not rep.check("job packed for the GPU host", rc == 0, log.strip()[-300:]):
         return rep.save(chart=str(chart))
+    held = remarks.before_gpu(name)
+    if not rep.check(HELD, not held, held or "none, or what is mended now has been measured"):
+        return rep.save(chart=str(chart))
     up = bundle(name, B)
     rep.check("the file for the GPU host made", up, f"{up}" if up else f"{B} may come from a real person, or solver_rest_from_uv.tgz is missing: nothing is uploaded")
     rep.save(status_now="waiting for the GPU" if rep.r["status"] == "ok" else None, chart=str(chart), label=label, fabric=FABRIC[kind], body=B, mesh=file_hash(mesh))
     if up:
         run = f"cd /content/j && bash host.sh setup && bash host.sh garment {name} {FABRIC[kind]}"
         print(f"next, on the free GPU, {up.relative_to(ROOT).as_posix()}:\n  Colab first (file to /content): !rm -rf /content/j && unzip -qo /content/{name}.zip -d /content/j && {run}"
-              f"\n  Kaggle if Colab has no hours left (file as a private dataset): !rm -rf /content/j && mkdir -p /content && cp -r /kaggle/input/datasets/*/{name} /content/j && {run}\nthen --result with {name}_worn.npz")
+              f"\n  Kaggle if Colab has no hours left (file as a private dataset): !rm -rf /content/j && mkdir -p /content && cp -r /kaggle/input/datasets/*/{name} /content/j && {run}\nthen python drape/gpu/fetch_result.py {name}: exit 0 and the path for --result, or 1 and what is wrong")
+
+
+def like_photo(rep, Z, seen, cm):
+    """the cut pattern against the outline the photos show (pattern_outline.py)"""
+    rows = pattern_outline.off(Z["UV"], Z["pid"], Z["sew"], [str(x) for x in Z["names"]], seen, Z["shrink"])
+    wrong = pattern_outline.wrong(rows)
+    unseen = [k for k in ("shoulder", "sleeve") if k not in seen]
+    rep.check(f"before the GPU, {cm} cm mesh: the pattern's outline is the photo's", not wrong,
+              "; ".join(wrong) or f"{len(rows)} measures" + (f"; not read off the photos: {', '.join(unseen)}" if unseen else ""))
 
 
 def bundle(name, body):
@@ -780,6 +807,21 @@ def bundle(name, body):
         for f in [*sorted(g.glob("*.py")), g / "host.sh", g / "seddi_other_jerseys.json", ROOT / "drape/quality_gate.py", ROOT / "drape/fabrics.json", solver, g / f"jobs/{name}.npz"]:
             z.write(f, f.name)
     os.replace(new, up); return up
+
+
+def pack_again(rep, name, body):
+    """the answer sends this file to the GPU again: with the GPU's programs as they are now, or its result is refused again.
+    What holds up a first job holds up this one too (code review, 2026-12-16): then no file is left to send"""
+    held = remarks.before_gpu(name)
+    if held:
+        rep.check(HELD, False, held)
+        (ROOT / f"drape/gpu/_up/{name}.zip").unlink(missing_ok=True)
+        return None
+    late = gate_stamp.old(ROOT / f"drape/gpu/jobs/{name}.npz")
+    if late:
+        rep.check("the file for the GPU host made", False, late)
+        return None
+    return bundle(name, body)
 
 
 def file_hash(p):
@@ -809,10 +851,10 @@ def finish(d, A):
     shown = f"{old['body']}{END_POSE}/fitted.npz"; dir_r = q(d.relative_to(ROOT).as_posix())
     try:
         steps(rep, name, out, shown, dir_r, A.result, old)
+        if (b := broken(rep.r["checks"], rep.quality)) and b[0] == "cloth":
+            pack_again(rep, name, old["body"])
     finally:
         rep.save()
-    if (b := broken(rep.r["checks"], rep.quality)) and b[0] == "cloth":      # the answer sends this file to the GPU again: with the GPU's programs as they are now, or its result is refused again
-        bundle(name, old["body"])
     print("status:", rep.r["status"])
     if rep.r["status"] == "ok":
         pair.compare(name)

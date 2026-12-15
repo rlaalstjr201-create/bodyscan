@@ -1,6 +1,6 @@
 {
- "code": "dd6b45fbd2aef43f",
- "when": "2026-12-15 21:32",
+ "code": "81dcd5e5abe33625",
+ "when": "2026-12-16 06:24",
  "tests": {
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -10,11 +10,55 @@
    "ok": true,
    "tail": "nds, 244 points moved, by up to 3.0 mm\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nfine mesh laid on the coarse one; farthest outside its edge 0.00 of a triangle\nweld: 0 rounds, 0 points moved, by up to 0.0 mm\nweld: 4 rounds, 66 points moved, by up to 32.5 mm\nweld: 15 rounds, 37 points moved, by up to 14.0 mm\nweld: 4 rounds, 242 points moved, by up to 3.0 mm\nPASS"
   },
+  "gpu/test_wrap_sleeve.py 0": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "gpu/test_wrap_sleeve.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
   "gpu/test_import_result.py": {
    "ok": true,
    "tail": "PASS"
   },
+  "gpu/test_fetch_result.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "gpu/test_gate_stamp.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
   "test_gates.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_remarks.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_remarks.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_pattern_outline.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_pattern_outline.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_armhole_seam.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_armhole_seam.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_rib_shape.py": {
    "ok": true,
    "tail": "PASS"
   },
@@ -63,6 +107,14 @@
    "tail": "PASS"
   },
   "test_make_tee.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_sleeve_shape.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_sleeve_shape.py 1": {
    "ok": true,
    "tail": "PASS"
   },
@@ -148,7 +200,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_right 0.76 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner"
   }
  }
 }

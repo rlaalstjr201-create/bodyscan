@@ -6,8 +6,9 @@
     kept version open in another program loses nothing; asked again after a refusal, the refused one stays in refused;
     cloth of another colour but the same grey is asked about; the inventory says the size of the version that lies there;
 (4) an answer about a garment made anew since moves nothing, nor does one to an experiment (pair.make); a garment that did not pass the gate is never kept;
-(5) product_build.bundle holds every file host.sh and the programs it starts need, and is made for no body but a made-up one.
-Run: PYTHONPATH=".pylib;drape;drape/gpu" python drape/test_stages.py [seed]     FAULT=late|look|stay|left|torn|unmended|grey|twice|size|unfiled|halfmade|oldgate|anygarment|unpassed|anybody plants a fault"""
+(5) product_build.bundle holds every file host.sh and the programs it starts need, and is made for no body but a made-up one;
+(6) after a failure in the cloth the file is made anew, but not while the judges' remarks hold up the GPU: then none is left, and the answer says why.
+Run: PYTHONPATH=".pylib;drape;drape/gpu" python drape/test_stages.py [seed]     FAULT=late|look|stay|left|torn|unmended|grey|twice|size|unfiled|halfmade|oldgate|anygarment|unpassed|anybody|unheld plants a fault"""
 import sys, os, io, re, json, pathlib, shutil, tempfile, contextlib, zipfile
 import numpy as np
 from PIL import Image
@@ -197,4 +198,16 @@ with tempfile.TemporaryDirectory() as t:
         bad.append("(5) a file to upload broken off in the making took the whole one's place")
     if need - has or "other.npz" in has or any("/" in f for f in has):
         bad.append(f"(5) missing in the file for the GPU host: {sorted(need - has)}; {sorted(has)}")
+    np.savez(G5 / f"jobs/{N}.npz", body=np.zeros(3))
+    for held in (None, "said twice"):
+        pb.remarks.before_gpu = lambda name, held=held: None if FAULT == "unheld" else held
+        rep6 = type("Rep", (), {"said": [], "check": lambda self, *a: self.said.append(a)})()
+        rep6.said = []
+        made6 = pb.pack_again(rep6, N, "runs/model160t_s")
+        there = (G5 / f"_up/{N}.zip").exists()
+        if bool(made6) == bool(held) or there == bool(held) or bool(rep6.said) != bool(held):
+            bad.append(f"(6) the judges hold up the GPU: {held}; a file to send: {there}, said {rep6.said}")
+        said6 = pb.broken([{"name": "worn cloth taken over", "ok": False, "detail": "x"}] + [dict(zip(("name", "ok", "detail"), a)) for a in rep6.said], {})
+        if said6[0] != ("upload" if held else "cloth"):
+            bad.append(f"(6) held {held}, answered {said6}")
 print("PASS" if not bad else "FAIL\n  " + "\n  ".join(bad[:8])); sys.exit(1 if bad else 0)

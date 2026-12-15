@@ -96,6 +96,21 @@ def crossings(V, Fw, chunk=4000):
     return E[np.unique(np.concatenate(out))] if out else E[:0]
 
 
+def cloth_crossings(V, F, sew):
+    """how often the cloth passes through itself, as it was computed: only what is sewn together is one point. Returns a
+    point of V at each crossing. The gate's other measures also join seams that end within 6 mm of each other
+    (weld_pairs); moved so, two seams lying close under the arm of the knit m7779210 passed through each other, where the
+    computed cloth did not (2026-12-16)"""
+    inv = weld_pairs(len(V), sew)
+    n = inv.max() + 1
+    P = np.zeros((n, 3))
+    np.add.at(P, inv, V)
+    P /= np.bincount(inv)[:, None]
+    first = np.zeros(n, int)
+    first[inv[::-1]] = np.arange(len(V))[::-1]
+    return first[crossings(P, inv[F])[:, 0]]
+
+
 def dihedrals(V, Fw):
     """bend at every edge with two faces, deg (0 flat). Returns (edges (k, 2), deg (k,))."""
     E = np.sort(np.vstack([Fw[:, [0, 1]], Fw[:, [1, 2]], Fw[:, [2, 0]]]), 1); fi = np.tile(np.arange(len(Fw)), 3)
@@ -271,8 +286,8 @@ def run(name, draped, bodyf, texuv=None, neck=None):
     sh = np.degrees(np.arcsin(np.clip(np.abs((J2[:, :, 0] * J2[:, :, 1]).sum(1)) / np.maximum(ln2.prod(1), 1e-9), 0, 1)))[okt]
     R["shear"] = (round(float(np.percentile(sh, 90)), 1), "below the limit the cloth behaves like paper: flat facets")
     tu = turned_up(V, UV, pid, names); R["turned_up"] = (round(tu[0], 1), where(inv[tu[2]]) if tu[2] is not None else "")
-    X = crossings(P, Fw)
-    R["crossing"] = (len(X), where(X[0, 0]) if len(X) else "")
+    X = cloth_crossings(V, F, sew)
+    R["crossing"] = (len(X), where(inv[X[0]]) if len(X) else "")
     Bd = np.load(bodyf); import trimesh
     body = trimesh.Trimesh(Bd["V"], Bd["F"], process=False); bs, bf = trimesh.sample.sample_surface_even(body, 300000, seed=0)
     gap = 100 * np.linalg.norm(V[sew[:, 0]] - V[sew[:, 1]], axis=1) if len(sew) else np.zeros(1); R["seam_open"] = (round(float(gap.max()), 2), where(inv[sew[int(np.argmax(gap)), 0]]) if len(sew) else "")
@@ -318,7 +333,7 @@ def size_off(UV, pid, sew, names, chart):
         return 999.0, "no body panels"
     S = np.asarray(sew, int).reshape(-1, 2); S = np.r_[S, S[:, ::-1]]; S = S[np.isin(pid[S[:, 1]], slv) & ~np.isin(pid[S[:, 0]], slv)]; low = min(X[at[k], 1].min() for k in tor); neck = chart.get("neck") or {}; want = {**sizes[0], "neck width": neck.get("width_cm"), "neck depth": neck.get("front_depth_cm")}
     side = [[k for k in tor if names[k].startswith(s)] for s in ("left", "right")]; side = [s for s in side if s] or [tor]; arm = {k: X[S[pid[S[:, 0]] == k, 0]] for k in tor}; ends = {k: (a[a[:, 1].argmax(), 0], np.abs(a[a[:, 1] < a[:, 1].min() + 1, 0]).max()) for k, a in arm.items() if len(a)}; half = lambda g: [2 * float(np.mean([g(k) for k in s])) for s in side if all(k in ends for k in s)]
-    cut = {"총장": [np.ptp(X[at[k], 1]) for k in tor], "밑단단면": [2 * float(np.mean([np.abs(X[at[k]][X[at[k], 1] < X[at[k], 1].min() + 1, 0]).max() for k in s])) for s in side], "어깨너비": half(lambda k: abs(ends[k][0])), "가슴단면": half(lambda k: ends[k][1]), "소매길이": [np.ptp(X[at[k], 0]) for k in slv], "소매통단면": [],
+    cut = {"총장": [np.ptp(X[at[k], 1]) for k in tor], "밑단단면": [2 * float(np.mean([np.abs(X[at[k]][X[at[k], 1] < X[at[k], 1].min() + 1, 0]).max() for k in s])) for s in side], "어깨너비": half(lambda k: abs(ends[k][0])), "가슴단면": half(lambda k: ends[k][1]), "소매길이": [np.ptp(X[at[k], 0]) for k in slv], "소매통단면": [], "소매폭": [np.ptp(X[at[k], 1]) for k in slv],
            "neck width": [2 * abs(X[at[k]][X[at[k], 1].argmax(), 0]) for k in tor], "neck depth": [X[at[k], 1].max() - m.max() for k in tor if "ftorso" in names[k] and len(m := X[at[k]][np.abs(X[at[k], 0]) < 0.3, 1])]}
     for k in slv:      # the sleeve's other end than the arm hole's
         x = X[at[k]]; a = X[S[pid[S[:, 1]] == k, 1], 0]; far = x[:, 0].max() if not len(a) or x[:, 0].max() - a.mean() > a.mean() - x[:, 0].min() else x[:, 0].min(); cut["소매통단면"].append(np.ptp(x[np.abs(x[:, 0] - far) < 0.3, 1]))

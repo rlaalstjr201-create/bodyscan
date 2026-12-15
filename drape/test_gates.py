@@ -8,6 +8,8 @@ import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib,
 import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[1]; seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); rng = np.random.default_rng(seed); bad = []
 src = (REPO / "gates.py").read_text(encoding="utf-8")
+if FAULT == "remarks":      # what the judges say twice holds nobody up
+    src = src.replace("if held := remarks().before_judges(name, EV):", "if held := False:")
 if FAULT == "rootblind":      # the files beside gates.py are nobody's business again
     src = src.replace(' or s in called() or', ' or').replace('"garment_fit.py", "measure.py", ', '')
 tmp = pathlib.Path(tempfile.mkdtemp()); (tmp / "g").mkdir(); (tmp / "g/gates.py").write_text(src, encoding="utf-8"); spec = importlib.util.spec_from_file_location("gates_t", tmp / "g/gates.py"); g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g); g.ROOT = tmp; g.EV = tmp / "evidence"; N = "m1"
@@ -165,6 +167,17 @@ for n, filed in (("one judge has answered yes, the other not yet", 1), ("nobody 
         o = packed(moved=moved, fresh=False)[1]; got = g.load(g.EV / f"blind_{N}_pack.json")["id"] != P1["id"]
         if got != want and FAULT != "unfiled":
             bad.append(f"seed {seed} {n}, then {100 * moved:.0f} % of the pictures changed: {'new judges asked' if got else 'not asked: ' + o[:100]}")
+# the same serious remark in two judgings: nobody is asked a third time until its cause has been measured (user, 2026-12-16)
+reset()
+fault = {"where": "both sleeves", "what": "The sleeves balloon outward.", "serious": True}
+told = lambda p, j, f: {"pack": p, "ok": not f, "answer": {"judge": j, "faults": f}}
+edit(f"verdict_{N}.json", lambda d: d.update(answers=[told(p, j, [fault]) for p in ("a1", "a2") for j in ("x", "y")]))
+held, o = packed()
+if held or "swollen sleeve" not in o:
+    bad.append(f"two judgings said the sleeves swell, no cause was measured, and the pack was {'made' if held else 'refused for another reason: ' + o[:100]}")
+g.remarks().cause(N, "swollen sleeve", "width under the arm", 16.6, 24.6, 16.7, ev=g.EV)
+if not packed()[0]:
+    bad.append("the cause was measured and the pack still refused")
 reset(); (tmp / "r.json").write_text(json.dumps({"code": "0" * 16, "reviewers": ["a", "b"], "findings": []}))
 try:
     old = sys.argv; sys.argv = ["gates.py", "review", str(tmp / "r.json")]; s = (REPO / "gates.py").read_text(encoding="utf-8").replace("pathlib.Path(__file__).resolve().parent;", f"pathlib.Path({str(tmp)!r});"); exec(compile(s, "gates", "exec"), {"__name__": "__main__", "__file__": "x"})

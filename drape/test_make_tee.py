@@ -7,14 +7,19 @@
 stays inside the straight panel and above the under-arm, the cap keeps its height, and only the sleeve's under-arm corner moves.
 (6) join_armhole: an armhole cut in two at a random place near its end comes back as it was, with every seam between the same edges as before; a whole one is not touched.
 (7) to_chart: shoulder and chest come out as the chart says, the shoulder's tip on its own line, the under-arm corner straight out, nothing else moved.
-Run: PYTHONPATH=".pylib;drape" python drape/test_make_tee.py [seed]     FAULT=flat|deep|peak|inward|chord|short|split|seam|narrow|level|twice plants a fault"""
+(8) with the sleeve's width given, cut_cap and true_armhole make it that wide, cap and armhole still one length and their corners square, only the under-arm corner moved.
+(9) raise_armhole: after it true_armhole gives the sleeve the width and the cap asked for; the under-arm corners moved straight up or down, all by the
+same, so that front and back side seam stay as long as each other, and nothing else moved.
+(10) sleeve_edge: a sleeve the photo shows can be cut whatever arm hole the body still has, wider than it too, and has the photo's width and cap;
+where the photo shows none its edge is the arm hole's.
+Run: PYTHONPATH=".pylib;drape" python drape/test_make_tee.py [seed]     FAULT=stays|front|flat|deep|peak|inward|chord|short|split|seam|narrow|level|twice|ratio|default plants a fault"""
 import sys, os, ast, copy
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from prep_panels_lib import sample_edge, panel_outline
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); bad = []
-src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_tee.py"), encoding="utf-8").read(); ns = {"np": np, "sample_edge": sample_edge, "panel_outline": panel_outline}      # the file is a script: only these are taken
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_tee.py"), encoding="utf-8").read(); ns = {"np": np, "copy": copy, "sample_edge": sample_edge, "panel_outline": panel_outline}      # the file is a script: only these are taken
 for x in ast.parse(src).body:
-    if (isinstance(x, ast.FunctionDef) and x.name in ("cut_cap", "crew_depth", "smooth_neck", "bow_neck", "true_armhole", "join_armhole", "as_cut", "to_chart")) or (isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") == "CAP_SHARE"):
+    if (isinstance(x, ast.FunctionDef) and x.name in ("cut_cap", "crew_depth", "smooth_neck", "bow_neck", "true_armhole", "join_armhole", "as_cut", "to_chart", "raise_armhole", "sleeve_edge")) or (isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") == "CAP_SHARE"):
         exec(ast.get_source_segment(src, x), ns)
 if FAULT == "flat":
     ns["CAP_SHARE"] = 0.0
@@ -134,4 +139,84 @@ for case in range(60):
         A, B_ = np.array(old["panels"][n]["vertices"]), np.array(pn["vertices"]); m = pn.get("m", 0); d = B_ - A; tip, arm, nk = (3 + m) % 6, (4 + m) % 6, (2 + m) % 6; rest = [i for i in range(len(A)) if "torso" not in n or i not in (tip, arm)]; a, b = A[tip] - A[nk], B_[tip] - A[nk]
         if np.abs(d[rest]).max() > 0 or ("torso" in n and (abs(a[0] * b[1] - a[1] * b[0]) > 1e-6 * np.linalg.norm(a) ** 2 or d[arm, 1] != 0)):
             bad.append(f"(7) seed {seed} case {case} {n}: another corner moved by {np.abs(d[rest]).max():.2f}, the shoulder's tip left its line by {abs(a[0] * b[1] - a[1] * b[0]) / np.linalg.norm(a):.2f}, the under-arm corner rose {d[arm, 1]:.2f}" if "torso" in n else f"(7) {n} moved")
+def worn_sleeve(r):
+    """(8): one side of a garment with a sleeve cut to a width, and what is wrong with it"""
+    sh, ah, L = r.uniform(19, 28), r.uniform(20, 28), r.uniform(40, 60)
+    width, k = r.uniform(0.55, 0.85) * ah, r.choice([-1, 1])
+    ring = lambda m: [{"endpoints": [i, (i + 1) % m]} for i in range(m)]
+    edges = ring(6)
+    edges[3]["label"] = "x_armhole"
+    body = [[0, 0], [0, 55], [k * 8, 60], [k * sh, 56], [k * (sh + 1), 56 - ah], [k * (sh + 1), 0]]
+    S = np.array([[0, 0], [k * L, 0], [k * L, -ah], [0, -10]], float)
+    given = None if FAULT == "ratio" else width
+    ns["cut_cap"](S, 1, 2, ah, given)
+    chord = np.linalg.norm(S[2] - S[1])
+    pat = {"panels": {"x_ftorso": {"vertices": body, "edges": edges}, "x_sleeve_f": {"vertices": S.tolist(), "edges": ring(4)}}}
+    want = ns["true_armhole"](pat, given)
+    pn = pat["panels"]["x_sleeve_f"]
+    V = np.array(pn["vertices"])
+    q = sample_edge(V, pn["edges"][1], 800)
+    long_ = np.linalg.norm(np.diff(q, axis=0), axis=1).sum()
+    square = [corner(pn, 1), corner(pn, 2)]
+    wrong = abs(chord - ah) > 1e-6 or abs(V[2, 1] + width) > 1e-6 or abs(np.ptp(q[:, 1]) - width) > 0.5
+    wrong = wrong or abs(long_ - want) > 0.05 or max(abs(a - 90) for a in square) > 1.5 or np.abs(V[[0, 1, 3]] - S[[0, 1, 3]]).max() > 1e-9
+    return f"{width:.1f} wide asked, {-V[2, 1]:.1f} cut, cap {long_:.2f} on {want:.2f}, corners {np.round(square)}" if wrong else None
+
+
+for case in range(40):
+    got = worn_sleeve(np.random.default_rng(19000 + 1000 * seed + case))
+    if got:
+        bad.append(f"(8) seed {seed} case {case}: {got}")
+def photo_sleeve(r):
+    """(9): a garment whose arm hole is made to fit a sleeve's width and cap, and what is wrong with it"""
+    sh, ah, L = r.uniform(22, 28), r.uniform(21, 28), r.uniform(44, 56)
+    angle, hole = np.radians(r.uniform(60, 80)), r.uniform(19, 25)
+    width, cap = hole * np.sin(angle), hole * np.cos(angle)
+    ring = lambda m: [{"endpoints": [i, (i + 1) % m]} for i in range(m)]
+    pat = {"panels": {}}
+    for n, k, d in (("left_ftorso", 1, 0.0), ("left_btorso", 1, 1.0), ("right_ftorso", -1, 0.0), ("right_btorso", -1, 1.0)):
+        edges = ring(6)
+        edges[3]["label"] = "x_armhole"
+        out_ = k * (sh + 1 - d)
+        pat["panels"][n] = {"vertices": [[0, 0], [0, 55], [k * 8, 60], [k * sh, 56], [out_, 56 - ah], [out_, 0]], "edges": edges}
+        S = [[0, 0], [k * L, 0], [k * (L - 6), -width], [0, -10]]
+        pat["panels"][n.replace("torso", "sleeve")] = {"vertices": S, "edges": ring(4)}
+    old = copy.deepcopy(pat)
+    if FAULT != "stays":
+        ns["raise_armhole"](pat, width, cap)
+    if FAULT == "front":
+        pat["panels"]["left_ftorso"]["vertices"][4][1] += 1.0
+    d = {n: np.subtract(pn["vertices"], old["panels"][n]["vertices"]) for n, pn in pat["panels"].items()}
+    ups = [v[4, 1] for n, v in d.items() if "torso" in n]
+    other = max(np.abs(np.delete(v, 4, 0)).max() if "torso" in n else np.abs(v).max() for n, v in d.items())
+    side = max(abs(v[4, 0]) for n, v in d.items() if "torso" in n)
+    ns["true_armhole"](pat, width)
+    got = [(-pn["vertices"][2][1], L - abs(pn["vertices"][2][0])) for n, pn in pat["panels"].items() if "sleeve" in n]
+    off = max(max(abs(w - width), abs(c - cap)) for w, c in got)
+    wrong = off > 0.05 or np.ptp(ups) > 1e-9 or other > 0 or side > 0
+    return f"{width:.1f} wide and cap {cap:.1f} asked, {off:.2f} off; under-arms moved {np.round(ups, 2)}, others {other:.2g}" if wrong else None
+
+
+for case in range(6):
+    got = photo_sleeve(np.random.default_rng(23000 + 1000 * seed + case))
+    if got:
+        bad.append(f"(9) seed {seed} case {case}: {got}")
+def wide_sleeve(r):
+    """(10)"""
+    L, ah, width, cap = r.uniform(44, 60), r.uniform(20, 28), r.uniform(14, 30), r.uniform(4, 10)
+    C = {"소매폭": width, "소매산": cap}
+    S = np.array([[0, 0], [L, 0], [L, -ah], [0, -10]], float)
+    edge = ah if FAULT == "default" else ns["sleeve_edge"](C, ah)
+    try:
+        ns["cut_cap"](S, 1, 2, edge, width)
+    except AssertionError as e:
+        return str(e)
+    off = max(abs(-S[2, 1] - width), abs(L - S[2, 0] - cap), abs(ns["sleeve_edge"]({}, ah) - ah))
+    return f"{width:.1f} wide, cap {cap:.1f} asked: {off:.2f} off" if off > 1e-6 else None
+
+
+for case in range(20):
+    got = wide_sleeve(np.random.default_rng(29000 + 1000 * seed + case))
+    if got:
+        bad.append(f"(10) seed {seed} case {case}: {got}")
 print("PASS" if not bad else "FAIL\n  " + "\n  ".join(bad[:6])); sys.exit(1 if bad else 0)

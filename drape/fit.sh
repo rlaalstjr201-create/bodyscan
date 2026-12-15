@@ -18,9 +18,9 @@ BODY=${BODY:-runs/proxy167_am30}; BODY_MID=${BODY_MID:-runs/proxy167}; BODY_DOWN
 o=drape/out_${OUT:-$name}; mkdir -p $o; export PYTHONPATH=.pylib; T=$o/timing.txt; echo "== $(date '+%F %T') $chart $size $*" >> $T
 stage() { local n=$1; shift; local t0=$(date +%s%N); "$@"; local rc=$?; local d=$(( ($(date +%s%N) - t0) / 100000000 )); printf "%-8s %4d.%d s\n" $n $((d / 10)) $((d % 10)) | tee -a $T; return $rc; }
 get() { python -c "import json,sys; print(json.load(open(sys.argv[1],encoding='utf-8'))['sizes'][sys.argv[2]].get(sys.argv[3],sys.argv[4]))" $chart $size "$1" "$2"; }
-rib() { python -c "import json,sys; c=json.load(open(sys.argv[1],encoding='utf-8'))['sizes'][sys.argv[2]]; r=c.get(sys.argv[3]); print('%g,%.3f'%(r[0],1-r[1]/c[sys.argv[4]]) if r else '')" $chart $size $1 $2; }
+rib() { python -c "import json,sys; c=json.load(open(sys.argv[1],encoding='utf-8'))['sizes'][sys.argv[2]]; r=c.get(sys.argv[3]); print('%g,%.3f'%(r[0],1-r[1]/c[sys.argv[4]])+(',%g'%r[1] if len(sys.argv)>5 else '') if r else '')" $chart $size $1 $2 $3; }
 stale() { local t=$1; shift; [ "${FORCE:-0}" = 1 ] || [ ! -f $t ] && return 0; for f in "$@"; do [ $f -nt $t ] && return 0; done; return 1; }
-HEM_RIB=$(rib 밑단립 밑단단면) || exit 1; CUFF_RIB=$(rib 소매립 소매통단면) || exit 1      # a rib the chart cannot place was dropped without a word (code review, 2026-12-14)
+HEM_RIB=$(rib 밑단립 밑단단면) || exit 1; CUFF_RIB=$(rib 소매립 소매통단면 width) || exit 1      # a rib the chart cannot place was dropped without a word (code review, 2026-12-14)
 key="$BODY $BODY_MID $BODY_DOWN hem=$HEM_RIB cuff=$CUFF_RIB hold=${CUFF_HOLD:-1} stretch=${CUFF_STRETCH:-1} clear=${CLEAR:-} top=${TOP_CLEAR:-}"
 pattern() { SLEEVE_OPEN=$(get 소매통단면 19.5) python drape/make_tee.py std $chart $size $name | grep -E "^measure|^WARNING|Error|Traceback"; }
 tri() { python drape/prep_tee.py runs/proxy167_am30 $name $(get 어깨너비 0) | tail -1; }

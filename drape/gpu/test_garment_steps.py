@@ -6,20 +6,24 @@ sleeve panels a side; random size, mesh, tilt of the body) and a made-up body:
   (3) untangle: whatever was pushed through itself comes out with no crossing; a cloth with none is not touched
   (4) pack_job: nothing of the torso is left between the front and the back of a sleeve, the arm is, and no panel changed shape
   (5) small_hands: in every pose only the hands move, they end up thinner and shorter and still joined to the wrist,
-      and a pose that is turned or moved gives the same hands, turned or moved
+      and poses that are turned or moved give the same hands, turned or moved; in the first a hanging hand is straight; a thumb stands out no further than the fingers do
   (6) Cloth's own shape is the pattern's: x round the body or the arm, y along it, a ribbed hem narrower and not shorter
   (7) pack_job: the body in the job is each pose given, in that order, for bodies of 1.5 to 1.9 m
   (9) ppf_cloth.usable: goes on only when the GPU program says it can run here (else the solver would take the unpatched CPU one)
   (8) open_hands: a palm wider than the wrist is carried from beyond the fingers to its own place, not past it, without growing on the way, the
       thumb in, on a stem thinner than the wrist; the end is the hand itself
-  (11) pack_job: the sleeve has as much room above the arm as below it, the arm as it is while the seams close: with the hand drawn together.
-      (Measured with the open hand, which hangs lower, the sleeve lay 1.9 cm over the arm and 8 under it, and its upper seam closed below the arm: 2026-12-15)
+  (11) pack_job: a sleeve starts rolled round the arm as it is while the seams close (hands drawn together): its upper seam all but closed and
+      above the arm, every point of the arm inside it with room, nothing touching. (Started flat before and behind the arm, the arm hole's seam
+      drew the sleeve down before its upper seam had closed, and that closed below the arm: 2026-12-15)
   (10) sway: begins and ends in the last pose, gets as far back as it was told, up and down alike, and never moves more than a tenth of its way in a step
-Run: PYTHONPATH=".pylib;drape" python drape/gpu/test_garment_steps.py [seed]     FAULT=winding|refine|untangle|near|sleeve|hands|grain|rib|pose|inward|grow|thumb|both|cpu|stay|pushed|wall|open plants a fault"""
+  (12) caught: a seam with a stick between its two sides is named, exactly at those points; one that closes beside the stick is not.
+      untangle gives up when its time is over
+Run: PYTHONPATH=".pylib;drape" python drape/gpu/test_garment_steps.py [seed]     FAULT=winding|refine|untangle|near|sleeve|hands|caught|hang|unseen|grain|rib|pose|inward|grow|thumb|both|cpu|stay|pushed|wall|open plants a fault"""
 import sys, os, subprocess, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import garment_steps as gs, quality_gate as q
+from test_wrap_sleeve import start_faults
 SRC_ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "garment_steps.py"), encoding="utf-8").read(); assert SRC_.count("0.14 * height, NECK, 0.3") == 1
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); bad = []
 
@@ -71,8 +75,8 @@ for case in range(6):
     r = np.random.default_rng(1000 * seed + case); g = dict(W=r.uniform(0.42, 0.62), H=r.uniform(0.5, 0.75), sw=r.uniform(0.17, 0.24), sl=r.uniform(0.15, 0.5), top=r.uniform(1.32, 1.4), tall=1.6, fwd=r.uniform(0, 0.2), drop=r.uniform(0.0, 0.1), droop=r.uniform(0.0, 0.05)); g["tall"] = r.uniform(1.5, 1.9); g["top"] *= g["tall"] / 1.6; tag = f"seed {seed} case {case} " + str({k: round(v, 3) for k, v in g.items()})
     tmp = tempfile.mkdtemp(); C, G = garment(g, 0.03), garment(g, 0.013, r.permutation(8)); BV, BF = body(g); np.savez(tmp + "/f.npz", **G); np.savez(tmp + "/c.npz", **C); np.savez(tmp + "/b.npz", V=BV, F=BF); BV2 = BV + np.where(np.abs(BV[:, :1]) > 0.2, [0, 0, -0.05], 0); np.savez(tmp + "/b2.npz", V=BV2, F=BF)
     pack = HERE + "/pack_job.py"
-    if FAULT == "open":
-        src = open(pack, encoding="utf-8").read(); old = src.replace("arm = small_hands(np.stack([b[\"V\"] for b in B]), H)[0]", "arm = b0"); assert old != src; pack = tmp + "/pack.py"
+    if FAULT == "open":      # the arm's height read wrong by 6 cm
+        src = open(pack, encoding="utf-8").read(); old = src.replace('for b in B]), H)[0]', 'for b in B]), H)[0] - [0, 0, 0.06]'); assert old != src; pack = tmp + "/pack.py"
         open(pack, "w", encoding="utf-8").write(old.replace("os.path.abspath(__file__)", repr(HERE + "/pack_job.py")))
     p = subprocess.run([sys.executable, "-W", "ignore", pack, tmp + "/f.npz", tmp + "/c.npz", f"{tmp}/b.npz;{tmp}/b2.npz", tmp + "/j.npz"], capture_output=True, text=True)
     if p.returncode:
@@ -87,7 +91,8 @@ for case in range(6):
     E = C["F"][:, [0, 1]]; L = lambda V: np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1)
     if FAULT == "sleeve":
         J["c_V"] = C["V"]
-    if np.abs(L(J["c_V"]) - L(C["V"])).max() > 1e-9:
+    part = np.array(["sleeve" in n for n in C["names"]])[C["pid"]][E[:, 0]]; was, now = L(C["V"]), L(J["c_V"])      # a rolled sleeve's edges are chords
+    if np.abs(now - was)[~part].max() > 1e-9 or (now - was)[part].max() > 1e-9 or (now / was)[part].min() < 0.98:
         bad.append(f"(4) {tag}: a panel changed shape")
     slv = np.array(["sleeve" in n for n in C["names"]])[C["pid"]]; s = np.sign(C["V"][:, 0] + np.where(np.array([n.startswith("left") for n in C["names"]])[C["pid"]], 1e-6, -1e-6))
     for d in (1, -1):
@@ -98,10 +103,13 @@ for case in range(6):
         if len(arm) and not ((arm[:, 1] > a[:, 1].min()) & (arm[:, 1] < a[:, 1].max())).all():
             bad.append(f"(4) {tag}: the arm is not between the sleeve's front and back")
         # (11)
-        hem = C["sew"][slv[C["sew"]].all(1) & (s[C["sew"][:, 0]] == d)][:, 0]; P = J["c_V"][hem]; hi = P[:, 2] > P[:, 2].mean(); sewn = gs.small_hands(np.stack([BV, BV2]), float(J["height"]))[0]
-        sewn = sewn[(sewn[:, 0] * d > (P[:, 0] * d).min()) & (sewn[:, 0] * d < (P[:, 0] * d).max()) & (sewn[:, 2] > 1)]
-        if len(sewn) and abs((P[hi, 2].mean() - sewn[:, 2].max()) - (sewn[:, 2].min() - P[~hi, 2].mean())) > 0.015:
-            bad.append(f"(11) {tag}: {100 * (P[hi, 2].mean() - sewn[:, 2].max()):.1f} cm above the arm, {100 * (sewn[:, 2].min() - P[~hi, 2].mean()):.1f} below")
+        hem = C["sew"][slv[C["sew"]].all(1) & (s[C["sew"][:, 0]] == d)]
+        hem = hem[C["UV"][hem[:, 0], 1] > C["UV"][hem[:, 0], 1].mean()]
+        sewn = gs.small_hands(np.stack([BV, BV2]), float(J["height"]))[0]
+        sewn = sewn[(sewn[:, 0] * d > 0.2) & (sewn[:, 2] > 1)]
+        bad += [f"(11) {tag}: {w}" for w in start_faults(J["c_V"][hem[:, 0]], J["c_V"][hem[:, 1]], a, sewn)]
+    if len(q.crossings(J["c_V"], C["F"])):
+        bad.append(f"(11) {tag}: the cloth starts crossing itself")
     # (1)
     if FAULT == "winding":
         J["c_V"] = J["c_V"] * [1, 0, 1]
@@ -172,6 +180,25 @@ for case in range(6):
         b5 = np.array([[0, 0, -0.02], [0.1, 0, -0.02], [0.05, 0, 0.004], [0.05, 0.02, -0.03], [0.05, -0.02, -0.03], [0.05, 0.0, 0.2]], float); b5 = b5 + [0, 0, 0]; f5 = np.array([[0, 1, 2], [3, 4, 5]]); G5, g5, _ = grid(0.3, 0.3, 0.03); Z5 = np.c_[G5 - 0.137, np.zeros(len(G5))]; own5 = q.crossings(b5, f5); hit5 = [e for e in own5.tolist() if gs.cuts(b5[e[0]], b5[e[1]], Z5[g5])] if FAULT != "both" else []
         if not len(own5) or not hit5:
             bad.append(f"(3) {tag}: {len(own5)} body edges cross the body, {len(hit5)} of them the cloth too: should be seen")
+    # (12) two edges 3 to 8 mm apart along x, a stick of 2 mm across them between x0 and x1 (a thumb's tip), or beside them
+    m12, gap12 = int(r.integers(30, 60)), r.uniform(0.003, 0.008)
+    x12 = np.linspace(0, 0.2, m12)
+    X12 = np.r_[np.c_[x12, np.full(m12, -gap12 / 2), 0 * x12], np.c_[x12, np.full(m12, gap12 / 2), 0 * x12]]
+    s12 = np.c_[np.arange(m12), np.arange(m12) + m12]
+    x0, x1 = np.sort(r.uniform(0.02, 0.18, 2)) + [-0.01, 0.01]
+    b12, f12 = tube((x0, 0, 0), (x1, 0, 0), 0.001, 8, 12)
+    for lift in (0.0, 0.0015):
+        got12 = gs.caught(X12, s12, b12 + [0, 0, lift], f12) if FAULT != "unseen" else np.zeros(0, int)
+        sure = (x12 > x0 + 0.001) & (x12 < x1 - 0.001) if lift == 0 else np.zeros(m12, bool)
+        may = (x12 > x0 - 0.001) & (x12 < x1 + 0.001) if lift == 0 else np.zeros(m12, bool)
+        if not set(np.nonzero(sure)[0]) <= set(got12) <= set(np.nonzero(may)[0]):
+            bad.append(f"(12) {tag}: stick from {x0:.3f} to {x1:.3f}, {1000 * lift:.1f} mm above: caught {len(got12)} points, {sure.sum()} there")
+    if case == 0:
+        try:
+            gs.untangle(Z4, g4, b4, f4, seconds=-1)
+            bad.append("(12) untangle went on after its time was over")
+        except AssertionError:
+            pass
     # (5) two tube arms with a flat hand each
     h, ah = r.uniform(1.5, 1.9), r.uniform(0.025, 0.035); L = 0.108 * h; P5, F5 = [], []
     for d in (1, -1):
@@ -181,6 +208,25 @@ for case in range(6):
     len_ = lambda X: np.ptp(X[hand & (P5[:, 0] > 0)][:, 0]); wide = lambda X: np.ptp(X[hand & (P5[:, 0] > 0.75 - 0.03)][:, 1]); E5 = np.vstack(F5)[:, [0, 1]]; jump = (np.linalg.norm(S5[0][E5[:, 0]] - S5[0][E5[:, 1]], axis=1) - np.linalg.norm(P5[E5[:, 0]] - P5[E5[:, 1]], axis=1)).max()
     if still > 0 or np.abs(S5[1] - (S5[0] @ Q5.T + mv5)).max() > 1e-9 or len_(S5[0]) > 0.6 * len_(P5) or wide(S5[0]) > 0.5 * wide(P5) or jump > 0.004 or len(q.crossings(S5[0], np.vstack(F5))):
         bad.append(f"(5) {tag}: arm moved {still:.2g}, hand {len_(P5):.3f} -> {len_(S5[0]):.3f} long, {wide(P5):.3f} -> {wide(S5[0]):.3f} wide, longest edge growth {jump * 1000:.1f} mm, or not the same in a turned pose")
+    # (5) a hand hanging by some degrees goes on straight from the forearm in the first pose, and hangs as it did in the last
+    down5 = np.radians(r.uniform(8, 20)); D5 = P5.copy(); d5 = np.abs(D5[:, 0]) - (0.75 - L + 0.015)      # bent just past the wrist
+    D5[hand, 2] -= np.maximum(d5[hand], 0) * np.tan(down5)
+    Z5_ = gs.small_hands(np.stack([D5, D5, D5]), h)
+    if FAULT == "hang":      # as it was until 2026-12-16
+        Z5_ = np.stack([Z5_[2]] * 3)
+    tip5 = hand & (np.abs(P5[:, 0]) > 0.75 - 0.03); hangs = [1.3 - X5[tip5, 2].mean() for X5 in Z5_]
+    if abs(hangs[0]) > 0.25 * hangs[2] or not hangs[0] < hangs[1] < hangs[2] or np.abs(Z5_[0] - D5)[d5 < -0.03].max() > 0:
+        bad.append(f"(5) {tag}: a hand hanging {np.degrees(down5):.0f} deg ends {100 * hangs[0]:.1f}, {100 * hangs[1]:.1f}, {100 * hangs[2]:.1f} cm below the arm in the three poses")
+    if case % 2:      # the thumb: laid in, or the sleeve's lower seam closes on it
+        if FAULT == "caught":      # as it was until 2026-12-16
+            keep, gs.thumb_in = gs.thumb_in, lambda a, r, L, tuck: r
+            S5 = gs.small_hands(B5, h)
+            gs.thumb_in = keep
+        past = (np.abs(P5[:, 0]) > 0.75 - L + 0.045) & hand
+        poke5 = past & (np.abs(np.abs(P5[:, 0]) - 0.75 + 0.5 * L) < 0.035) & (P5[:, 1] > 0)
+        out5 = lambda m: np.linalg.norm(S5[0][m][:, 1:] - [0, 1.3], axis=1).max()
+        if out5(poke5) > 1.25 * out5(past & ~poke5):
+            bad.append(f"(5) {tag}: the thumb stands {100 * out5(poke5):.1f} cm out, the rest of the hand {100 * out5(past & ~poke5):.1f}")
     if FAULT == "wall":      # as it was until 2026-12-13
         gs.RAMP = 0.01
     if FAULT == "pushed":      # as it was until 2026-12-13

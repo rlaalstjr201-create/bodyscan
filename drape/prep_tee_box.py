@@ -11,6 +11,7 @@ Usage: python drape/prep_tee_box.py <run_dir> <name>      (needs drape/<name>.js
 import sys, os, json
 import numpy as np
 from scipy.spatial import cKDTree
+import rib_shape
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 run, name = sys.argv[1], sys.argv[2]
 CLEAR = float(os.environ.get("CLEAR", 0.03))        # gap between a standing panel and the body (m)
@@ -229,13 +230,17 @@ for (ka, kb), ids in grp.items():
 shrink = np.zeros(len(UV))
 for env, key in (("HEM_RIB", "torso"), ("CUFF_RIB", "sleeve")):
     if os.environ.get(env):
-        hgt, frac = (float(x) for x in os.environ[env].split(","))
+        hgt, frac, *rest_ = (float(x) for x in os.environ[env].split(","))      # a cuff's third: its width, flat, cm
         for k, n in enumerate(names):
             if key in n:
                 m = pid == k
                 d_ = UV[m, 1] - UV[m, 1].min() if key == "torso" else np.abs(UV[m, 0])     # distance from the hem / cuff edge
-                shrink[np.nonzero(m)[0][d_ < hgt / 100]] = frac
-        print(f"{env}: {int((shrink == frac).sum())} points shrink by {frac:.2f}")
+                if rest_:
+                    shrink[m] = rib_shape.column(100 * d_, 100 * UV[m, 1], hgt, rest_[0])
+                else:
+                    shrink[np.nonzero(m)[0][d_ < hgt / 100]] = frac
+        of = np.isin(pid, [k for k, n in enumerate(names) if key in n]) & (shrink > 0)
+        print(f"{env}: {int(of.sum())} points shrink by {shrink[of].min():.2f} to {shrink[of].max():.2f}" if of.any() else f"{env}: nothing to draw in")
 # cuff held at the wrist: the points of the cuff's edge are pinned and led to where the cuff sits. Stages (pin_pos):
 # 0 still flat, in front of and behind the arm, but drawn back along the sleeve until the whole hand is past the edge;
 # 1 closed to a ring wider than the hand around the stopping place; 2 let go to the hand's outline there + 5 mm;
