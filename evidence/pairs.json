@@ -631,5 +631,62 @@
    "6": "right",
    "why": "1: left has roomy sleeves that sag and stack above the cuffs like a heavy loose knit, though the wrist folds are lumpy, while right has smooth, stiff, slim sleeves with almost no folds. 2: right has a clean sleeve running into a neat ribbed cuff, while left has a crushed wrist with a dark hole-like gap and a pointed flap of cloth behind the elbow. 3: left has sleeves that fall cleanly into cuffs shaped like the real ones and a believable blouse over the hem rib, while right has sleeves collapsed into twisted lumps at the wrists and angular flaps by the elbows. 4: left has a continuous sleeve and an even, readable cuff, while right has a cuff that is bent and crumpled with a sharp fold and an odd ledge behind the upper arm. 5: right has a relaxed drape with soft folds at the sleeve and wrist, while left has a hem rib with a wavy, scalloped join that rides up and a stiff, inflated-looking body. 6: right has soft vertical folds in the back, a clean armhole and a visible ribbed hem, while left has a jagged outline on the far sleeve and a pinched, angular fold under the near arm."
   }
+ },
+ {
+  "set": "5de0211c0f",
+  "when": "2026-12-16 07:01",
+  "name": "m7779210",
+  "won": 0,
+  "lost": 3,
+  "same": 3,
+  "new": [
+   "left",
+   "left",
+   "right",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "5de0211c0f",
+   "1": "right",
+   "2": "right",
+   "3": "same",
+   "4": "same",
+   "5": "left",
+   "6": "same",
+   "why": {
+    "1": "Only the chest label differs, very slightly: on the right a more even rectangle with evenly rounded corners, on the left its upper left corner is pulled out to a point and the outline is more skewed.",
+    "2": "Only the label differs: on the right its edge is straighter and its corner rounder.",
+    "5": "Only the label differs: on the left its border is cleaner, on the right a more ragged, speckled grey fringe; weak."
+   },
+   "note": "the judge opened one other picture by accident (an enlarged crop in our scratch folder) and said it did not use it"
+  }
+ },
+ {
+  "set": "cbe3450b34",
+  "when": "2026-12-16 07:06",
+  "name": "m7779210",
+  "won": 0,
+  "lost": 0,
+  "same": 6,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "cbe3450b34",
+   "1": "same",
+   "2": "same",
+   "3": "same",
+   "4": "same",
+   "5": "same",
+   "6": "same",
+   "why": "the average difference is under 0.4 of 255 in every pair; only a trace of difference at the label that cannot be ranked"
+  }
  }
 ]

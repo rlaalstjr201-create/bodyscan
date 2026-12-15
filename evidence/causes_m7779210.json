@@ -8,5 +8,17 @@
    "after_judging": "86587320",
    "when": "2026-12-16 02:43"
   }
+ ],
+ "label": [
+  {
+   "what": "slope of the label seen from the front, degrees (old body and sleeves, then the new)",
+   "photo": 0.6,
+   "before": 22.4,
+   "after": 15.5,
+   "after_judging": "86587320",
+   "latest": "86587320",
+   "answers": 24,
+   "when": "2026-12-16 07:07"
+  }
  ]
 }
