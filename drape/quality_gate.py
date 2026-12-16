@@ -16,10 +16,10 @@ Checks (limits are ours, set where the two reference garments looked wrong / rig
   shear      90th percentile angle the threads are sheared by, deg: AT LEAST 5. Cloth that never shears is paper and stands
              in flat facets (user on the tee: "the side wants to be flat"): those results had 2.3-2.6, soft ones 8.5-15.7
   tex_shade  95th percentile colour distance (CIE Lab) of the texture, averaged over 2 cm, from the torso's median: the
-             photo's own light painted on as stripes or blots. For a plain garment; a print needs its own limit   limit 6 (striped tee 9.4, evened 3.8)
+             photo's own light painted on as stripes or blots. A print's ink (_uv.npz: ink) is left out   limit 6 (striped tee 9.4, evened 3.8)
   tex_stain  % of the cloth's area whose texture (over 5 mm) is another colour than the garment's median (CIEDE2000 over 4).
              tex_shade's 95 % let a dark band down one sleeve pass: the photo's shade between sleeve and body, painted on as a
-             groove (user, 2026-12-12). For a plain garment with small labels; a print needs its own limit    limit 1 % (that tee 2.8, its knit 2.0; made anew 0.3 and 0.8)
+             groove (user, 2026-12-12). A print's ink is left out, the cloth round it and between its lines is not    limit 1 % (that tee 2.8, its knit 2.0; made anew 0.3 and 0.8)
   crossing   cloth edges passing through cloth they are not joined to                      limit 0
   in_body    cloth points under the body's surface (over 2 mm)                              limit 0
   crease     welded-surface edges bent over 75 deg, % of all (a soft fabric at this mesh does not fold that sharp)  limit 0.5 %
@@ -189,23 +189,37 @@ def tex_stretch(F, UV, tuv, pid, size=None):
     return ratio, area
 
 
-def tex_shade(png, tuv, UV, pid, names, where):
+def printed(uvs, tuv):
+    """which places tuv of the texture are ink, from what the texture program wrote (none on a garment without a print)"""
+    if "ink" not in uvs:
+        return np.zeros(len(tuv), bool)
+    q = uvs["ink"]
+    y, x = (((1 - tuv[:, 1]), tuv[:, 0]) * np.array(q.shape)[:, None]).astype(int)
+    return q[np.clip(y, 0, q.shape[0] - 1), np.clip(x, 0, q.shape[1] - 1)] > 0.05
+
+
+def tex_shade(png, tuv, UV, pid, names, where, uvs=()):
     from PIL import Image
     from skimage.color import rgb2lab
     im = np.asarray(Image.open(png).convert("RGB")); H, W = im.shape[:2]
     c = rgb2lab(im[np.clip(((1 - tuv[:, 1]) * H).astype(int), 0, H - 1), np.clip((tuv[:, 0] * W).astype(int), 0, W - 1)][None] / 255.0)[0]
-    tor = np.array(["torso" in n for n in names])[pid]; med = np.median(c[tor], 0); d = np.zeros(len(c))
+    ink = printed(uvs, tuv)
+    tor = np.array(["torso" in n for n in names])[pid] & ~ink; med = np.median(c[tor], 0); d = np.zeros(len(c))
     for k in np.unique(pid):
-        i = np.nonzero(pid == k)[0]
+        i = np.nonzero((pid == k) & ~ink)[0]
+        if not len(i):
+            continue
         d[i] = [np.linalg.norm(c[i[j]].mean(0) - med) for j in cKDTree(UV[i]).query_ball_point(UV[i], 0.01)]
-    return round(float(np.percentile(d, 95)), 1), where(int(np.argmax(d))) + f" {d.max():.0f}"
+    return round(float(np.percentile(d[~ink], 95)), 1), where(int(np.argmax(d))) + f" {d.max():.0f}"
 
 
-def tex_stain(png, tuv, UV, F, pid, where):
+def tex_stain(png, tuv, UV, F, pid, where, uvs=()):
     from PIL import Image
     from skimage.color import rgb2lab, deltaE_ciede2000
     im = np.asarray(Image.open(png).convert("RGB")); H, W = im.shape[:2]; T = UV[F]; a, b = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; ar = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]); r = np.random.default_rng(0)
     m = max(int(ar.sum() / 2 / 0.0015 ** 2), 1); f = r.choice(len(F), m, p=ar / ar.sum()); w = r.dirichlet([1, 1, 1], m)[..., None]; p, t = (T[f] * w).sum(1), (tuv[F[f]] * w).sum(1)
+    plain = ~printed(uvs, t)
+    f, p, t = f[plain], p[plain], t[plain]
     c = rgb2lab(im[np.clip(((1 - t[:, 1]) * H).astype(int), 0, H - 1), np.clip((t[:, 0] * W).astype(int), 0, W - 1)][None] / 255.0)[0]
     _, i0, inv = np.unique(np.c_[pid[F[f, 0]], np.floor(p / 0.005).astype(int)], axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); cnt = np.bincount(inv)
     C = np.stack([np.bincount(inv, c[:, k]) for k in range(3)], 1) / cnt[:, None]; d = np.where(cnt >= 4, deltaE_ciede2000(C, np.median(c, 0)[None]), 0); k = int(np.argmax(d))
@@ -309,9 +323,9 @@ def run(name, draped, bodyf, texuv=None, neck=None):
         png = texuv[:-len("_uv.npz")] + ".png"; ratio, area = tex_stretch(F, UV, np.load(texuv)["uv"].astype(float), pid, Image.open(png).size if os.path.exists(png) else None)
         st = ratio > 1.6; w = int(np.argmax(np.where(st, area, 0)))
         R["tex_stretch"] = (round(100 * area[st].sum() / area.sum(), 1), where(inv[F[w, 0]]) if st.any() else "")
-        R["tex_shade"] = tex_shade(png, np.load(texuv)["uv"], UV, pid, names, lambda v: where(inv[v])) if os.path.exists(png) else (999.0, "no texture picture " + png)
+        R["tex_shade"] = tex_shade(png, np.load(texuv)["uv"], UV, pid, names, lambda v: where(inv[v]), np.load(texuv)) if os.path.exists(png) else (999.0, "no texture picture " + png)
         if os.path.exists(png):
-            R["tex_stain"] = tex_stain(png, np.load(texuv)["uv"], UV, F, pid, lambda v: where(inv[v]))
+            R["tex_stain"] = tex_stain(png, np.load(texuv)["uv"], UV, F, pid, lambda v: where(inv[v]), np.load(texuv))
     return R
 
 

@@ -10,6 +10,7 @@ from PIL import Image
 from scipy.ndimage import binary_dilation, binary_erosion
 from prep_panels_lib import sample_edge
 import cloth_pieces as cp
+import prints
 from cloth_pieces import gaussian_filter
 
 draped, patf, pdir, out = sys.argv[1:5]
@@ -255,13 +256,24 @@ def plain_cloth(a, m, back):
 
 side_by_side = ThreadPoolExecutor(4).map      # numpy, scipy and OpenCV let the other threads run
 (feven, fgood, fcut), (beven, bgood, bcut) = side_by_side(plain_cloth, (fr, bk), (fm, bm), (False, True))
+printed, inked = {}, {}
 arms = [[np.array(P[f"sleeve_image_{k}"][q], float) for q in ("S", "Ci")] for k in ("left", "right")]
 for k_, a_, m_, cut_, arms_ in (("front", fr, fm, fcut, arms), ("back", bk, bm, bcut, [[to_back(p) for p in q] for q in arms])):      # what cannot be drawn stops the garment: nothing is left out without a word
     bow_ = NECK.get("bow_cm") or 0.0; mid_ = to_back((cx, P["neck_y"])) if k_ == "back" else (cx, P["neck_y"]); hole = np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < (neck_half((np.arange(m_.shape[0]) - mid_[1]) / ppc, NECK["width_cm"] / 2, 3.0 if k_ == "back" else NECK["front_depth_cm"], 0.3 + bow_, vneck and k_ == "front") * ppc)[:, None]      # through the neck one sees the inside of the other panel
     band_ = np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < (neck_half((np.arange(m_.shape[0]) - mid_[1]) / ppc, NECK["width_cm"] / 2, 3.0 if k_ == "back" else NECK["front_depth_cm"], NR + 1.0 + bow_, vneck and k_ == "front") * ppc)[:, None]      # the neckband and the shade under it: looked at in band()
     middle = (np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < 0.75 * (P["hem_x"][1] - P["hem_x"][0]) / 2) & (np.arange(m_.shape[0])[:, None] < (to_back((cx, P["hem_y"]))[1] if k_ == "back" else P["hem_y"]) - (max(RIB, 2.5) + 1) * ppc) & ~band_
-    if (z_ := left_out(a_, m_, cut_ | hole & m_, ppc, middle)).sum() > 2 * ppc ** 2:
-        sys.exit(f"{k_} photo: {z_.sum() / ppc ** 2:.0f} cm2 of a print or cloth of another colour round x {np.nonzero(z_)[1].mean():.0f}, y {np.nonzero(z_)[0].mean():.0f}: flat_texture.py cannot draw that yet")
+    left_ = left_out(a_, m_, cut_ | hole & m_, ppc, middle)
+    left_ = left_ if left_.sum() > 2 * ppc ** 2 else np.zeros_like(left_)
+    dark_, unsure_ = prints.shade(a_, m_, med, ppc)
+    area_, labels_, refused_ = prints.find(cut_ & ~hole, left_ & ~dark_, middle & m_, ppc)
+    if z_ := prints.told(left_ | refused_, area_, ppc):
+        sys.exit(f"{k_} photo: {z_}: flat_texture.py cannot draw that yet")
+    if (z_ := (unsure_ & area_).sum() / ppc ** 2) > 2:
+        sys.exit(f"{k_} photo: {z_:.0f} cm2 in the print are the cloth's own colour, darker: ink or hard shade? flat_texture.py cannot tell")
+    if area_.any():
+        printed[k_] = (*prints.even(a_, area_, m_, (cut_ | left_) & area_, med, ppc, dark_), area_)
+        cut_ &= labels_ | hole      # the labels alone are sewn on
+        print(f"{k_}: a print in {area_.sum() / ppc ** 2:.0f} cm2 of the photo")
     if (z_ := on_sleeves(cut_, arms_, ppc)) > 1:
         sys.exit(f"{k_} photo: {z_:.0f} cm2 of a label or print on a sleeve: flat_texture.py cannot draw that yet")
 cloth = cp.one_dye(cp.even_grain(press(feven, fgood), fgood), fgood, med, ppc); nearer = [np.asarray(Image.open(q).convert("RGB"), float) for q in sorted(glob.glob(f"{pdir}/src/*.jpg")) if os.path.basename(q) not in [os.path.basename(P[k].replace("\\", "/")) for k in ("front", "back")]]      # the product page's other photos
@@ -364,6 +376,8 @@ def lay(kind, X, Y):
             if near:
                 b, solid, z_, x0_, y0_ = near; b, solid = cp.clean_rim(b, solid, 0.05 * ppc * z_); bx_, by_ = (px_ - x0_) * z_, (py_ - y0_) * z_; in_ = (bx_ > 0) & (by_ > 0) & (bx_ < b.shape[1] - 1) & (by_ < b.shape[0] - 1); s_ = cp.sample(solid[..., None], np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)); s_ = s_ * in_[..., None]; woven[kind] = np.where(in_, 0, woven[kind])      # this label's only: the cloth over another one lost its weave (code review, 2026-12-14)
                 light_ = lab[parts[0] == k_].mean(0) / np.maximum(a[parts[0] == k_].mean(0), 1); T = np.where(in_[..., None], bare * (1 - s_) + cp.sample(b, np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)) * light_ * s_, T); sewn_on[kind] = np.where(in_, s_[..., 0], sewn_on[kind])
+        if kind in printed:
+            T, inked[kind] = prints.lay(T, printed[kind], mid[0] + sg * X * ppc, mid[1] - Y * ppc, ppc)
         T = put(T, hem, Y, X * squeeze_h + (1 if kind == "front" else 3) * hem_cm, hemh);      # its two ends meet at a side seam (at the centre front a rib was cut off)
         q = fc if kind == "front" else bc; dist, u = off_neck(q, X, Y)
         u = u if kind == "front" else length(fc)[-1] + length(bc)[-1] - u; u = np.mod(np.where(X >= 0, u, ring - u) + length(fc)[-1], ring); T = put(T, neck, dist, u, NR + (1.3 if any(topst) else 0.2), 0.2)      # round the neck in one run: centre front, shoulder, centre back; its two ends meet at the right shoulder seam. Below the seam the photo's band is needed for rows of stitches only (without them it was a blurred strip under a sweater's collar: blind judge, 2026-12-13)
@@ -428,7 +442,7 @@ y0 = 0.0
 for n in names:
     if "sleeve" in n:
         V = panel(n); l, t, w, h = V[:, 0].min() - MARG, V[:, 1].max() + MARG, np.ptp(V[:, 0]) + 2 * MARG, np.ptp(V[:, 1]) + 2 * MARG; blocks.append((n, x0, y0, l, t, w, h)); place[n] = (x0 - l, y0 + t); y0 += h; hi = max(hi, y0)
-wide_ = x0 + max(b[5] for b in blocks if "sleeve" in b[0]); tex = np.tile(med, (int(hi * SC) + 1, int(wide_ * SC) + 1, 1)).astype(float); tags = np.zeros(tex.shape[:2]); face = np.zeros(tex.shape[:2]); high = np.zeros(tex.shape[:2])
+wide_ = x0 + max(b[5] for b in blocks if "sleeve" in b[0]); tex = np.tile(med, (int(hi * SC) + 1, int(wide_ * SC) + 1, 1)).astype(float); tags = np.zeros(tex.shape[:2]); face = np.zeros(tex.shape[:2]); ink = np.zeros(tex.shape[:2]); high = np.zeros(tex.shape[:2])
 
 
 def fill(block):
@@ -436,12 +450,12 @@ def fill(block):
     r0, c0 = int(round(by * SC)), int(round(bx * SC)); nr, nc = min(int(h * SC), tex.shape[0] - r0), min(int(w * SC), tex.shape[1] - c0); Y, X = np.mgrid[0:nr, 0:nc].astype(float); X = (c0 + X) / SC - bx + l; Y = t - ((r0 + Y) / SC - by); T = lay(kind, X, Y)
     for n in ([kind] if "sleeve" in kind else [n for n in tors if n.endswith("ftorso" if kind == "front" else "btorso")]):
         mine = np.ones(X.shape, bool) if "sleeve" in kind else (X >= 0) == (np.mean(panel(n)[:, 0]) > 0); Z = seams(n, X[mine][None], Y[mine][None], T[mine][None]); T[mine] = Z[0]; at_ = high[r0:r0 + nr, c0:c0 + nc]; at_[mine] = relief(n, X[mine][None], Y[mine][None])[0]
-    tex[r0:r0 + nr, c0:c0 + nc] = T; tags[r0:r0 + nr, c0:c0 + nc] = sewn_on.get(kind, 0); face[r0:r0 + nr, c0:c0 + nc] = woven.get(kind, 0)      # a label without print has a woven face like the cloth's (smooth as glass it looked like a sticker: blind judges, 2026-12-13); a print is not higher than its ground
+    tex[r0:r0 + nr, c0:c0 + nc] = T; tags[r0:r0 + nr, c0:c0 + nc] = sewn_on.get(kind, 0); face[r0:r0 + nr, c0:c0 + nc] = woven.get(kind, 0); ink[r0:r0 + nr, c0:c0 + nc] = inked.get(kind, 0)      # a label without print has a woven face like the cloth's (smooth as glass it looked like a sticker: blind judges, 2026-12-13); a print is not higher than its ground
 
 
 list(side_by_side(fill, blocks))
-high += TH * gaussian_filter(tags, 0.8); thick = gaussian_filter(high, 0.3 * SC)[::4, ::4].astype(np.float32); high += cp.grain(tex, SC) * (1 - np.clip(tags - face, 0, 1)); lightly = cp.light_colour(fr, fgood); up = cp.lit(fr, fgood, lightly); tex = cp.brighter(tex, up); print(f"lit cloth {up.round(2).tolist()} times the middle colour")
+high += TH * gaussian_filter(tags, 0.8); thick = gaussian_filter(high, 0.3 * SC)[::4, ::4].astype(np.float32); high += cp.grain(tex, SC) * (1 - np.clip(tags - face, 0, 1)) * (1 - ink); lightly = cp.light_colour(fr, fgood); up = cp.lit(fr, fgood, lightly); tex = cp.brighter(tex, up) * (1 - ink[..., None]) + cp.brighter(tex, np.full(3, np.mean(up))) * ink[..., None] if printed else cp.brighter(tex, up); print(f"lit cloth {up.round(2).tolist()} times the middle colour")
 tex = np.clip(tex, 0, 255); H, W = tex.shape[:2]; uv = np.zeros((len(UV), 2))
 for k, n in enumerate(names):
     s_ = pid == k; uv[s_] = np.c_[(place[n][0] + UV[s_, 0]) * SC / W, 1 - (place[n][1] - UV[s_, 1]) * SC / H]
-list(side_by_side(lambda z, f: Image.fromarray(z).save(out + f, compress_level=1), (tex.astype(np.uint8), cp.bumps(gaussian_filter(high, 0.7), SC)), (".png", "_n.png"))); np.savez(out + "_uv.npz", uv=uv.astype(np.float32), light=lightly, thick=thick); print(f"its colour follows the light by {lightly.round(2).tolist()} (red, green, blue)"); print(f"wrote {out}.png ({W} x {H}), {out}_uv.npz")
+list(side_by_side(lambda z, f: Image.fromarray(z).save(out + f, compress_level=1), (tex.astype(np.uint8), cp.bumps(gaussian_filter(high, 0.7), SC)), (".png", "_n.png"))); np.savez(out + "_uv.npz", uv=uv.astype(np.float32), light=lightly, thick=thick, **({"ink": prints.places(ink, SC)} if printed else {})); print(f"its colour follows the light by {lightly.round(2).tolist()} (red, green, blue)"); print(f"wrote {out}.png ({W} x {H}), {out}_uv.npz")

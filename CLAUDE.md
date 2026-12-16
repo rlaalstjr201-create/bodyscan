@@ -42,11 +42,11 @@
 
 | 기둥 | 맡는 일 | 지금 있는 곳 |
 |---|---|---|
-| 상품 읽기 | 사진 고르기, 윤곽, 기준점, 치수표 | `product_build.py`(섞여 있음), `flat_auto.py`, `vision.py`, `cloth_mask.py`, `sleeve_shape.py`, `armhole_seam.py` |
+| 상품 읽기 | 사진 고르기, 윤곽, 기준점, 치수표 | `flat_photos.py`(사진 고르기), `landmarks.py`(기준점), `photo_sizes.py`(사진에서 치수), `flat_auto.py`, `vision.py`, `cloth_mask.py`, `sleeve_shape.py`, `armhole_seam.py` |
 | 몸 | 체형, 자세, 매끈하게 | `make_proxy_body.py`, `pose_body.py`, `pose_legs.py`, `smooth_body.py` |
 | 옷본 | 치수를 판으로, 판을 몸 둘레에 배치 | `make_tee.py`, `make_pants.py`, `prep_*.py`, `rib_shape.py`, `gpu/wrap_sleeve.py` |
 | 천 계산 | 봉제, 입히기, 결과 받기, 원단 값 | `gpu/`(`fetch_result.py` 포함), `fabrics.json` |
-| 겉모습 | 사진에서 텍스처, 라벨, 솔기 | `flat_texture.py`, `cloth_pieces.py` |
+| 겉모습 | 사진에서 텍스처, 라벨, 솔기 | `flat_texture.py`, `cloth_pieces.py`, `prints.py`(프린트) |
 | 화면 | 3D 뷰어 | `export_viewer.py` |
 | 판정 | 품질 검사, 비교, 심사, 커밋 검사 | `quality_gate.py`, `pattern_outline.py`, `pair.py`, `remarks.py`, `gates.py` |
 | 진행 | 위 기둥을 순서대로 부르기만 한다 | `product_build.py`의 `main`, `finish` |
@@ -56,6 +56,6 @@
 - **몰린 파일을 고쳐야 하면 먼저 그 부분을 떼어 낸다.** 떼는 커밋은 동작을 바꾸지 않고(같은 입력에 같은 출력을 확인), 고치는 커밋은 따로 한다. 관계없는 부분까지 한꺼번에 나누지 않는다.
 - 새 코드는 한 파일 300줄, 한 줄 160자, 한 함수 40줄을 넘기기 전에 나눈다. 여러 문장을 `;`로 한 줄에 잇지 않는다. 옛 코드는 손댈 때 그 부분만 맞춘다.
 - 시험은 기둥 파일마다 `test_<파일>.py` 하나. 그래야 부분 검수(위 1단계)가 짧다.
-- 지금 몰린 곳: `product_build.py`(다섯 가지 일), `flat_texture.py`, `cloth_pieces.py`, `export_viewer.py`(함수 밖에 이어 쓴 코드), 서로 부르는 `gpu/garment_steps.py`와 `quality_gate.py`.
+- 지금 몰린 곳: `product_build.py`(치수표와 진행), `flat_texture.py`, `cloth_pieces.py`, `export_viewer.py`(함수 밖에 이어 쓴 코드), 서로 부르는 `gpu/garment_steps.py`와 `quality_gate.py`.
 
 새 클론에서는 `git config core.hooksPath .githooks`를 한 번 실행한다.

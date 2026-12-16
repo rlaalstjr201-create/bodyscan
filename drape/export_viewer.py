@@ -227,7 +227,7 @@ def ease_col(d_cm):
 USED = []      # what the page is drawn from: gates.py mark
 for g in rest:
     parts = g.split(":"); path, name, look = parts[0], parts[1], parts[2]; USED += [path, *(look[4:].split(";") if look.startswith("tex=") else [])]
-    D = np.load(path); V, F = D["V"], D["F"]; tex = uv = relief_ = light_ = None
+    D = np.load(path); V, F = D["V"], D["F"]; tex = uv = relief_ = light_ = ink_ = None
     Nw = None
     if "sew" in D.files and len(D["sew"]):
         F = orient(V, F, B["V"])
@@ -244,6 +244,7 @@ for g in rest:
         from PIL import Image
         tex, uv = png_url(Image.open(png_).convert("RGB")), np.load(uvf_)["uv"].astype(np.float32); nf_ = png_.replace(".png", "_n.png"); uvz_ = np.load(uvf_)
         relief_ = png_url(Image.open(nf_)) if os.path.exists(nf_) else None; light_ = [float(x) for x in uvz_["light"]] if "light" in uvz_.files else None
+        ink_ = png_url(Image.fromarray(np.round(np.clip(uvz_["ink"], 0, 1) * 255).astype(np.uint8))) if "ink" in uvz_.files else None
         col = np.ones((len(V), 3))
     else:
         col = np.tile(srgb(np.array([float(x) for x in look.split(",")])), (len(V), 1))
@@ -261,7 +262,7 @@ for g in rest:
     print(f"{name}: {len(V)} points, ease to the body: median {np.median(d_cm):.1f} cm, "
           f"{(d_cm < 0.6).mean() * 100:.0f}% touching (<0.6 cm)", flush=True)
     meshes.append(dict(name=name, V=to3(V), F=F.astype(np.uint32), col=col8(col), ease=col8(ease_col(d_cm)),
-                       tex=tex, uv=uv, relief=relief_, light=light_, N=None if Nw is None else to3(Nw)))
+                       tex=tex, uv=uv, relief=relief_, light=light_, ink=ink_, N=None if Nw is None else to3(Nw)))
 # centre: the body's middle (in plan) on the turning axis, the lowest point (sole or foot) on the floor
 bv = meshes[0]["V"]; c = np.array([(bv[:, 0].min() + bv[:, 0].max()) / 2, min(m["V"][:, 1].min() for m in meshes),
                                    (bv[:, 2].min() + bv[:, 2].max()) / 2], np.float32)
@@ -274,7 +275,7 @@ for m in meshes:
     _n = m["N"] if m.get("N") is not None else trimesh.Trimesh(m["V"], m["F"], process=False).vertex_normals
     m["sky"] = np.stack(open_sky(m["V"], _n, _solid), 1).astype(np.float32)
 data = [dict(name=m["name"], sky=b64(m["sky"]), V=b64(m["V"]), F=b64(m["F"]), col=b64(m["col"]),
-             ease=b64(m["ease"]) if m["ease"] is not None else None, tex=m.get("tex"), relief=m.get("relief"), light=m.get("light"),
+             ease=b64(m["ease"]) if m["ease"] is not None else None, tex=m.get("tex"), relief=m.get("relief"), light=m.get("light"), ink=m.get("ink"),
              uv=b64(m["uv"]) if m.get("uv") is not None else None,
              N=b64(m["N"]) if m.get("N") is not None else None) for m in meshes]
 legend = "".join(f'<span style="background:rgb({int(r*255)},{int(g*255)},{int(b*255)})"></span>{int(d) if d == int(d) else d}'
@@ -352,7 +353,13 @@ for (const d of DATA) {
     s.vertexShader = "attribute vec2 sky; varying vec2 vSky;\\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nvSky = sky;");
     s.fragmentShader = "varying vec2 vSky;\\n" + s.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\\nreflectedLight.indirectDiffuse *= clamp(gl_FrontFacing ? vSky.x : vSky.y, 0.0, 1.0);");
     if (d.light) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>",      // the cloth's colour in more and in less light, as its photo has it (cloth_pieces.light_colour)
-      "float E = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) / max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-5);\\noutgoingLight = diffuseColor.rgb * pow(vec3(max(E, 1e-4)), vec3(" + d.light.map(x => x.toFixed(4)).join(",") + "));\\n#include <opaque_fragment>"); };
+      "float E = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) / max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-5);\\n" +
+      "vec3 follow = vec3(" + d.light.map(x => x.toFixed(4)).join(",") + ");\\n" +
+      (d.ink ? "#ifdef USE_MAP\\nfollow = mix(follow, vec3(1.0), texture2D(ink, vMapUv).r);\\n#endif\\n" : "") +      // a print's ink is not the cloth's dye: it only gets darker
+      "outgoingLight = diffuseColor.rgb * pow(vec3(max(E, 1e-4)), follow);\\n#include <opaque_fragment>");
+    if (d.ink) { s.uniforms.ink = {value: ink}; s.fragmentShader = "uniform sampler2D ink;\\n" + s.fragmentShader; } };
+  mat.customProgramCacheKey = () => JSON.stringify([d.light, !!d.ink]);      // two garments are not drawn with one's numbers
+  const ink = d.ink ? new THREE.TextureLoader().load(d.ink) : null;
   let tex = null;
   if (d.tex) {
     g.setAttribute("uv", new THREE.BufferAttribute(dec(d.uv, Float32Array), 2));
@@ -365,7 +372,7 @@ for (const d of DATA) {
   const mats = [mat];
   if (d.name !== "몸") {      // the cloth's inside is drawn apart and a little behind, for the same reason: the far side, edge-on, bled through the front as dots
     const b = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.BackSide, map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2});
-    b.onBeforeCompile = mat.onBeforeCompile; const k = new THREE.Mesh(g, b); k.receiveShadow = true; m.add(k); mats.push(b); }
+    b.onBeforeCompile = mat.onBeforeCompile; b.customProgramCacheKey = mat.customProgramCacheKey; const k = new THREE.Mesh(g, b); k.receiveShadow = true; m.add(k); mats.push(b); }
   const o = {m, mats, look, ease, tex, name: d.name, shown: true};
   scene.add(m); objs.push(o);
   const lb = document.createElement("label"); lb.innerHTML = `<input type="checkbox" checked> ${d.name}`;

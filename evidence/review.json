@@ -1,9 +1,40 @@
 {
- "code": "0f1d8ac663684ddb",
+ "code": "49d1452d455ba018",
  "reviewers": [
-  "fable (fresh, 2026-12-16: all six parts of the change read and run together, then the mends of its findings. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)",
-  "opus (fresh, 2026-12-16: all six parts of the change read and run together, then the mends of its findings. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)"
+  "fable (fresh, 2026-12-16: all six parts of the change read and run together, then the mends of its findings; not the last two mends of prints.py, on ink of the cloth's hue. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)",
+  "opus (fresh, 2026-12-16: all six parts of the change read and run together, then every mend up to the last one. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)"
  ],
- "findings": [],
- "when": "2026-12-16 22:33"
+ "findings": [
+  {
+   "part": 6,
+   "title": "prints.py: shade inside or touching a print was called ink, so the stain checks never saw it",
+   "proved_by": "both: shade planted on the real photographs, 161 cm2 of dark cloth passed",
+   "fixed": true
+  },
+  {
+   "part": 6,
+   "title": "prints.py: a large print found by cut_patches that reaches out of the body was drawn as a label without a word",
+   "proved_by": "opus: the real logo moved to the hem",
+   "fixed": true
+  },
+  {
+   "part": 6,
+   "title": "prints.py: (from the mend) ink of the cloth's own hue was taken for shade and wiped out; now a garment with it is refused",
+   "proved_by": "opus: the real logo recoloured dark red",
+   "fixed": true
+  },
+  {
+   "part": 6,
+   "title": "prints.py: (from the mend) a dark panel of the cloth's hue with a line of other ink round it was emptied; now such a garment is refused",
+   "proved_by": "opus: a panel drawn on the real photograph",
+   "fixed": true
+  },
+  {
+   "part": 6,
+   "title": "prints.py: (from the mend) hard shade away from the print stops the garment: the safe side, kept so",
+   "proved_by": "fable: a band planted on the real photograph",
+   "fixed": true
+  }
+ ],
+ "when": "2026-12-16 22:38"
 }

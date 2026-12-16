@@ -688,5 +688,83 @@
    "6": "same",
    "why": "the average difference is under 0.4 of 255 in every pair; only a trace of difference at the label that cannot be ranked"
   }
+ },
+ {
+  "set": "421d2b505a",
+  "when": "2026-12-16 20:42",
+  "name": "m7870287",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "421d2b505a",
+   "1": "left",
+   "2": "right",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1: the left logo outlines are a clean neutral white like the real print, while the right ones have faint yellow-green tints; shape and folds look identical and too smooth in both. 2: the right back print is close to the real pale grey-lavender, while the left one is a saturated violet the garment does not have; the drape is the same and the print is still slightly purple in shade. 3: the left print panel is a fairly even pale lavender with grey bones, while the right has violet patches on the left edge and greenish patches on the leg; the left is still a little too pink-lavender. 4: very close, but the left label and panel have an even pink-lavender tint, while the right label shifts from yellowish white to pink; the left is slightly pinker than the real print. 5: the right logo outlines are neutral white, while the left ones turn cream-yellow and greenish towards the right end; both show faint blotchy speckle around the logo. 6: the right figure is neutral grey on even lavender, while the left has a greenish-yellow cast on the leg, arm and lower panel; the right still has a slight pink tint near the arm and the same stiff folds."
+  }
+ },
+ {
+  "set": "801c401298",
+  "when": "2026-12-16 20:47",
+  "name": "m7870287",
+  "won": 4,
+  "lost": 0,
+  "same": 2,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "801c401298",
+   "1": "same",
+   "2": "left",
+   "3": "left",
+   "4": "left",
+   "5": "same",
+   "6": "right",
+   "why": "1: identical. 2: the visible strip of the back print is a calm pale grey-lavender on the left, as in the flat photograph, while on the right it is tinted a stronger purple. 3: the print background on the left is an even pale grey-lavender close to the real print, while on the right it has an uneven pink-violet cast that looks like coloured light rather than ink. 4: the print edge on the left is more neutral while on the right it is pinker and more violet than the real print. 5: identical. 6: the print on the right has an even grey-lavender background and neutral black bars like the flat photograph, while on the left pink-violet patches appear beside the arm and on the panel edge and the black bars turn purplish."
+  }
+ },
+ {
+  "set": "983dfa1ca9",
+  "when": "2026-12-16 21:34",
+  "name": "m7870287",
+  "won": 0,
+  "lost": 0,
+  "same": 6,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "983dfa1ca9",
+   "1": "same",
+   "2": "same",
+   "3": "same",
+   "4": "same",
+   "5": "same",
+   "6": "same",
+   "why": "1-6: the halves cannot be told apart by eye; compared by pixels they differ only faintly around the prints (largest difference 5 to 31 of 255, under 0.1 % of pixels over 8), nothing better or worse on either side."
+  }
  }
 ]

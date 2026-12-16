@@ -1,0 +1,123 @@
+"""Prints on the body: where the flat-lay photo shows one, and its colours in even light, laid on the pattern as photographed.
+A sewn-on label is small (up to 6 cm on the garments so far) and drawn by cloth_pieces.label_piece; what is larger is printed."""
+import numpy as np
+from scipy.ndimage import binary_dilation, binary_opening, label, maximum_filter, minimum_filter
+
+import cloth_pieces as cp
+from cloth_pieces import gaussian_filter
+
+LABEL_CM = 8.0      # no sewn-on label is longer
+APART_CM = 1.5      # parts of one picture lie nearer than this
+RIM_CM = 0.7        # plain cloth taken along round it, so that nothing of its edge is cut off
+DARK = 25.0        # a channel of the cloth as dark as this tells the light's hue badly: white ink on burgundy turned lilac
+HUE = 0.06          # this near the cloth's share of red, green and blue it is of the cloth's hue
+PLAIN = 0.25        # this near the cloth's colour it is cloth, not ink
+
+
+def shade(a, body, colour, ppc):
+    """(shade, unsure): where the cloth is only darker, its hue its own, over more than 4 mm. Shade, a fold or a soft stain, is
+    neither drawn as a print nor left out by the quality gate (two code reviews, 2026-12-16). What is cut off sharply may be ink
+    of the cloth's hue (a dark red logo on a red tee) or hard shade: no photo tells them apart, so a garment with it in its print
+    is refused. Cloth near grey has no hue to tell black ink by: there what is sharp, or under half the cloth's light, is ink"""
+    colour = np.asarray(colour, float)
+    w = gaussian_filter(body.astype(float), 1.5) + 1e-6
+    b = np.stack([gaussian_filter(a[..., c] * body, 1.5) / w for c in range(3)], 2)
+    own = colour / colour.sum()
+    off = b / np.maximum(b.sum(2, keepdims=True), 1) - own
+    way = own - 1 / 3
+    deep = np.linalg.norm(way)
+    grey = deep < 0.12
+    if not grey:      # shade deepens the cloth's colour
+        off = off - np.maximum(off @ (way / deep), 0)[..., None] * way / deep
+    L = b.mean(2) / colour.mean()
+    z = body & (np.abs(off).max(2) < HUE) & (L < 1 - PLAIN / 2) & (L > (0.5 if grey else 0.35))
+    size = max(int(0.4 * ppc), 2)
+    z = binary_opening(z, np.ones((size, size)))
+    sharp = sharp_pieces(z, L, body)
+    return z & ~sharp, sharp & (not grey)
+
+
+def sharp_pieces(z, L, body):
+    """the pieces of z cut off sharply, most of the change within 5 px, where their outline lies against plain cloth and no other
+    ink is near: a fold's shade ends at ink too, that tells nothing. Those with no such place, closed in by other ink, are with them"""
+    step = maximum_filter(L, 5) - minimum_filter(L, 5)
+    cloth = body & (np.abs(L - 1) < PLAIN / 2)
+    ink = binary_dilation(binary_opening(body & ~cloth & ~z & ((L > 1) | (L < 0.35)), np.ones((2, 2))), iterations=5)
+    beside = binary_dilation(cloth, iterations=4) & ~ink
+    pieces, n = label(z)
+    out = np.zeros_like(z)
+    for k in range(1, n + 1):
+        q = pieces == k
+        rim = q & binary_dilation(~q) & beside
+        if not rim.any() or np.mean(step[rim] > 0.6 * (1 - np.median(L[q]))) > 0.7:      # none to judge by: a panel with a line round it
+            out |= q
+    return out
+
+
+def find(cut, other, room, ppc):
+    """(where prints are, the pieces of `cut` that are labels, what is larger than a label and cannot be drawn).
+    cut: pieces cut off sharply; other: what else is not plain cloth; room: where on the body a print can be drawn"""
+    near = int(APART_CM * ppc)
+    grown = binary_dilation(cut | other, np.ones((3, 3)), iterations=max(near // 2, 1))
+    groups, n = label(grown)
+    area, labels, refused = np.zeros_like(cut), cut.copy(), np.zeros_like(cut)
+    for k in range(1, n + 1):
+        ink = (groups == k) & (cut | other)
+        if not ink.any():
+            continue
+        ys, xs = np.nonzero(ink)
+        large = max(np.ptp(ys), np.ptp(xs)) > LABEL_CM * ppc
+        if not large and not (ink & other).any():
+            continue
+        if not room[ink].all():
+            refused |= ink
+            continue
+        rim = int(RIM_CM * ppc)
+        area[max(ys.min() - rim, 0):ys.max() + rim + 1, max(xs.min() - rim, 0):xs.max() + rim + 1] = True
+        labels &= ~ink
+    return area & room, labels, refused
+
+
+def even(a, area, body, ink, colour, ppc, dark):
+    """(the photo's colours over the print in even light, how far each place is ink). The light is read off the plain cloth round
+    the print and between its lines, shaded or not: near by where there is enough of it, else from further off.
+    dark: where shade() found shade"""
+    colour = np.asarray(colour, float)
+    plain = body & ~binary_dilation(ink & ~dark, iterations=max(int(0.2 * ppc), 1))
+    plain &= (np.abs(a - colour).max(2) < PLAIN * 2 * colour.mean()) | dark
+    light, sure = np.ones(a.shape) * colour, np.zeros(body.shape)
+    for cm in (8, 3, 1.5, 0.5):
+        w = gaussian_filter(plain.astype(float), cm * ppc)
+        here = np.stack([gaussian_filter(a[..., c] * plain, cm * ppc) for c in range(3)], 2) / np.maximum(w, 1e-4)[..., None]
+        sure = np.clip((w - 0.05) / 0.2, 0, 1)[..., None]
+        light = light * (1 - sure) + here * sure
+    gain, sure = colour / np.maximum(light, 1), light ** 2 / (light ** 2 + DARK ** 2)
+    grey = (sure * gain).sum(2, keepdims=True) / np.maximum(sure.sum(2, keepdims=True), 1e-6)
+    far = np.abs(a * grey - colour).max(2) / colour.mean()
+    share = np.clip((far - PLAIN) / PLAIN, 0, 1) * area * ~dark
+    gain = grey + (gain - grey) * sure * (1 - share[..., None])      # ink keeps the photo's hue: the cloth's dark green channel took 15 of 193 off white ink
+    return np.clip(a * np.clip(gain, 0.6, 2), 0, 255), share
+
+
+def lay(T, picture, x, y, ppc):
+    """(T with the print over it, how far each place is ink), T's places being x, y in the photo. picture: (colours, ink, area)"""
+    o, ink, area = picture
+    w = gaussian_filter(area.astype(float), 0.15 * ppc)
+    at = lambda q: cp.sample(q[..., None], x, y)[..., 0]
+    inside = (x > 0) & (y > 0) & (x < area.shape[1] - 1) & (y < area.shape[0] - 1)
+    w = np.clip(at(w) * 2 - 1, 0, 1) * inside
+    return T * (1 - w[..., None]) + cp.sample(o, x, y) * w[..., None], at(ink) * w
+
+
+def places(ink, px):
+    """the texture's ink as a small map, a place in four each way: what the quality gate leaves out when it looks for stains"""
+    return gaussian_filter(ink, 0.1 * px)[::4, ::4].astype(np.float32)
+
+
+def told(left, area, ppc):
+    """"" or what a print that cannot be drawn is called in the message that stops the garment"""
+    z = left & ~area
+    if z.sum() <= 2 * ppc ** 2:
+        return ""
+    y, x = [int(np.mean(q)) for q in np.nonzero(z)]
+    return f"{z.sum() / ppc ** 2:.0f} cm2 of a print or cloth of another colour round x {x}, y {y}"
