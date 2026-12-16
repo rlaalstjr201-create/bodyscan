@@ -41,3 +41,15 @@
 
 ## 기록
 (아래에 상품 목록과 결과를 적는다)
+
+### 고른 상품 (2026-12-16, 사이트가 보여 준 순서)
+| # | 반소매 | 긴소매 | 맨투맨 | 니트 |
+|---|---|---|---|---|
+| 1 | 7870287 strangerthings | 7694285 mireco | 7850625 haint | 7888617 ninesixny |
+| 2 | 7812499 adidas | 7862858 sovermentwithlomort | 7859011 andagain | 7822778 frenchchic |
+| 3 | 7858495 spao | 7782855 f21 | 7804781 compagno | 7801960 tview |
+| 4 | 7365888 oakley | 7791611 flareup | 7810457 rocoroco | 7751368 citta |
+| 5 | 7800236 lululemon | 7883147 leserein | 7708111 unionstudio | 7711440 midnightmove |
+
+같은 브랜드라 건너뛴 것: 7858962(andagain), 7812272(adidas), 7804784(compagno 앞 순서에 이미 있음), 7898254(ninesixny).
+GPU에 보내는 순서: 표의 1행부터 왼쪽에서 오른쪽으로.
