@@ -70,7 +70,7 @@ CORNER_PTS = ("hem_corner_left", "hem_corner_right", "cuff_outer_left", "cuff_in
 def outline_points(a, P, C, rep):
     """Points on the garment's outline are put ON it, the floor shadow left out (cloth_mask). Corners go to the
     outline's sharp convex corner within 1 cm, other outline points to the nearest edge if they lie off the cloth
-    (on shadow or background). Readings on the shadow were 0.5-1.0 cm out, mine included (2026-12-11). Where no
+    (on shadow or background) or up to 1 cm inside it (the model's point was 0.5 cm in on m7870287). Readings on the shadow were 0.5-1.0 cm out, mine included (2026-12-11). Where no
     corner or edge is near, or the garment's colour cannot be told from its shadow, the build goes to review.
     The scale is guessed from the hps-hem line (총장) for the radii only."""
     cloth, shadow, ok = cloth_mask.cloth_mask(a)
@@ -102,8 +102,11 @@ def outline_points(a, P, C, rep):
                 bad.append(f"{k}: off the cloth by over 1.5 cm"); continue
             moved.append(f"{k} {dist(e, P[k]) / ppc:.1f}"); P[k] = e
         d_, _ = cloth_mask.edge_check({k: P[k]}, cloth, shadow, ppc)[k]
-        if d_ > 0.3:
+        if d_ > 1:
             bad.append(f"{k}: {d_:.1f} cm inside the cloth's edge")
+        elif d_ > 0.3:
+            moved.append(f"{k} {d_:.1f}")
+            P[k] = cloth_mask.snap_to_edge(np.asarray(P[k], float), cloth, ppc)
     rep.check("outline points on the cloth's edge (shadow left out)", not bad,
               ("moved (cm): " + ", ".join(moved) if moved else "none moved") + ("; " + "; ".join(bad) if bad else ""))
     return True
@@ -122,7 +125,9 @@ DF2_MAP = {"long_sleeved_shirt": {"hps_left": 2, "hps_right": 6, "neck_in_bottom
 CLAUDE_PTS = ("neck_in_left", "neck_in_right", "neck_in_bottom", "neck_out_bottom", "shoulder_left", "shoulder_right",
               # the rib texture finds these heights to 0.1-0.9 cm, and where the sleeve touches the body the dark gap reads
               # as cloth (the corner slid 1.2 cm onto the body's edge): the automatic value is only the tile's guess
-              "cuff_rib_outer_left", "cuff_rib_inner_left", "cuff_rib_outer_right", "cuff_rib_inner_right")
+              "cuff_rib_outer_left", "cuff_rib_inner_left", "cuff_rib_outer_right", "cuff_rib_inner_right",
+              # a tee's hem stitching 2 cm up was found as a rib's top (m7870287, 2026-12-16)
+              "hem_rib_top_center")
 
 
 def hybrid_points(front, a, C, kind, d, rep):
@@ -206,6 +211,8 @@ def hybrid_points(front, a, C, kind, d, rep):
         for nm in ("outer", "inner"):
             k = f"cuff_rib_{nm}_{s_}"; c = P[k] or [P[f"cuff_{nm}_{s_}"][0], P[f"cuff_{nm}_{s_}"][1] - 7 * ppc]
             g[k] = (c, int((1.5 if P[k] else 4) * ppc))
+    hem = P["hem_rib_top_center"] or [P["hem_bottom_center"][0], P["hem_bottom_center"][1] - 4 * ppc]
+    g["hem_rib_top_center"] = (hem, int(5 * ppc))
     for k in P.get("_inside", []):
         g[k] = (P[k], int(3 * ppc))
     todo = {}

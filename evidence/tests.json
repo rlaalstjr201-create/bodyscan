@@ -1,6 +1,6 @@
 {
- "code": "a2517c7eeae4a452",
- "when": "2026-12-16 22:22",
+ "code": "e64fd791dea4c9e8",
+ "when": "2026-12-16 22:27",
  "tests": {
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -91,6 +91,10 @@
    "tail": "PASS"
   },
   "test_photo_sizes.py": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_landmarks.py": {
    "ok": true,
    "tail": "PASS"
   },
