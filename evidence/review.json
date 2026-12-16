@@ -1,9 +1,16 @@
 {
- "code": "1261b924078b176d",
+ "code": "a2517c7eeae4a452",
  "reviewers": [
   "fable (fresh, 2026-12-16: all six parts of the change read and run together, then the mends of its findings. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)",
   "opus (fresh, 2026-12-16: all six parts of the change read and run together, then the mends of its findings. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)"
  ],
- "findings": [],
- "when": "2026-12-16 22:16"
+ "findings": [
+  {
+   "part": 3,
+   "title": "photo_sizes.py: a tee's sleeve opening over 20 cm was refused as a misplaced point",
+   "proved_by": "fable: the tee's real points with the cuffs 12 % wider",
+   "fixed": true
+  }
+ ],
+ "when": "2026-12-16 22:22"
 }

@@ -41,13 +41,16 @@ def measure(P, C, rep):
         ro, ri = P[f"cuff_rib_outer_{s}"], P[f"cuff_rib_inner_{s}"]
         if co and ci:
             # widths across the sleeve (square to its axis, cuff middle to rib-top middle): a cuff laid at a slant
-            # is not wider
-            ax = (np.subtract(np.mean([co, ci], 0), np.mean([ro, ri], 0)) if ro and ri else np.array([0.0, 1.0]))
+            # is not wider. Without a rib the cuff's edge is its width, whichever way the sleeve lies (taken as hanging
+            # straight down, a tee's sleeves laid out sideways were 8 cm wide at the cuff, not 19: m7870287, 2026-12-16)
+            if not (ro and ri):
+                cw.append(dist(co, ci) / ppc)
+                continue
+            ax = np.subtract(np.mean([co, ci], 0), np.mean([ro, ri], 0))
             ax = ax / np.linalg.norm(ax); nrm = np.array([-ax[1], ax[0]])
             cw.append(abs(np.subtract(co, ci) @ nrm) / ppc)
-            if ro and ri:
-                ch.append(abs(np.subtract(np.mean([co, ci], 0), np.mean([ro, ri], 0)) @ ax) / ppc)
-                sw_.append(abs(np.subtract(ro, ri) @ nrm) / ppc)
+            ch.append(abs(np.subtract(np.mean([co, ci], 0), np.mean([ro, ri], 0)) @ ax) / ppc)
+            sw_.append(abs(np.subtract(ro, ri) @ nrm) / ppc)
     if cw:
         # a rib laid flat can only be stretched, not shrunk: the narrower cuff is the relaxed width
         m["cuff_w"] = float(min(cw))
@@ -77,7 +80,7 @@ def measure(P, C, rep):
               ", ".join(f"{k} {m[k]:.1f}" for k in ("neck_depth", "neck_width") if k in m) or "no neck points")
     # plausible ranges (cm): a value outside is a misplaced point, not a design
     R_ = {"neck_depth": (3, 35), "neck_width": (8, 32), "neck_rib": (0.5, 4.5), "밑단립h": (1, 15), "소매립h": (1, 15),
-          "cuff_w": (4, 20), "sleeve_end_w": (4, 25)}
+          "cuff_w": (4, 20) if "소매립h" in m else (4, 26), "sleeve_end_w": (4, 25)}
     for k, (lo, hi) in R_.items():
         if k in m:
             rep.check(f"{k} in {lo}..{hi} cm", lo <= m[k] <= hi, f"{m[k]:.1f}")
