@@ -8,6 +8,7 @@
   (6) property: however often a GPU result is taken over, the report holds the first half's checks and the last result's, no more
   (8) property: the neck rib is as high as drawn: straight down at a crew neck's lowest place, across its slanting side at a V's point
   (9) property: front and back are taken from the pick file only when both are there, different, and read off this very sheet; else the report says so
+  (10) a page with no photo of a garment laid flat is said to have none; the run does not break off
   (7) property: neck_bow and neck_point read the bow of a V neckline off a drawn garment (dark inside, rib with lines across, light uneven) within 0.25 cm
 Run: PYTHONPATH=".pylib;drape" python drape/test_product_build.py
 """
@@ -126,6 +127,10 @@ for case in range(60):
     (d9 / "pick_claude.json").write_text(json.dumps(Q), encoding="utf-8"); rep9 = Rep(); F9 = pb.pick_front_back_claude(cands, d9, rep9)
     if (how == "right") != (not rep9.fails) or how == "right" and [pathlib.Path(x).name for x in F9] != [f"p{f9}.jpg", f"p{b9}.jpg"] or how != "right" and F9[0] is not None and F9[1] == F9[0] and not rep9.fails:
         bad.append(f"(9) case {case}, {how}: gave {F9}, checks failed: {rep9.fails}"); break
+
+rep10 = Rep()      # (10) a page without any flat photo
+if pb.pick_front_back_claude([], pathlib.Path(tempfile.mkdtemp()), rep10) != (None, None) or not rep10.fails:
+    bad.append(f"(10) no candidates: checks failed {rep10.fails}")
 
 for b in bad:
     print("FAIL", b)

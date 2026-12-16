@@ -26,8 +26,8 @@ import sys, os, json, re, subprocess, time, pathlib, argparse, shlex
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from PIL import Image
-from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(__file__))
+from flat_photos import flat_candidates, garment_mask
 import vision, armhole_seam, cloth_mask, pair, pattern_outline, remarks
 import quality_gate as qg
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gpu"))
@@ -148,62 +148,13 @@ def download(page, d):
     return files
 
 
-def garment_mask(a):
-    """garment = largest region unlike the border colour; a soft shadow under it is cut by requiring a clear
-    colour difference (shadows are greyer versions of the background)."""
-    a = a.astype(np.float32)
-    border = np.r_[a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)]
-    bg = np.median(border, 0); noise = np.percentile(np.abs(border - bg).sum(1), 99)
-    m = np.abs(a - bg).sum(2) > max(30.0, 3 * noise)
-    m = nd.binary_opening(nd.binary_closing(m, iterations=3), iterations=2)
-    lab, n = nd.label(m)
-    if n == 0:
-        return None
-    return nd.binary_fill_holes(lab == (np.argmax(np.bincount(lab.ravel())[1:]) + 1))
-
-
-def scenes(f, out):
-    """cut a tall detail image into its scenes (rows of plain background between them); small images pass through"""
-    im = Image.open(f).convert("RGB"); W, H = im.size
-    if H < 1.6 * W:
-        return [f]
-    a = np.asarray(im).astype(int); bg = np.median(np.r_[a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)], 0)
-    busy = (np.abs(a - bg).sum(2) > 30).mean(1) > 0.003
-    res, s = [], None
-    for y, b in enumerate(np.r_[busy, False]):
-        if b and s is None:
-            s = y
-        if not b and s is not None:
-            if y - s > 0.25 * W:
-                p = out / f"{f.stem}_s{len(res):02d}.png"; im.crop((0, s, W, y)).save(p); res.append(p)
-            s = None
-    return res
-
-
-def flat_candidates(files, d):
-    """images showing the whole garment laid flat: one garment region, clear of the frame, filling 15-60 %"""
-    sc = d / "scenes"; sc.mkdir(exist_ok=True); c = []
-    for f in files:
-        for p in scenes(f, sc):
-            a = np.asarray(Image.open(p).convert("RGB"))
-            if min(a.shape[:2]) < 400:
-                continue
-            g = garment_mask(a)
-            if g is None:
-                continue
-            ys, xs = np.nonzero(g); H, W = g.shape
-            if xs.min() <= 2 or ys.min() <= 2 or xs.max() >= W - 3 or ys.max() >= H - 3:
-                continue
-            if not 0.12 < g.mean() < 0.65:
-                continue
-            c.append((p, g.mean(), (xs.max() - xs.min()) / max(1, ys.max() - ys.min())))
-    return c
-
-
 def pick_front_back_claude(cands, d, rep):
     """hybrid: the session's Claude picks from a numbered contact sheet (claude/pick.png) and writes
     pick_claude.json {"front": <number>, "back": <number or null>}. Returns (front, back) paths or (None, None)."""
     from PIL import ImageDraw
+    if not cands:
+        rep.check("the page has a photo of the garment laid flat", False, "none found among its pictures")
+        return None, None
     ans = d / "pick_claude.json"
     if ans.exists():
         Q = json.load(open(ans, encoding="utf-8")); P = [c[0] for c in cands]
