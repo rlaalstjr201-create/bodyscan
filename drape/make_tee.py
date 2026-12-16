@@ -133,14 +133,15 @@ for _ in range(3):
     if abs(over - C["소매길이"]) < TOL and (abs(opening - SLEEVE_OPEN) < TOL or ew2 == ew):
         break
     des["sleeve"]["length"]["v"] *= C["소매길이"] / over; des["sleeve"]["end_width"]["v"] = ew2; fresh = False
-if STD and "밑단단면" in C:          # hem width from the chart (flare), then length again
+if STD:          # hem width from the chart (flare) where it gives one, and the length again: one step of it came out 70.5 cm for 74 (m7870287)
     for _ in range(3):
         if not fresh:
             pat = build(); fresh = True
         m1 = measure(pat)
-        if abs(m1["hem"] - 2 * C["밑단단면"]) < TOL and abs(m1["length"] - C["총장"]) < TOL:
+        hem = 2 * C["밑단단면"] if "밑단단면" in C else m1["hem"]
+        if abs(m1["hem"] - hem) < TOL and abs(m1["length"] - C["총장"]) < TOL:
             break
-        des["shirt"]["flare"]["v"] *= 2 * C["밑단단면"] / m1["hem"]
+        des["shirt"]["flare"]["v"] *= hem / m1["hem"]
         des["shirt"]["length"]["v"] *= C["총장"] / m1["length"]; fresh = False
 if not fresh:
     pat = build()
