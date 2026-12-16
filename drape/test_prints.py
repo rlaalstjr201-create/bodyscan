@@ -2,11 +2,13 @@
   (1) property: a print is found whole, with all its loose parts, and a label up to 6 cm stays a label
   (2) property: a print that reaches a sleeve or the neck is told of, never drawn in part
   (3) property: in even light the inks come out in their own colours, whatever light lay across the photo and however dark the cloth
-  (4) property: laid on the pattern nothing changes outside the print's area, and inside it the photo's colours arrive
+  (4) property: laid on the pattern nothing changes outside the print's area, and inside it the ink arrives and the cloth between
+      the ink stays the pattern's own, without the photo's specks
   (5) property: the quality gate's stain checks pass a clean printed cloth and still see a stain beside the print
   (6) property: a fold's shade across the print is evened out; what of it is left on the cloth is never called ink, so the gate sees it
   (7) property: ink of the cloth's own hue, 0.5 to 0.75 as light and cut off sharply, is told of on coloured cloth, and drawn as dark as it is on grey
-Run: PYTHONPATH=".pylib;drape" python drape/test_prints.py [seed]      FAULT=loose|sleeve|unlit|hue|spill|blind|all|shade|tonal plants a fault
+  (8) property: ink that fades into the cloth, a line a little darker than it, and flat ink a little lighter arrive as in the photo
+Run: PYTHONPATH=".pylib;drape" python drape/test_prints.py [seed]      FAULT=loose|sleeve|unlit|hue|spill|blind|all|shade|tonal|patch|sure plants a fault
 """
 import os
 import sys
@@ -56,8 +58,12 @@ def faults():
         prints.even = lambda a, *q: (a, even(a, *q)[1])
     if FAULT == "spill":
         prints.lay = lambda T, p, x, y, ppc: (prints.cp.sample(p[0], x, y), prints.cp.sample(p[1][..., None], x, y)[..., 0])
-
-
+    if FAULT == "patch":      # the whole area from the photo, as it was
+        lay = prints.lay
+        prints.lay = lambda T, p, *q: (lay(T, (p[0], np.ones_like(p[1]), p[2]), *q)[0], lay(T, p, *q)[1])
+    if FAULT == "sure":      # only what is surely ink, as the first mend had it
+        prints.drawn = lambda o, ink, area, ppc: np.clip(
+            2 * prints.gaussian_filter(prints.binary_dilation(ink > 0, iterations=2).astype(float), 1), 0, 1)
     if FAULT == "shade":
         prints.shade = lambda a, body, colour, ppc: (np.zeros_like(body), np.zeros_like(body))
     if FAULT == "tonal":
@@ -129,8 +135,13 @@ def coloured(r, ppc):
     T = np.full((H, W, 3), -50.0)
     L, _ = prints.lay(T, (o, share, area), x.astype(float), y.astype(float), ppc)
     far = ~prints.binary_dilation(area, iterations=int(0.6 * ppc))
-    if (L[far] != -50).any() or np.abs(L[main] - o[main]).max() > 1e-6:
+    lost = np.mean(np.abs(L[main] - o[main]).max(1) > 1e-6)      # ink near the cloth's colour is read as cloth in a place or two: 6 of 11136
+    if (L[far] != -50).any() or lost > 0.002:
         return "the print spills over its area, or does not arrive"
+    between = area & ~prints.binary_dilation(main, iterations=int(0.5 * ppc))
+    from_photo = np.mean(np.abs(L[between] + 50) > 5)
+    if from_photo > 0.1:
+        return f"{from_photo:.2f} of the cloth between the ink is the photo's"
     return ""
 
 
@@ -178,10 +189,35 @@ def tonal(r, ppc):
     return "" if abs(got - t) < 0.08 else f"cloth {cloth}, ink {t:.2f} as light came out {got:.2f}"
 
 
+def faint(r, ppc):
+    """a bar of sure ink, and near it what is under the limit of sure ink (two code reviews, 2026-12-16)"""
+    ppc = r.choice([10, 20])
+    n = 16 * ppc
+    y, x = np.mgrid[0:n, 0:n] / ppc
+    cloth = np.full(3, r.uniform(120, 235))
+    pale = r.uniform(0.8, 0.88) if cloth[0] > 200 else r.choice([0.82, 1.2])
+    a = np.ones((n, n, 3)) * cloth
+    a[(abs(y - 3) < 0.4) & (abs(x - 8) < 5)] = 20
+    flat = (abs(y - 5.5) < 0.8) & (abs(x - 8) < 3)
+    a[flat] = cloth * pale
+    line = (abs(y - 7.5) < 0.06) & (abs(x - 8) < 5)
+    a[line] = cloth * 0.8
+    blot = np.exp(-((y - 11) ** 2 + (x - 8) ** 2) / 2)[..., None]
+    a = prints.gaussian_filter(a * (1 - blot) + 20 * blot, (0.5, 0.5, 0)) + r.normal(0, 1.5, a.shape)
+    far = np.abs(a - cloth).max(2) / cloth[0]
+    area = (abs(y - 8) < 6.5) & (abs(x - 8) < 6.5)
+    share = np.clip((far - prints.PLAIN) / prints.PLAIN, 0, 1) * area
+    L, _ = prints.lay(np.ones_like(a) * cloth, (a, share, area), x * ppc, y * ppc, ppc)
+    smooth = lambda q: prints.gaussian_filter(q.mean(2), 0.1 * ppc)
+    off = np.abs(smooth(L) - smooth(a))
+    said = [f"{name} {off[z].max():.0f} off" for name, z in (("flat ink", flat), ("line", line), ("fading ink", blot[..., 0] > 0.02)) if off[z].max() > 0.05 * cloth[0]]
+    return said and f"cloth {cloth[0]:.0f}, {ppc} px/cm: " + ", ".join(said)
+
+
 def main():
     faults()
     bad = []
-    for name, f in (("(1)(2)", found), ("(3)(4)", coloured), ("(5)", gate), ("(6)", shaded), ("(7)", tonal)):
+    for name, f in (("(1)(2)", found), ("(3)(4)", coloured), ("(5)", gate), ("(6)", shaded), ("(7)", tonal), ("(8)", faint)):
         for case in range(12):
             r = np.random.default_rng([SEED, case])
             if said := f(r, r.uniform(10, 14)):

@@ -99,14 +99,29 @@ def even(a, area, body, ink, colour, ppc, dark):
     return np.clip(a * np.clip(gain, 0.6, 2), 0, 255), share
 
 
+def drawn(o, ink, area, ppc):
+    """how much of the photo is taken at each place, 0 to 1: the ink whole, and faint or fading ink as far as it stands out from the
+    specks that the photo's compression left on the plain cloth. (All of the area until 2026-12-16: the specks stood out as a patch
+    round the print, both blind judges of m7870287 saw it)"""
+    near = gaussian_filter(binary_dilation(ink > 0, iterations=2).astype(float), 1)
+    bare = area & ~binary_dilation(ink > 0, iterations=max(int(0.2 * ppc), 2))
+    if bare.sum() < ppc ** 2:
+        return area.astype(float)
+    cloth = np.median(o[bare], 0)
+    off = np.abs(np.stack([gaussian_filter(o[..., c] - cloth[c], 0.08 * ppc) for c in range(3)], 2)).max(2)
+    specks = max(np.percentile(off[bare], 50) * 3, 1.0)
+    return np.clip(np.maximum(2 * near, off / specks - 1), 0, 1)
+
+
 def lay(T, picture, x, y, ppc):
-    """(T with the print over it, how far each place is ink), T's places being x, y in the photo. picture: (colours, ink, area)"""
+    """(T with the print over it, how far each place is ink), T's places being x, y in the photo. picture: (colours, ink, area).
+    Between the lines T stays"""
     o, ink, area = picture
-    w = gaussian_filter(area.astype(float), 0.15 * ppc)
     at = lambda q: cp.sample(q[..., None], x, y)[..., 0]
     inside = (x > 0) & (y > 0) & (x < area.shape[1] - 1) & (y < area.shape[0] - 1)
-    w = np.clip(at(w) * 2 - 1, 0, 1) * inside
-    return T * (1 - w[..., None]) + cp.sample(o, x, y) * w[..., None], at(ink) * w
+    edge = np.clip(at(gaussian_filter(area.astype(float), 0.15 * ppc)) * 2 - 1, 0, 1) * inside
+    w = edge * at(drawn(o, ink, area, ppc))
+    return T * (1 - w[..., None]) + cp.sample(o, x, y) * w[..., None], at(ink) * edge
 
 
 def places(ink, px):

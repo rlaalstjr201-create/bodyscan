@@ -62,14 +62,14 @@
    "where": ""
   },
   "tex_shade": {
-   "value": 0.8,
+   "value": 0.6,
    "limit": 6.0,
    "where": "(-0.07, +0.11, 1.31) right_btorso 7"
   },
   "tex_stain": {
    "value": 0.0,
    "limit": 1.0,
-   "where": "(-0.07, +0.11, 1.28) right_btorso 4"
+   "where": "(+0.10, +0.13, 0.96) left_btorso 3"
   },
   "size": {
    "value": 0.2,
@@ -87,8 +87,8 @@
    "where": ""
   }
  },
- "garment": "37fa0877725b75ff",
+ "garment": "17bb5e355d9b0d93",
  "code": "d786253ff53d2699",
  "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-16 21:35"
+ "when": "2026-12-16 23:03"
 }

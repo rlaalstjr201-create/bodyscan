@@ -1,40 +1,35 @@
 {
- "code": "49d1452d455ba018",
+ "code": "37058c96e5a9c249",
  "reviewers": [
-  "fable (fresh, 2026-12-16: all six parts of the change read and run together, then the mends of its findings; not the last two mends of prints.py, on ink of the cloth's hue. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)",
-  "opus (fresh, 2026-12-16: all six parts of the change read and run together, then every mend up to the last one. The commits in between were tested whole, one by one, but reviewed only as parts of the last state)"
+  "fable (fresh, 2026-12-16: the whole change, then the mends of its findings)",
+  "opus (fresh, 2026-12-16: the whole change, then the mends of its findings)"
  ],
  "findings": [
   {
-   "part": 6,
-   "title": "prints.py: shade inside or touching a print was called ink, so the stain checks never saw it",
-   "proved_by": "both: shade planted on the real photographs, 161 cm2 of dark cloth passed",
+   "title": "prints.lay: ink that fades into the cloth ended in a hard contour",
+   "proved_by": "fable: a drawn blot, at three cloths and resolutions",
    "fixed": true
   },
   {
-   "part": 6,
-   "title": "prints.py: a large print found by cut_patches that reaches out of the body was drawn as a label without a word",
-   "proved_by": "opus: the real logo moved to the hem",
+   "title": "prints.lay: a thin pale line away from strong ink was no longer drawn",
+   "proved_by": "fable: a drawn line; opus: the line art of m7858495's photograph, 2307 places lost, now 6",
    "fixed": true
   },
   {
-   "part": 6,
-   "title": "prints.py: (from the mend) ink of the cloth's own hue was taken for shade and wiped out; now a garment with it is refused",
-   "proved_by": "opus: the real logo recoloured dark red",
+   "title": "prints.lay: holes in white ink on grey cloth",
+   "proved_by": "opus: the whole program on the grey m7870287, 2144 places off, now 47",
    "fixed": true
   },
   {
-   "part": 6,
-   "title": "prints.py: (from the mend) a dark panel of the cloth's hue with a line of other ink round it was emptied; now such a garment is refused",
-   "proved_by": "opus: a panel drawn on the real photograph",
+   "title": "prints.lay: dark ink taken for shade was erased inside a print",
+   "proved_by": "opus: m7858495's photograph",
    "fixed": true
   },
   {
-   "part": 6,
-   "title": "prints.py: (from the mend) hard shade away from the print stops the garment: the safe side, kept so",
-   "proved_by": "fable: a band planted on the real photograph",
+   "title": "prints.lay: a light halo round the letters on grey cloth; a step of 4 levels is left, not to be seen",
+   "proved_by": "opus: the whole program on the grey m7870287",
    "fixed": true
   }
  ],
- "when": "2026-12-16 22:38"
+ "when": "2026-12-16 23:42"
 }

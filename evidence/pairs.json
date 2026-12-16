@@ -766,5 +766,31 @@
    "6": "same",
    "why": "1-6: the halves cannot be told apart by eye; compared by pixels they differ only faintly around the prints (largest difference 5 to 31 of 255, under 0.1 % of pixels over 8), nothing better or worse on either side."
   }
+ },
+ {
+  "set": "6f404c1c3a",
+  "when": "2026-12-16 23:04",
+  "name": "m7870287",
+  "won": 5,
+  "lost": 0,
+  "same": 1,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "6f404c1c3a",
+   "1": "left",
+   "2": "same",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1, 5: the cloth round the logo is clean and even, the other has a speckled, blotchy halo; 3, 4, 6: the cloth beside the back print blends into the shirt, the other has a redder, mottled patch at the print's edge; 2: alike."
+  }
  }
 ]
