@@ -11,6 +11,7 @@ from scipy.ndimage import binary_dilation, binary_erosion
 from prep_panels_lib import sample_edge
 import cloth_pieces as cp
 import prints
+from back_place import back_map
 from cloth_pieces import gaussian_filter
 
 draped, patf, pdir, out = sys.argv[1:5]
@@ -229,7 +230,7 @@ def neck_half(down, w, deep, r, v):
 rng = np.random.default_rng(0); SC = 24.0      # px a cm of the pattern in the texture
 photo = [np.asarray(Image.open(f"{pdir}/{P[k]}").convert("RGB"), float) for k in ("front", "back")]; boxes = list(ThreadPoolExecutor(2).map(garment_box, photo)); (fbox, fm), (bbox, bm) = boxes; fr, bk = photo
 panel = lambda n: np.array(pat["panels"][n]["vertices"], float); tors = [n for n in names if "torso" in n]; top = max(panel(n)[:, 1].max() for n in tors); ppc = (P["hem_y"] - P["neck_y"]) / top; cx = np.mean(P["hem_x"]); med = np.median(fr[fm], 0)
-to_back = lambda p: np.array([bbox[0] + (1 - (p[0] - fbox[0]) / (fbox[2] - fbox[0])) * (bbox[2] - bbox[0]), bbox[1] + (p[1] - fbox[1]) / (fbox[3] - fbox[1]) * (bbox[3] - bbox[1])])      # same place in the garment, seen from behind
+to_back = back_map(fbox, bbox, fm, bm)      # same place in the garment, seen from behind (back_place.py)
 for k_, m_ in (("front", fm), ("back", bm)):
     (xa, ya), (xb, yb) = [p if k_ == "front" else to_back(p) for p in ((P["hem_x"][0], P["neck_y"] + (NECK["front_depth_cm"] + 4) * ppc), (P["hem_x"][1], P["hem_y"]))]
     if not seen_whole(m_, min(xa, xb), max(xa, xb), ya, yb, [[p if k_ == "front" else to_back(p) for p in (np.array(P[f"sleeve_image_{w_}"][q], float) for q in ("S", "Co", "Ci"))] for w_ in ("left", "right")], ppc, 0.85 if k_ == "front" else 0.75):

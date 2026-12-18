@@ -1,35 +1,25 @@
 {
- "code": "37058c96e5a9c249",
  "reviewers": [
-  "fable (fresh, 2026-12-16: the whole change, then the mends of its findings)",
-  "opus (fresh, 2026-12-16: the whole change, then the mends of its findings)"
+  "fable (fresh agent, did not write the code): ran real.py/real2.py on the three products and mut.py/mut2.py mutants, then rechecked the mends",
+  "opus (fresh agent, did not write the code): ran real.py/rows.py on the three products, then rechecked the mend"
  ],
  "findings": [
   {
-   "title": "prints.lay: ink that fades into the cloth ended in a hard contour",
-   "proved_by": "fable: a drawn blot, at three cloths and resolutions",
-   "fixed": true
+   "fixed": true,
+   "title": "top_middle (collar-top band) is not the body's middle on real photos: band holds the shoulder line, 0.2-0.5 cm off, two products worse than before",
+   "proved_by": "opus rows.py and fable real.py on m7870287, m6238769, m7779210; mended by body_middle, rechecked: all within 0.15 cm"
   },
   {
-   "title": "prints.lay: a thin pale line away from strong ink was no longer drawn",
-   "proved_by": "fable: a drawn line; opus: the line art of m7858495's photograph, 2307 places lost, now 6",
-   "fixed": true
+   "fixed": true,
+   "title": "test_back_place did not test the scale or y: no_scale, inv_scale, y_garbage mutants passed",
+   "proved_by": "fable mut.py; mended: back drawn at its own scale, y asserted, FAULT=scale; rechecked by fable mut2.py, all caught"
   },
   {
-   "title": "prints.lay: holes in white ink on grey cloth",
-   "proved_by": "opus: the whole program on the grey m7870287, 2144 places off, now 47",
-   "fixed": true
-  },
-  {
-   "title": "prints.lay: dark ink taken for shade was erased inside a print",
-   "proved_by": "opus: m7858495's photograph",
-   "fixed": true
-  },
-  {
-   "title": "prints.lay: a light halo round the letters on grey cloth; a step of 4 levels is left, not to be seen",
-   "proved_by": "opus: the whole program on the grey m7870287",
-   "fixed": true
+   "fixed": true,
+   "title": "test could not tell a y anchored on the front box top, or sy used for x",
+   "proved_by": "fable mut2.py; mended: back on its own top row and stretched sideways; rechecked by fable: caught 1.67/1.83 and 1.59/1.45 cm"
   }
  ],
- "when": "2026-12-16 23:42"
+ "code": "6721cc5d11ff9b76",
+ "when": "2026-12-18 21:18"
 }
