@@ -59,7 +59,8 @@
 |---|---|---|
 | 품질 검사 (보여 주기 전) | `python drape/quality_gate.py <name> <draped.npz> <body fitted.npz> [tex_uv.npz] [--json out.json]` → 항목별 ok/FAIL과 가장 나쁜 곳의 좌표·판 이름. product_build가 자동으로 돌리고 `evidence/quality_<name>.json`에 남긴다 | 20초 |
 | 6방향 한 화면 | 뷰어 서버에서 `viewer/sheet.html?m=<뷰어 이름>` (앞·양옆·뒤·목어깨 위 2장) | - |
-| 천 계산 (Colab T4) | 1단계가 찍은 파일과 줄. 손으로 할 때는 아래 "Colab에서 천 계산" | 티·니트 한 벌 6~7분 |
+| 천 계산 (Kaggle, 자동) | `python drape/gpu/kaggle_run.py m<id>:<원단> [m<id>:<원단> ...]`: 올리기, T4에서 차례로 계산(30분 상한), 받기, 도장 확인까지. exit 0이면 줄 끝의 경로를 `--result`로. exit 3이면 오늘 Kaggle 할당이 모자라니 Colab(아래)으로. 할당은 `python drape/gpu/gpu_budget.py`(주 시간을 남은 날로 나눔, 안 쓴 시간은 뒤로 넘어감). 두 벌을 동시에는 못 돌린다: 계산기가 한 기계에 하나만 허락한다 | 한 벌 약 7분 + 기계 기다림 1~10분, 묶어 보내면 준비는 한 번 |
+| 천 계산 (Colab T4, Kaggle 할당이 모자랄 때) | 1단계가 찍은 파일과 줄. 손으로 할 때는 아래 "Colab에서 천 계산" | 티·니트 한 벌 6~7분 |
 | GPU 결과로 이어서 만들기 | `python drape/product_build.py products/m<id> "<size>" --result ~/Downloads/m<id>_worn.npz` | 한 벌 55초, 두 벌 함께 2분(단계마다 초가 찍힌다) |
 | **고친 것이 나아졌나 (점수보다 먼저)** | 옷을 고쳤으면 3단계가 부른다: `python drape/pair.py compare <이름>` → 브리프를 **opus**에게 → `pair.py answer <이름> <답.json>`. 이긴 뷰가 진 뷰보다 많을 때만 새 옷이 남는다. 파일을 옮기지 않는 실험은 `pair.py make <이름> <옛 view_1..6.png 폴더> <새 뷰어 이름>`. 묻지 않고 간직하려면 `pair.py keep <이름>`(품질 검사를 통과한 옷만). 새 옷을 포기하고 옛 옷으로 돌아가려면 `pair.py back <이름>`. sonnet은 자리(왼쪽)만 보고 답해서 안 쓴다. 빛·색을 조금 바꾼 것은 opus도 못 가른다(6장 모두 같음) | 그림 40초 |
 | 속성 테스트 | `python gates.py tests`. 무엇을 돌리는지는 `gates.py`의 TESTS, 시험마다 무엇을 보는지는 그 파일 첫머리에 있다 | 각 1분 안 |

@@ -1,6 +1,6 @@
 {
- "code": "6721cc5d11ff9b76",
- "when": "2026-12-18 21:18",
+ "code": "2dade444f113a708",
+ "when": "2026-12-19 18:08",
  "tests": {
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -29,6 +29,14 @@
   "gpu/test_gate_stamp.py": {
    "ok": true,
    "tail": "PASS"
+  },
+  "gpu/test_gpu_budget.py 0": {
+   "ok": true,
+   "tail": "seed 0: ok (87 of 300 weeks had a last day longer than a day can hold)"
+  },
+  "gpu/test_gpu_budget.py 1": {
+   "ok": true,
+   "tail": "seed 1: ok (94 of 300 weeks had a last day longer than a day can hold)"
   },
   "test_gates.py": {
    "ok": true,
@@ -232,7 +240,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_right 0.76 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner"
   }
  }
 }
