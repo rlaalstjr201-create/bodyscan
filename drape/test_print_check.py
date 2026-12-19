@@ -6,7 +6,10 @@ of pattern points, their texture placed as flat_texture.py places it, at a rando
   (3) property: a photo whose body is not the chart's chest wide at its length's scale, or whose sleeves lie along the body
       or down beside it to the hem (wider there than the hem's points), so that its width cannot be read, is not measured
   (4) property: with two prints on a side, the chest logo on the other side or missing fails (outside review, 2026-12-19)
-  (5) property: a print too near the cloth's colour to be read on the photo is reported (it could be anywhere)Planted faults that must fail: FAULT=mirror (the photo's sides taken the wrong way round), FAULT=loose (the place limit
+  (5) property: a print too near the cloth's colour to be read on the photo is reported (it could be anywhere)
+  (6) property: with long sleeves laid down beside the body, each sleeve's length (shoulder point to outer cuff corner, on
+      the outline) checks the scale against the seller's sleeve length: the same print passes, moved 2 cm fails; a seller's
+      sleeve 12 % longer or a point off the outline is refused (m7779210's knit, user 2026-12-20)Planted faults that must fail: FAULT=mirror (the photo's sides taken the wrong way round), FAULT=loose (the place limit
 3 cm), FAULT=onebox (one box round all of a side's ink). Run: python drape/test_print_check.py <seed>"""
 import os, sys
 import numpy as np
@@ -103,7 +106,40 @@ def one(r, case):
     a, m = photo(r, L, chest - 10, neck, [box], cm, flip, straight=True)
     for hem in (chest - 10, None):      # the hem's width given, or none at all: both refuse
         assert pc.photo_side(a, m, size, nk, flip, front, hem)[0] is None, f"(3) case {case}: sleeves beside the body (hem {hem}) were measured"
+    laid_sleeves(r, L, chest, neck, cm, size, nk, box, flip, front, case)
     return L, chest, neck, cm, size, nk
+
+
+def laid_of(m, cm, L):
+    """the straight-sleeve photo's points as flat_points gives them: shoulder points 8 cm below the shoulder-neck line, cuff
+    corners at the hem, the sleeves' inner edges 5 cm in, a rib hem 4 cm narrower than the body each side; the seller's sleeve"""
+    y_s, y_h = int(12 * cm + 8 * cm), int(12 * cm + L * cm) - 1          # photo(): the shoulder-neck line at 12 cm
+    (s0, s1), (c0, c1) = [(np.nonzero(m[y])[0].min(), np.nonzero(m[y])[0].max()) for y in (y_s, y_h)]
+    inner = [((s0 + 5 * cm, y_s), (c0 + 5 * cm, y_h)), ((s1 - 5 * cm, y_s), (c1 - 5 * cm, y_h))]
+    return {"sleeves": [((s0, y_s), (c0, y_h)), ((s1, y_s), (c1, y_h))], "inner": inner,
+            "hem": [(c0 + 9 * cm, y_h), (c1 - 9 * cm, y_h)], "seller": L - 8}
+
+
+def laid_sleeves(r, L, chest, neck, cm, size, nk, box, flip, front, case):
+    """(6) the straight-sleeve photo with its sleeves' points and the seller's sleeve length (shoulder point 6 cm below the
+    shoulder-neck line, outer cuff corner at the hem): the same print passes, moved 2 cm fails; a seller's sleeve 12 % longer
+    or a shoulder point 3 cm off the outline is refused"""
+    a, m = photo(r, L, chest, neck, [box], cm, flip, straight=True)
+    laid = laid_of(m, cm, L)
+    ph, why = pc.photo_side(a, m, size, nk, flip, front, None, None, laid)
+    assert ph is not None, f"(6) case {case}: sleeves beside the body with the seller's sleeve length were not measured: {why}"
+    assert passes(r, L, chest, [box], ph, front), f"(6) case {case}: the same print fails, the scale checked by the sleeves"
+    b = (box[0] + 2, box[1], box[2] + 2, box[3])
+    if max(abs(b[0]), abs(b[2])) < chest / 2 - pc.IN_CM - 0.5:
+        assert not passes(r, L, chest, [b], ph, front), f"(6) case {case}: the print 2 cm sideways passed, the scale checked by the sleeves"
+    side = (chest / 2 - 7.5, L / 2, chest / 2 - 4.0, L / 2 + 3)          # a mark 3.5 to 7.5 cm in from the body's side, wider than the rib hem
+    a2, m2 = photo(r, L, chest, neck, [box, side], cm, flip, straight=True)
+    ph2, why = pc.photo_side(a2, m2, size, nk, flip, front, None, None, laid_of(m2, cm, L))
+    assert ph2 is not None and not passes(r, L, chest, [box], ph2, front), f"(6) case {case}: a print near the body's side only on the photo passed"
+    (S, Co), (S1, Co1) = laid["sleeves"]
+    off = dict(laid, sleeves=[((S[0] + 3 * cm, S[1]), Co), (S1, Co1)])
+    for what, bad in (("a seller's sleeve 12 % longer", dict(laid, seller=(L - 8) * 1.12)), ("a shoulder point 3 cm off the outline", off)):
+        assert pc.photo_side(a, m, size, nk, flip, front, None, None, bad)[0] is None, f"(6) case {case}: {what} was measured"
 
 
 def two_prints(r):
@@ -125,6 +161,10 @@ def main(seed):
     r = np.random.default_rng(seed)
     d = np.linalg.norm(pc.lab(TONE[None, None].astype(float)) - pc.lab(CLOTH[None, None].astype(float)))
     assert pc.FAINT < d < pc.INK, f"the faint print's colour is {d:.1f} from the cloth's"
+    head = ["총장", "어깨너비", "소매길이"]
+    page = {"tables": [[head, ["사이즈를 직접 입력해주세요"], ["64", "48", "60"], ["66", "50", "61"]]]}
+    got = (pc.seller_value(page, "소매길이", 1, 66.0), pc.seller_value(page, "소매길이", 0, 66.0), pc.seller_value(page, "암홀", 0, 64.0))
+    assert got == (61.0, None, None), f"(6) the seller's sleeve read as {got}: the size's row, checked by 총장, or nothing"
     for case in range(6):
         one(r, case)
     two_prints(r)

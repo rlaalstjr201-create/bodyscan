@@ -88,9 +88,9 @@
   }
  },
  "garment": "132a3334c1416771",
- "code": "9479a3e2fca86bc0",
+ "code": "e85cffc5800cb068",
  "body": "runs/model160t_s_down/fitted.npz",
- "when": "2026-12-20 01:08",
+ "when": "2026-12-20 02:31",
  "prints": {
   "pass": true,
   "sides": {

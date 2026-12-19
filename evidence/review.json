@@ -1,71 +1,21 @@
 {
- "code": "bbe9dcc1b25a0ab0",
+ "code": "3b8d1ac381cd6ab0",
  "reviewers": [
   "opus-a (agent af89f3be5dd3989a3)",
   "opus-b (agent acb49b96c39aa1b2b)"
  ],
  "findings": [
   {
-   "title": "photo middle line read from the bottom rows, pulled by cuffs and a curved hem",
-   "proved_by": "opus-b: 0.7-2.2 cm off on m7779210 and m6238769",
+   "title": "on the sleeve path the body region was cut to the rib hem's width, missing prints 17-21 cm out",
+   "proved_by": "opus-a: a mark painted at x 440-480 on the m7779210 photo only passed; now FAIL at three spots",
    "fixed": true
   },
   {
-   "title": "the scale's chest width took in sleeves laid against the body",
-   "proved_by": "opus-b: widest run included sleeves; straight sleeves to the hem measured",
-   "fixed": true
-  },
-  {
-   "title": "the neck label counted as a print",
-   "proved_by": "opus-b: front photo label inside the neck opening read as ink",
-   "fixed": true
-  },
-  {
-   "title": "one box round all of a side's ink: a logo on the other side or missing passed",
-   "proved_by": "opus-a: swapped logo passed",
-   "fixed": true
-  },
-  {
-   "title": "a print near the cloth's colour in the garment passed",
-   "proved_by": "opus-a: Lab 10-25 print invisible on both sides",
-   "fixed": true
-  },
-  {
-   "title": "a print pass outlived changes to the photo or pattern",
-   "proved_by": "opus-a: flat_points edited, quality still passed",
-   "fixed": true
-  },
-  {
-   "title": "no hem width meant no guard against sleeves beside the body",
-   "proved_by": "opus-b: straight-sleeve photo with no hem width measured",
-   "fixed": true
-  },
-  {
-   "title": "underarm points used for the body's width were off the body's sides",
-   "proved_by": "opus-a, opus-b: m6238769 U points off the cloth, m7779210 on the sleeves' outer edges; path removed",
-   "fixed": true
-  },
-  {
-   "title": "the cuff scale check compared the photo's own cuff with itself",
-   "proved_by": "opus-b: chart 소매립 written from the same photo; +-20 % scale accepted; path removed",
-   "fixed": true
-  },
-  {
-   "title": "on the cuff path sleeve marks fell inside the body region",
-   "proved_by": "opus-a: painted sleeve mark gave a count mismatch; path removed",
-   "fixed": true
-  },
-  {
-   "title": "limit_logged accepted any 20-char line already in the log",
-   "proved_by": "opus-a: the log's first line waived a made-up finding; now needs the finding's title",
-   "fixed": true
-  },
-  {
-   "title": "a tonal print present in the photo but missing from the garment passes",
-   "proved_by": "opus-a: a Lab 10-25 photo-only print passed; reading the photo at Lab 10 picks up creases",
+   "title": "the sleeve-length scale is chosen, not verified: the seller's widths disagree by 15-16 %",
+   "proved_by": "opus-b: at 15.97 px/cm S-S 44.5 vs 어깨너비 53, hem_x 39.3 vs 밑단단면 46",
    "fixed": false,
-   "limit": "a print within Lab 10-25 of the cloth that only the photo has is not caught, because the photo's creases reach Lab 10"
+   "limit": "on m7779210 the seller's 총장 and 소매길이 fit the length scale, while 어깨너비 53 vs 44.5 cm and 밑단단면 46 vs 39.3 cm are about 15 % off; the user kept the sleeve-length scale (2026-12-20)"
   }
  ],
- "when": "2026-12-20 01:22"
+ "when": "2026-12-20 02:43"
 }
