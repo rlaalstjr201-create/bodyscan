@@ -235,7 +235,7 @@ for k_, m_ in (("front", fm), ("back", bm)):
     (xa, ya), (xb, yb) = [p if k_ == "front" else to_back(p) for p in ((P["hem_x"][0], P["neck_y"] + (NECK["front_depth_cm"] + 4) * ppc), (P["hem_x"][1], P["hem_y"]))]
     if not seen_whole(m_, min(xa, xb), max(xa, xb), ya, yb, [[p if k_ == "front" else to_back(p) for p in (np.array(P[f"sleeve_image_{w_}"][q], float) for q in ("S", "Co", "Ci"))] for w_ in ("left", "right")], ppc, 0.85 if k_ == "front" else 0.75):
         sys.exit(f"{k_} photo: the garment cannot be told from the background (a white garment, or a white label at its edge, on a light floor?): flat_texture.py cannot draw it")
-RIB = (P["hem_y"] - P["rib_top_y"]) / ppc; NR = NECK.get("rib_cm") or 2.0; vneck = "V" in NECK["shape"]; resize = lambda s: np.asarray(Image.fromarray(np.clip(s, 0, 255).astype(np.uint8)).resize((max(round(s.shape[1] * SC / ppc), 1), max(round(s.shape[0] * SC / ppc), 1)), Image.LANCZOS), float)
+RIB = (P["hem_y"] - P["rib_top_y"]) / ppc; BACK_D = NECK.get("back_depth_cm", 3.0); NR = NECK.get("rib_cm") or 2.0; vneck = "V" in NECK["shape"]; resize = lambda s: np.asarray(Image.fromarray(np.clip(s, 0, 255).astype(np.uint8)).resize((max(round(s.shape[1] * SC / ppc), 1), max(round(s.shape[0] * SC / ppc), 1)), Image.LANCZOS), float)
 
 
 def known_patches(a, m):
@@ -250,7 +250,7 @@ def known_patches(a, m):
 def plain_cloth(a, m, back):
     """(the photo in even light, where it shows plain cloth of the body: no neck, hem, sleeve, label, or shade too deep to read)"""
     cut = known_patches(a, m); even = flatten_light(a, m, med=med, cut=cut); H, W = m.shape; B = np.stack([gaussian_filter(a[..., c], 4) for c in range(3)], 2); Lb = B.mean(2); Lm = np.median(Lb[m]); tint = np.abs(B / np.maximum(Lb[..., None], 1) - np.median((B / np.maximum(Lb[..., None], 1))[m], 0)).max(2)
-    mid = to_back((cx, P["neck_y"])) if back else np.array([cx, P["neck_y"]]); down = (np.arange(H) - mid[1]) / ppc; wide = neck_half(down, NECK["width_cm"] / 2, 3.0 if back else NECK["front_depth_cm"], NR + 1.5, vneck and not back)
+    mid = to_back((cx, P["neck_y"])) if back else np.array([cx, P["neck_y"]]); down = (np.arange(H) - mid[1]) / ppc; wide = neck_half(down, NECK["width_cm"] / 2, BACK_D if back else NECK["front_depth_cm"], NR + 1.5, vneck and not back)
     far = np.abs(np.arange(W)[None] - mid[0]); half_ = (P["hem_x"][1] - P["hem_x"][0]) / 2; good = binary_erosion(m, iterations=int(0.6 * ppc)) & ~binary_dilation(cut | (tint > 0.35), iterations=int(0.5 * ppc)) & (Lb > 0.6 * Lm) & (Lb < 1.6 * Lm) & ~deep_shade(a, m) & (far > (wide * ppc)[:, None]) & (far < 0.75 * half_) & (np.arange(H)[:, None] < (to_back((cx, P["hem_y"]))[1] if back else P["hem_y"]) - (max(RIB, 2.5) + 1) * ppc) & (np.arange(H)[:, None] > mid[1] + 4 * ppc)
     return even, good, cut
 
@@ -260,8 +260,8 @@ side_by_side = ThreadPoolExecutor(4).map      # numpy, scipy and OpenCV let the 
 printed, inked = {}, {}
 arms = [[np.array(P[f"sleeve_image_{k}"][q], float) for q in ("S", "Ci")] for k in ("left", "right")]
 for k_, a_, m_, cut_, arms_ in (("front", fr, fm, fcut, arms), ("back", bk, bm, bcut, [[to_back(p) for p in q] for q in arms])):      # what cannot be drawn stops the garment: nothing is left out without a word
-    bow_ = NECK.get("bow_cm") or 0.0; mid_ = to_back((cx, P["neck_y"])) if k_ == "back" else (cx, P["neck_y"]); hole = np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < (neck_half((np.arange(m_.shape[0]) - mid_[1]) / ppc, NECK["width_cm"] / 2, 3.0 if k_ == "back" else NECK["front_depth_cm"], 0.3 + bow_, vneck and k_ == "front") * ppc)[:, None]      # through the neck one sees the inside of the other panel
-    band_ = np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < (neck_half((np.arange(m_.shape[0]) - mid_[1]) / ppc, NECK["width_cm"] / 2, 3.0 if k_ == "back" else NECK["front_depth_cm"], NR + 1.0 + bow_, vneck and k_ == "front") * ppc)[:, None]      # the neckband and the shade under it: looked at in band()
+    bow_ = NECK.get("bow_cm") or 0.0; mid_ = to_back((cx, P["neck_y"])) if k_ == "back" else (cx, P["neck_y"]); hole = np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < (neck_half((np.arange(m_.shape[0]) - mid_[1]) / ppc, NECK["width_cm"] / 2, BACK_D if k_ == "back" else NECK["front_depth_cm"], 0.3 + bow_, vneck and k_ == "front") * ppc)[:, None]      # through the neck one sees the inside of the other panel
+    band_ = np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < (neck_half((np.arange(m_.shape[0]) - mid_[1]) / ppc, NECK["width_cm"] / 2, BACK_D if k_ == "back" else NECK["front_depth_cm"], NR + 1.0 + bow_, vneck and k_ == "front") * ppc)[:, None]      # the neckband and the shade under it: looked at in band()
     middle = (np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < 0.75 * (P["hem_x"][1] - P["hem_x"][0]) / 2) & (np.arange(m_.shape[0])[:, None] < (to_back((cx, P["hem_y"]))[1] if k_ == "back" else P["hem_y"]) - (max(RIB, 2.5) + 1) * ppc) & ~band_
     left_ = left_out(a_, m_, cut_ | hole & m_, ppc, middle)
     left_ = left_ if left_.sum() > 2 * ppc ** 2 else np.zeros_like(left_)

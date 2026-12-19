@@ -1,55 +1,15 @@
 {
- "code": "2dade444f113a708",
+ "reviewers": [
+  "opus-a (fresh agent, ran wide.py, real photo overlays)",
+  "opus-b (fresh agent, ran wide.py.2.py, make_tee on scratch, real photo crops)"
+ ],
+ "code": "443088bb5c8bb2ef",
  "findings": [
   {
-   "proved_by": "opus probe.py; mended: recorded at first with end = push + limit; rechecked by opus: share free 9 days later",
+   "proved_by": "opus-a rev_bn_a/wide.py and opus-b rev_bn_b/wide.py.2.py; mended: window = front neck width/2 + 4 cm; test draws 8..32 cm necks, FAULT=fixed fails; opus-a reran wide2.py: all widths read 2.50",
    "fixed": true,
-   "title": "an open run (end None) blocked Kaggle for good if the program was killed"
-  },
-  {
-   "proved_by": "opus probe.py; mended: only KernelWorkerStatus ends it; rechecked: 429/ConnectionError polls ignored",
-   "fixed": true,
-   "title": "any output containing 'error' ended the wait while the kernel still ran"
-  },
-  {
-   "proved_by": "fable sim.py; mended: 120 min queue, limit+5 after RUNNING, dataset deleted only after an end; rechecked by opus probe2.py",
-   "fixed": true,
-   "title": "wait gave up minutes+15 after push, closed the entry and deleted the dataset while queued/running"
-  },
-  {
-   "proved_by": "fable sim.py; mended: charged 0 when it ended unseen; rechecked by sim.py: 0.0 min",
-   "fixed": true,
-   "title": "a run never seen RUNNING was charged the whole queue"
-  },
-  {
-   "proved_by": "fable two.py; mended: gpu_budget.record rereads the log, replaces by id; rechecked: both runs kept",
-   "fixed": true,
-   "title": "two kaggle_run processes lost one run's hours"
-  },
-  {
-   "proved_by": "fable sim.py; mended: end only after QUEUED/RUNNING seen or 3 min; rechecked by opus probe2.py",
-   "fixed": true,
-   "title": "a stale COMPLETE right after a push was taken as the end"
-  },
-  {
-   "proved_by": "fable mut.py ws/used/week; mended: property (4) vs brute force; all three mutants caught",
-   "fixed": true,
-   "title": "test_gpu_budget could not catch a wrong week start, clipping, or a week total that never falls"
-  },
-  {
-   "proved_by": "fable test run; mended: the limit stated in gpu_budget's docstring; rechecked by opus",
-   "fixed": true,
-   "title": "property (1) skipped about 30% of weeks"
-  },
-  {
-   "proved_by": "opus probe2.py; mended: charged from the first failed poll after QUEUED; probe2: began+10",
-   "fixed": true,
-   "title": "after the mend for 4, a run whose polls all failed while running was charged 0"
+   "title": "back_depth searched a fixed 12 cm half window: necks wider than 24 cm read too shallow (28 cm neck: 1.2 for 2.5)"
   }
  ],
- "reviewers": [
-  "fable (fresh agent, first review, ran sim.py/two.py/mut.py offline)",
-  "opus (fresh agent, ran probe.py/probe2.py offline, rechecked every mend)"
- ],
- "when": "2026-12-19 18:08"
+ "when": "2026-12-19 19:25"
 }

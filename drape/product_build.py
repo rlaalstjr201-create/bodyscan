@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from flat_photos import flat_candidates, garment_mask
 from landmarks import AGREE_CM, CORNER_PTS, FRONT, agreed_points, hybrid_points, outline_points
 from photo_sizes import measure
-import vision, armhole_seam, pair, pattern_outline, remarks
+import vision, armhole_seam, back_neck, pair, pattern_outline, remarks
 import quality_gate as qg
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gpu"))
 import gate_stamp
@@ -236,7 +236,8 @@ def write_chart(d, page, size, C, m, kind, rep):
     if "neck_depth" in m and "neck_width" in m:
         chart["neck"] = {"shape": "VNeckHalf" if m["neck_depth"] > 0.6 * m["neck_width"] else "CircleNeckHalf",
                          "front_depth_cm": round(m["neck_depth"], 1), "width_cm": round(m["neck_width"], 1),
-                         "rib_cm": round(float(m.get("neck_rib", 0)), 1), **({"bow_cm": round(m["neck_bow"], 1)} if "neck_bow" in m else {}), **({"point_deg": round(m["neck_point"])} if "neck_point" in m else {})}
+                         "rib_cm": round(float(m.get("neck_rib", 0)), 1), **({"bow_cm": round(m["neck_bow"], 1)} if "neck_bow" in m else {}), **({"point_deg": round(m["neck_point"])} if "neck_point" in m else {}),
+                         **({"back_depth_cm": round(m["back_depth"], 1)} if "back_depth" in m else {})}
     p = d / "chart.json"; p.write_text(json.dumps(chart, ensure_ascii=False, indent=1), encoding="utf-8")
     return p
 
@@ -380,6 +381,9 @@ def main():
         point, rough = neck_point(a, P, m["ppc"]); w_, d_ = m["neck_width"] / 2, m["neck_depth"]; as_cut = 2 * float(np.degrees(np.arctan2(w_, d_) + np.arctan(4 * np.mean(bow) / np.hypot(w_, d_))))
         if rep.check("V's point read off the photo is the one its bow makes (15 deg), its edge clear (0.15 cm)", abs(point - as_cut) <= 15 and rough <= 0.15, f"{point:.0f} deg read, {as_cut:.0f} from the bow, edge scatters {rough:.2f} cm"):
             m["neck_point"] = point
+    if back and "neck_width" in m:
+        m["back_depth"] = back_neck.read(front, back, m["ppc"], m["neck_width"])
+        rep.check("back neck depth from the back photo, 0.5..6 cm", 0.5 <= m["back_depth"] <= 6, f"{m['back_depth']:.1f} cm")
     under = None
     if back and C["소매길이"] > 35:      # a long sleeve: how wide and how deep under the arm, no chart says it
         rear = np.asarray(Image.open(back).convert("RGB"))

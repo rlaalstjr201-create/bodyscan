@@ -224,6 +224,20 @@ def crew_depth(pat, depth):
                 assert abs(V[i, 0]) < 1e-6, "the neckline does not end at the centre"; w = abs(V[j, 0]); V[i, 1] = V[j, 1] - depth; pn["vertices"] = V.tolist(); e["curvature"]["params"][0] = (w ** 2 + depth ** 2) / (2 * depth)
 
 
+def back_neck_depth(pat, depth):
+    """the back neckline's middle `depth` cm below the neck's corner, as the back photo shows it (back_neck.py). GarmentCode's came out
+    3.15 cm for the photo's 2.35 and the back's print sat 1.3 cm nearer the neck than on the garment (blind judges, 2026-12-16)"""
+    for n, pn in pat["panels"].items():
+        for e in pn["edges"] if n.endswith("btorso") else []:
+            if "collar" in (e.get("label") or ""):
+                V = np.array(pn["vertices"], float)
+                i = min(e["endpoints"], key=lambda k: abs(V[k, 0]))
+                j = next(k for k in e["endpoints"] if k != i)
+                assert abs(V[i, 0]) < 1e-6, "the back neckline does not end at the centre"
+                V[i, 1] = V[j, 1] - depth
+                pn["vertices"] = V.tolist()
+
+
 def bow_neck(pat, b):
     """the sides of a V neckline bowed out by b cm at their middle, as the photo shows them (product_build.neck_bow). Cut straight, they met the back
     neckline at the shoulder in a corner and all the bend lay in the back (blind judges, 2026-12-12)"""
@@ -314,6 +328,8 @@ if NK.get("shape") == "CircleNeckHalf" and "front_depth_cm" in NK:
     crew_depth(pat, NK["front_depth_cm"]); print(f"neck front depth made the chart's {NK['front_depth_cm']} cm")
 if NK.get("shape") == "VNeckHalf" and NK.get("bow_cm"):
     bow_neck(pat, NK["bow_cm"]); print(f"V neckline bowed out by the photo's {NK['bow_cm']} cm")
+if NK.get("back_depth_cm"):
+    back_neck_depth(pat, NK["back_depth_cm"]); print(f"neck back depth made the photo's {NK['back_depth_cm']} cm")
 smooth_neck(pat)
 SLEEVE_CUT = STD and "암홀" in C and os.environ.get("TEE_SLEEVE", "1") == "1"
 if P["shoulder_w"] < C["어깨너비"] and not SLEEVE_CUT:
