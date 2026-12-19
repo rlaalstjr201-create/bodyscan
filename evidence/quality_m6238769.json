@@ -88,7 +88,15 @@
   }
  },
  "garment": "132a3334c1416771",
- "code": "3b37d61dfc21c41b",
+ "code": "9479a3e2fca86bc0",
  "body": "runs/model160t_s_down/fitted.npz",
- "when": "2026-12-16 01:58"
+ "when": "2026-12-20 01:08",
+ "prints": {
+  "pass": true,
+  "sides": {
+   "front": "the photo's body is 38.8 cm wide at its length's scale, the chart's chest 53.0: scales 5 % apart",
+   "back": "no hem width (flat_points hem_x, or the front photo's) to tell the body's sides from sleeves beside it"
+  },
+  "inputs": "f5f84d6c1024f3a1"
+ }
 }

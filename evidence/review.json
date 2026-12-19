@@ -1,30 +1,71 @@
 {
+ "code": "bbe9dcc1b25a0ab0",
+ "reviewers": [
+  "opus-a (agent af89f3be5dd3989a3)",
+  "opus-b (agent acb49b96c39aa1b2b)"
+ ],
  "findings": [
   {
-   "fixed": true,
-   "proved_by": "opus-a and opus-b probe.py; mended: refused with exit 2 before any stage; rechecked by both: 'calls: []', exit 2",
-   "title": "one product given in two sizes ran as one job twice, M's outcome lost, exit 0"
+   "title": "photo middle line read from the bottom rows, pulled by cuffs and a curved hem",
+   "proved_by": "opus-b: 0.7-2.2 cm off on m7779210 and m6238769",
+   "fixed": true
   },
   {
-   "fixed": true,
-   "proved_by": "opus-a and opus-b probe.py; mended: gpu() catches it, each garment says the GPU run failed; rechecked by both",
-   "title": "an exception from kaggle_run.main crashed make_garment with no outcome printed"
+   "title": "the scale's chest width took in sleeves laid against the body",
+   "proved_by": "opus-b: widest run included sleeves; straight sleeves to the hem measured",
+   "fixed": true
   },
   {
-   "fixed": true,
-   "proved_by": "opus-a probe.py okexit; mended: exit 0 only for exactly 'stage 3: ok'; rechecked: exit 1",
-   "title": "stage 3 exit 1 with report status ok counted as success"
+   "title": "the neck label counted as a print",
+   "proved_by": "opus-b: front photo label inside the neck opening read as ink",
+   "fixed": true
   },
   {
-   "fixed": true,
-   "proved_by": "opus-b label mutant passed; mended: property (4) and FAULT=label; rechecked: mutant fails at case 7",
-   "title": "test never checked outcome texts nor a GPU returning 1 or raising"
+   "title": "one box round all of a side's ink: a logo on the other side or missing passed",
+   "proved_by": "opus-a: swapped logo passed",
+   "fixed": true
+  },
+  {
+   "title": "a print near the cloth's colour in the garment passed",
+   "proved_by": "opus-a: Lab 10-25 print invisible on both sides",
+   "fixed": true
+  },
+  {
+   "title": "a print pass outlived changes to the photo or pattern",
+   "proved_by": "opus-a: flat_points edited, quality still passed",
+   "fixed": true
+  },
+  {
+   "title": "no hem width meant no guard against sleeves beside the body",
+   "proved_by": "opus-b: straight-sleeve photo with no hem width measured",
+   "fixed": true
+  },
+  {
+   "title": "underarm points used for the body's width were off the body's sides",
+   "proved_by": "opus-a, opus-b: m6238769 U points off the cloth, m7779210 on the sleeves' outer edges; path removed",
+   "fixed": true
+  },
+  {
+   "title": "the cuff scale check compared the photo's own cuff with itself",
+   "proved_by": "opus-b: chart 소매립 written from the same photo; +-20 % scale accepted; path removed",
+   "fixed": true
+  },
+  {
+   "title": "on the cuff path sleeve marks fell inside the body region",
+   "proved_by": "opus-a: painted sleeve mark gave a count mismatch; path removed",
+   "fixed": true
+  },
+  {
+   "title": "limit_logged accepted any 20-char line already in the log",
+   "proved_by": "opus-a: the log's first line waived a made-up finding; now needs the finding's title",
+   "fixed": true
+  },
+  {
+   "title": "a tonal print present in the photo but missing from the garment passes",
+   "proved_by": "opus-a: a Lab 10-25 photo-only print passed; reading the photo at Lab 10 picks up creases",
+   "fixed": false,
+   "limit": "a print within Lab 10-25 of the cloth that only the photo has is not caught, because the photo's creases reach Lab 10"
   }
  ],
- "reviewers": [
-  "opus-a (fresh agent, ran probe.py dupsize/raise/okexit)",
-  "opus-b (fresh agent, ran probe.py and a label mutant)"
- ],
- "code": "6d04a6e7035d8aed",
- "when": "2026-12-19 19:37"
+ "when": "2026-12-20 01:22"
 }

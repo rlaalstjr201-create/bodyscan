@@ -28,6 +28,7 @@ def call(f, *a):
 for c in g.CODE + ["drape/test_a.py"]:
     p = tmp / c; p.parent.mkdir(parents=True, exist_ok=True); p.write_text("# " + c + "\n", encoding="utf-8")
 (tmp / "drape/product_build.py").write_text("import helper_a\n# python drape/helper_c.py\n"); (tmp / "drape/helper_a.py").write_text("from helper_b import x\nimport helper_r as R\n"); (tmp / "helper_r.py").write_text("x = 1\n"); [(tmp / f"drape/{k}").write_text("x = 1\n") for k in ("helper_b.py", "helper_c.py", "lone.py", "lone.sh", "gpu/lone.py")]
+(tmp / "drape/print_check.py").write_text("import sys, json, os\nok = not os.path.exists('print_bad')\njson.dump({'pass': ok, 'sides': {}}, open(sys.argv[3], 'w')); sys.exit(0 if ok else 1)\n")      # gates.quality runs it after the quality gate
 (tmp / "drape/quality_gate.py").write_text("import sys, json\nj = sys.argv[sys.argv.index('--json') + 1]; ok = open(sys.argv[2], 'rb').read() != b'bad'\njson.dump({'pass': ok, 'checks': {}}, open(j, 'w')); sys.exit(0 if ok else 1)\n")
 for p in g.garment_files(N):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(b"cloth")
@@ -70,9 +71,9 @@ def gpunow():
 code = lambda: (tmp / str(rng.choice([c for c in g.CODE if c != "drape/fit.sh"]))).open("a").write("x = 1\n")      # not fit.sh: state() writes it anew
 SPOIL = {     # name: (how, does it also stop a commit of pipeline code)
     "tests gone": (lambda: (g.EV / "tests.json").unlink(), True), "test failing": (lambda: edit("tests.json", lambda d: d["tests"]["a"].update(ok=False)), True), "review gone": (lambda: (g.EV / "review.json").unlink(), True),
-    "finding open": (lambda: edit("review.json", lambda d: d["findings"][0].update(fixed=False)), True), "gpu run missing": (lambda: edit("gpu.json", lambda d: d["runs"].pop(int(rng.integers(len(d["runs"]))))), True),
+    "finding open": (lambda: edit("review.json", lambda d: d["findings"][0].update(fixed=False)), True), "a limit not in the log": (lambda: edit("review.json", lambda d: d["findings"][0].update(fixed=False, limit="a known limit nobody wrote down")), True),"gpu run missing": (lambda: edit("gpu.json", lambda d: d["runs"].pop(int(rng.integers(len(d["runs"]))))), True),
     "gpu test failed too": (lambda: edit("gpu.json", lambda d: d["runs"].append("test 2 none FAIL")), True), "a planted fault not caught": (lambda: edit("gpu.json", lambda d: d["runs"].append(f"test 2 {['bend', 'stretch', 'rest'][int(rng.integers(3))]} PASS")), True), "code changed": (code, True), "script called by the build changed": (lambda: (tmp / f"drape/helper_{'abc'[int(rng.integers(3))]}.py").open("a").write("y = 2\n"), True), "script nothing names changed": (lambda: (tmp / f"drape/{['lone.py', 'lone.sh', 'gpu/lone.py'][int(rng.integers(3))]}").open("a").write("y = 2\n"), True), "a script in the root that the build imports changed": (lambda: (tmp / "helper_r.py").open("a").write("y = 2\n"), True), "new test file": (lambda: (tmp / "drape/test_new.py").write_text("1"), True),
-    "quality gone": (lambda: (g.EV / f"quality_{N}.json").unlink(), False), "quality failed": (lambda: (DR.write_bytes(b"bad"), call(g.quality, N, "body"), pg(), newpack(), judged()), False),
+    "quality gone": (lambda: (g.EV / f"quality_{N}.json").unlink(), False), "print measured out of place": (lambda: ((tmp / "print_bad").write_text("1"), call(g.quality, N, "body"), (tmp / "print_bad").unlink(), pg(), newpack(), judged()), False), "quality failed": (lambda: (DR.write_bytes(b"bad"), call(g.quality, N, "body"), pg(), newpack(), judged()), False),
     "quality of the cloth before": (lambda: (DR.write_bytes(b"cloth2"), pg(), newpack(), judged()), False),
     "verdict on the cloth before": (lambda: (DR.write_bytes(b"cloth3"), call(g.quality, N, "body"), pg()), False), "old answer for a new cloth": (lambda: (DR.write_bytes(b"cloth4"), call(g.quality, N, "body"), pg(), newpack("p2"), judged()), False), "measured fabrics changed after the check": (lambda: ((tmp / "drape/fabrics.json").write_text("other"), [g.put(g.EV / f, dict(g.load(g.EV / f), code=g.sha(g.code_files()))) for f in ("tests.json", "review.json")], call(g.gpu, gpunow())), False), "judge says no": (lambda: ((tmp / "v2.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [{"what": "torn", "serious": True}], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v2.json")), False),
     "judge finds it unlike cloth": (lambda: ((tmp / "v3.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [], "looks_like_real_cloth": 5, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v3.json")), False),
@@ -98,6 +99,14 @@ for k in rng.permutation(list(SPOIL)):
     if FAULT != k:                                    # with FAULT the gate sees nothing wrong
         how()
     state(k, False, not stops)
+for line, ok in (("- 알려진 한계 (t): a tonal print only in the photo passes\n", True),      # the user kept it, written in the log
+                 ("- an unrelated line: a tonal print only in the photo passes\n", False)):      # the same words under another line
+    reset(); (tmp / "drape/LOG.md").write_text(line, encoding="utf-8")
+    edit("review.json", lambda d: d["findings"][0].update(fixed=False, limit="a tonal print only in the photo passes"))
+    (tmp / "drape/fit.sh").write_text("# staged\n"); git("add", "-A")
+    c, o = call(g.commit)
+    if c != ok:
+        bad.append(f"a finding with the log line {line.strip()!r}: commit {'let through' if c else 'refused: ' + o[:200]}")
 reset(); git("add", "-A"); (tmp / g.CODE[0]).write_text("# on disk only\n"); full(); c, o = call(g.commit)
 if c or "not staged" not in o:
     bad.append("a commit of other code than the tested one was let through")

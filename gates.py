@@ -7,7 +7,8 @@ not forgotten"). Evidence is tied to a hash of what it was made for: change the 
                                             of ppf_tests.py. Needed: test 0 and test 1 PASS, and test 0 FAIL with each planted fault
   python gates.py review                    print the hash of the code as it is, to give to the reviewers
   python gates.py review <report.json>      file an outside code review: {"code": that hash, "reviewers": [...], "findings": [{"title", "proved_by",
-                                            "fixed"}]}. Fixes change the hash: the reviewers look at the fixed code again
+                                            "fixed", "limit"}]}. Fixes change the hash: the reviewers look at the fixed code again.
+                                            An unfixed finding passes only with "limit" and the line '알려진 한계 (<title>): <limit>' in drape/LOG.md
   python gates.py quality <name> <body>     run drape/quality_gate.py on the garment as it is now and file the outcome
   python gates.py page <name>               file that viewer/<name>.html was just made of this garment (product_build)
   python gates.py pack <name> [photo ...]   make the blind review pack of a garment: evidence/blind/<name>/ (unlabelled
@@ -21,7 +22,7 @@ import sys, os, re, json, hashlib, subprocess, time, pathlib, shutil, secrets, z
 SAME = 0.002      # share of the six pictures' points that must differ from a refused pack's before new judges are asked
 ROOT = pathlib.Path(__file__).resolve().parent; EV = ROOT / "evidence"
 CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/wrap_sleeve.py", "drape/gpu/import_result.py", "drape/gpu/fetch_result.py", "drape/gpu/gate_stamp.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/sleeve_shape.py", "drape/remarks.py", "drape/pattern_outline.py", "drape/armhole_seam.py", "drape/rib_shape.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json"]
-TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "gpu/test_gpu_budget.py 0", "gpu/test_gpu_budget.py 1", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_photos.py", "test_photo_sizes.py", "test_landmarks.py", "test_tee_length.py", "test_back_place.py 0", "test_back_place.py 7", "test_back_neck.py 0", "test_back_neck.py 1", "test_make_garment.py 0", "test_make_garment.py 1", "test_prints.py", "test_prints.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
+TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "gpu/test_gpu_budget.py 0", "gpu/test_gpu_budget.py 1", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_photos.py", "test_photo_sizes.py", "test_landmarks.py", "test_tee_length.py", "test_back_place.py 0", "test_back_place.py 7", "test_back_neck.py 0", "test_back_neck.py 1", "test_make_garment.py 0", "test_make_garment.py 1", "test_print_check.py 0", "test_print_check.py 1", "test_prints.py", "test_prints.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
 NOT_RUN = {}      # a test file that cannot be run, and why
 # The cloth solver itself is checked on the GPU host against textbook formulas and published fabrics, not against our
 # garments. (files whose content the evidence is for; runs that must be there: mode, seed, planted fault, outcome)
@@ -66,7 +67,7 @@ def garment_files(name):
 
 
 def qc_sha():
-    return sha([ROOT / "drape/quality_gate.py", ROOT / "drape/fabrics.json"])
+    return sha([ROOT / "drape/quality_gate.py", ROOT / "drape/fabrics.json", ROOT / "drape/print_check.py", ROOT / "drape/back_neck.py", ROOT / "drape/cloth_mask.py"])
 
 
 def load(p):
@@ -123,9 +124,18 @@ def code_gate():
         miss.append("the cloth solver's tests have not passed on the GPU host for this code (drape/HARNESS.md), missing: " + ", ".join(x for x in GPU_RUNS if x not in runs) + "; wrong outcome: " + ", ".join(x for x in runs if x.endswith("none FAIL") or x.endswith("PASS") and " none " not in x) + "; then python gates.py gpu <output.txt>")
     if r.get("code") != h:
         miss.append("no outside review of this code: pstack interrogate, 2 fresh agents that did not write it and prove each finding with a run; then python gates.py review <report.json>")
-    elif any(not f.get("fixed") for f in r.get("findings", [])):
-        miss.append("proved review findings not fixed: " + "; ".join(f["title"] for f in r["findings"] if not f.get("fixed")))
+    elif any(not f.get("fixed") and not limit_logged(f) for f in r.get("findings", [])):
+        miss.append("proved review findings neither fixed nor recorded as a known limit (\"limit\": a sentence the user agreed to; "
+                    "drape/LOG.md holds the line '알려진 한계 (<title>): <limit>'): " + "; ".join(f["title"] for f in r["findings"] if not f.get("fixed") and not limit_logged(f)))
     return miss
+
+
+def limit_logged(f):
+    """a finding the user chose to keep as a known limit (2026-12-20): drape/LOG.md holds the line "알려진 한계 (<its title>):
+    <its limit sentence>", so that no other line of the log can waive it (outside review, 2026-12-20)"""
+    log = ROOT / "drape/LOG.md"
+    s, t = (f.get("limit") or "").strip(), (f.get("title") or "").strip()
+    return len(s) >= 20 and bool(t) and log.exists() and f"알려진 한계 ({t}): {s}" in log.read_text(encoding="utf-8")
 
 
 VIEWS = ((0, 4, 1.12, 1.5), (90, 4, 1.12, 1.5), (180, 4, 1.12, 1.5), (270, 4, 1.12, 1.5), (35, 30, 1.25, 1.1), (215, 30, 1.25, 1.1))      # round the figure, up, the height looked at, how far off
@@ -209,7 +219,29 @@ def quality(name, body):
     print((r.stdout + r.stderr[-1500:]).rstrip()); g = load(t); t.unlink(missing_ok=True)
     if not g or h != sha(garment_files(name)):
         print("quality_gate gave no result"); return False
-    put(f, dict(g, garment=h, code=qc_sha(), body=body, when=time.strftime("%Y-%m-%d %H:%M"))); return g["pass"] and r.returncode == 0
+    pr = print_gate(name, env)      # each print as big as the photo's and in its place (drape/print_check.py, JUDGING.md)
+    put(f, dict(g, garment=h, code=qc_sha(), body=body, when=time.strftime("%Y-%m-%d %H:%M"), prints=pr, **{"pass": g["pass"] and pr["pass"]})); return g["pass"] and pr["pass"] and r.returncode == 0
+
+
+def print_gate(name, env):
+    """print_check.py on the garment: its result, or a pass with the reason when the product has no flat-lay points"""
+    if not (ROOT / f"products/{name}/flat_points.json").exists():
+        return {"pass": True, "sides": "no flat-lay points: nothing to measure against"}
+    t, h = EV / f"print_{name}.tmp", sha(print_inputs(name))
+    r = subprocess.run([sys.executable, "drape/print_check.py", name, "--json", str(t)], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print(r.stdout.rstrip() or r.stderr[-1500:])
+    got = load(t)
+    t.unlink(missing_ok=True)
+    got = got if got and r.returncode in (0, 1) else {"pass": False, "sides": "print_check.py gave no result: " + r.stderr[-300:]}
+    return dict(got, inputs=h if h == sha(print_inputs(name)) else "changed while measured")
+
+
+def print_inputs(name):
+    """what print_check.py reads beside the garment's own files: the flat-lay photos, their points and the pattern (a pass
+    outlived a change of them: outside review, 2026-12-19)"""
+    d = ROOT / f"products/{name}"
+    P = load(d / "flat_points.json")
+    return [d / "flat_points.json", ROOT / f"drape/{name}.json"] + [d / P[k] for k in ("front", "back") if P.get(k)]
 
 
 def mark(name, used):
@@ -227,7 +259,8 @@ def page(name):
 
 def garment_gate(name):
     miss = code_gate(); g = load(EV / f"quality_{name}.json"); v = load(EV / f"verdict_{name}.json")
-    if not g.get("pass") or g.get("garment") != sha(garment_files(name)) or g.get("code") != qc_sha():
+    if not g.get("pass") or g.get("garment") != sha(garment_files(name)) or g.get("code") != qc_sha() or (
+            (ROOT / f"products/{name}/flat_points.json").exists() and (g.get("prints") or {}).get("inputs") != sha(print_inputs(name))):
         miss.append(f"quality_gate has not passed this garment as it is now: python gates.py quality {name} <body fitted.npz>")
     if load(EV / f"page_{name}.json") != {"garment": sha(garment_files(name)), "page": sha([ROOT / f"viewer/{name}.html"])}:
         miss.append("the viewer page is not of this garment as it is now: python drape/product_build.py ... --result")

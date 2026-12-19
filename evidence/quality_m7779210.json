@@ -1,5 +1,5 @@
 {
- "pass": true,
+ "pass": false,
  "checks": {
   "stretch": {
    "value": 6.2,
@@ -88,7 +88,15 @@
   }
  },
  "garment": "dc97278668958b67",
- "code": "3b37d61dfc21c41b",
+ "code": "9479a3e2fca86bc0",
  "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-16 05:46"
+ "when": "2026-12-20 01:08",
+ "prints": {
+  "pass": false,
+  "sides": {
+   "front": "the cloth by the hem is 60.3 cm wide, the hem 39.3: sleeves lie beside the body; the garment has 1 print(s) here that cannot be checked",
+   "back": "no hem width (flat_points hem_x, or the front photo's) to tell the body's sides from sleeves beside it"
+  },
+  "inputs": "f52844942ec5cd87"
+ }
 }

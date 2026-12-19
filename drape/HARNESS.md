@@ -58,6 +58,7 @@
 | 하려는 일 | 명령 | 시간 |
 |---|---|---|
 | 품질 검사 (보여 주기 전) | `python drape/quality_gate.py <name> <draped.npz> <body fitted.npz> [tex_uv.npz] [--json out.json]` → 항목별 ok/FAIL과 가장 나쁜 곳의 좌표·판 이름. product_build가 자동으로 돌리고 `evidence/quality_<name>.json`에 남긴다 | 20초 |
+| 프린트 크기와 자리 | `python drape/print_check.py <name> [--json out]` → 면마다 프린트별 폭·높이·가운데선·목·밑단 차이와 한도. `gates.py quality`가 품질 검사 뒤에 부르고, 불합격이면 공개가 막힌다. 사진 축척이 치수표와 5 % 넘게 다르면 재지 않는다(긴 소매가 몸통 옆에 붙어 몸통 폭을 못 읽으면 재지 않는다: 니트). 옷 색에 가까운 프린트가 사진에만 있으면 못 잡는다(알려진 한계, LOG 2026-12-20) |
 | 6방향 한 화면 | 뷰어 서버에서 `viewer/sheet.html?m=<뷰어 이름>` (앞·양옆·뒤·목어깨 위 2장) | - |
 | 한 번에 (사진 → 3D) | `python drape/make_garment.py products/m<id>:<사이즈> [products/m<id>:<사이즈> ...]`: 옷마다 1단계, 통과한 옷을 Kaggle 한 번에 묶어 천 계산, 도장 확인을 통과한 결과로 3단계. 옷마다 결과 한 줄. 1단계에서 멈춘 옷은 report.json을 본다. Kaggle 할당이 모자라면 계산 없이 멈추고 Colab용 파일만 남는다 | 한 벌 약 15분(GPU 7분, 기계 기다림 1~10분) |
 | 천 계산 (Kaggle, 자동) | `python drape/gpu/kaggle_run.py m<id>:<원단> [m<id>:<원단> ...]`: 올리기, T4에서 차례로 계산(30분 상한), 받기, 도장 확인까지. exit 0이면 줄 끝의 경로를 `--result`로. exit 3이면 오늘 Kaggle 할당이 모자라니 Colab(아래)으로. 할당은 `python drape/gpu/gpu_budget.py`(주 시간을 남은 날로 나눔, 안 쓴 시간은 뒤로 넘어감). 두 벌을 동시에는 못 돌린다: 계산기가 한 기계에 하나만 허락한다 | 한 벌 약 7분 + 기계 기다림 1~10분, 묶어 보내면 준비는 한 번 |

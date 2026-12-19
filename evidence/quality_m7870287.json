@@ -88,7 +88,97 @@
   }
  },
  "garment": "4df3658a9599e195",
- "code": "d786253ff53d2699",
+ "code": "9479a3e2fca86bc0",
  "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-19 19:06"
+ "when": "2026-12-20 01:08",
+ "prints": {
+  "pass": true,
+  "sides": {
+   "front": [
+    [
+     "print 1 width",
+     21.7,
+     21.52,
+     0.18,
+     1.08,
+     true
+    ],
+    [
+     "print 1 height",
+     8.2,
+     8.08,
+     0.12,
+     0.5,
+     true
+    ],
+    [
+     "print 1 middle",
+     0.19,
+     -0.03,
+     0.22,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_neck",
+     21.6,
+     21.91,
+     -0.31,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_hem",
+     44.16,
+     44.01,
+     0.15,
+     1.0,
+     true
+    ]
+   ],
+   "back": [
+    [
+     "print 1 width",
+     32.4,
+     31.51,
+     0.89,
+     1.58,
+     true
+    ],
+    [
+     "print 1 height",
+     43.0,
+     42.79,
+     0.21,
+     2.14,
+     true
+    ],
+    [
+     "print 1 middle",
+     1.16,
+     0.56,
+     0.6,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_neck",
+     14.4,
+     14.88,
+     -0.48,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_hem",
+     16.42,
+     16.34,
+     0.08,
+     1.0,
+     true
+    ]
+   ]
+  },
+  "inputs": "a3a032b872ee8fa7"
+ }
 }
