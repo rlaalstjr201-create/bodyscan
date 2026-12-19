@@ -1,6 +1,6 @@
 {
- "code": "443088bb5c8bb2ef",
- "when": "2026-12-19 19:25",
+ "code": "6d04a6e7035d8aed",
+ "when": "2026-12-19 19:37",
  "tests": {
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -126,6 +126,14 @@
    "ok": true,
    "tail": "seed 1: ok"
   },
+  "test_make_garment.py 0": {
+   "ok": true,
+   "tail": "seed 0: ok"
+  },
+  "test_make_garment.py 1": {
+   "ok": true,
+   "tail": "seed 1: ok"
+  },
   "test_prints.py": {
    "ok": true,
    "tail": "PASS"
@@ -248,7 +256,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_left 0.96 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
   }
  }
 }

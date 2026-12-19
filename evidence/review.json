@@ -1,15 +1,30 @@
 {
- "reviewers": [
-  "opus-a (fresh agent, ran wide.py, real photo overlays)",
-  "opus-b (fresh agent, ran wide.py.2.py, make_tee on scratch, real photo crops)"
- ],
- "code": "443088bb5c8bb2ef",
  "findings": [
   {
-   "proved_by": "opus-a rev_bn_a/wide.py and opus-b rev_bn_b/wide.py.2.py; mended: window = front neck width/2 + 4 cm; test draws 8..32 cm necks, FAULT=fixed fails; opus-a reran wide2.py: all widths read 2.50",
    "fixed": true,
-   "title": "back_depth searched a fixed 12 cm half window: necks wider than 24 cm read too shallow (28 cm neck: 1.2 for 2.5)"
+   "proved_by": "opus-a and opus-b probe.py; mended: refused with exit 2 before any stage; rechecked by both: 'calls: []', exit 2",
+   "title": "one product given in two sizes ran as one job twice, M's outcome lost, exit 0"
+  },
+  {
+   "fixed": true,
+   "proved_by": "opus-a and opus-b probe.py; mended: gpu() catches it, each garment says the GPU run failed; rechecked by both",
+   "title": "an exception from kaggle_run.main crashed make_garment with no outcome printed"
+  },
+  {
+   "fixed": true,
+   "proved_by": "opus-a probe.py okexit; mended: exit 0 only for exactly 'stage 3: ok'; rechecked: exit 1",
+   "title": "stage 3 exit 1 with report status ok counted as success"
+  },
+  {
+   "fixed": true,
+   "proved_by": "opus-b label mutant passed; mended: property (4) and FAULT=label; rechecked: mutant fails at case 7",
+   "title": "test never checked outcome texts nor a GPU returning 1 or raising"
   }
  ],
- "when": "2026-12-19 19:25"
+ "reviewers": [
+  "opus-a (fresh agent, ran probe.py dupsize/raise/okexit)",
+  "opus-b (fresh agent, ran probe.py and a label mutant)"
+ ],
+ "code": "6d04a6e7035d8aed",
+ "when": "2026-12-19 19:37"
 }
