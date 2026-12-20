@@ -188,3 +188,14 @@ def open_hands(B, height, n=40):
     H = lambda *q: drawn_hands(B, height, *q)
     return [H(mix(0.04, far, u(i, a)), mix(0.4, 1.0, u(i, a)), thin, thin, 1.0) for i in range(a)] + [H(far, 1.0, mix(thin, stem, u(i, b)), mix(thin, over, u(i, b)), 1.0) for i in range(b)] + [H(mix(far, near, u(i, c)), 1.0, stem, over, 1.0) for i in range(c)] \
         + [H(*(mix(x, y, u(i, d)) for x, y in zip((near, 1.0, stem, over, 1.0), (NECK, 1.0, 1.0, 1.0, 0.0)))) for i in range(d)]
+
+
+def rest_on(rest, W, moving, at_rest=5e-4, more=2):
+    """the settled cloth rested on while it still moves, on average, `at_rest` m or more in its last 0.5 s (import_result.py's
+    limit), at most `more` times: nothing pushes it, it is given time (m7870287, 2026-12-20: mean 0.64 mm after its 3 s).
+    rest(W) -> (W rested on, its mean move). Returns the last W and its mean move"""
+    for _ in range(more):
+        if moving < at_rest:
+            break
+        W, moving = rest(W)
+    return W, moving

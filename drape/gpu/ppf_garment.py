@@ -19,7 +19,7 @@ job.npz (drape/gpu/pack_job.py): V F UV sew pid sleeve(face) shrink(point), the 
 import sys, os, json, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]; import ppf_cloth as P
-from garment_steps import Cloth, untangle, refine, small_hands, open_hands, sway, caught, code_stamp, file_stamp, STEPS
+from garment_steps import Cloth, untangle, refine, small_hands, open_hands, sway, caught, rest_on, code_stamp, file_stamp, STEPS
 from frontend import App
 job, fabric, out = sys.argv[1:4]; rest_s = float(sys.argv[4]) if len(sys.argv) > 4 else 3.0
 J = np.load(job); fab = json.load(open(next(p for p in (os.path.join(d, "fabrics.json") for d in sys.path[:2]) if os.path.exists(p)), encoding="utf-8"))[fabric]; par = P.params(fab); assert not P.SET_BY_HAND, f"{P.SET_BY_HAND} set by hand"; P.patched()
@@ -44,7 +44,8 @@ def solve(tag, V, F, uv, seconds, gravity, dt, body, sew=None, moves=(), frictio
         p.set("inactive-momentum")
     t = time.time(); fs = se.build(); fs.start(blocking=True); got = fs.get.vertex(); assert got is not None, tag + ": no result"; X, fr = np.asarray(got[0], float), got[1]
     ci = np.asarray(sc._map_by_name["cloth"]); old = fs.get.vertex(max(fr - FPS // 2, 0)); mv = np.linalg.norm(X[ci] - np.asarray(old[0], float)[ci], axis=1)
-    print(f"{tag}: {len(V)} points, {time.time() - t:.0f} s, frame {fr} of {n}, moved in the last 0.5 s: max {mv.max() * 1000:.1f} mm, mean {mv.mean() * 1000:.2f}", flush=True)
+    print(f"{tag}: {len(V)} points, {time.time() - t:.0f} s, frame {fr} of {n}, moved in the last 0.5 s: max {mv.max() * 1000:.1f} mm, mean {mv.mean() * 1000:.2f}"
+          f" (fastest at {X[ci][mv.argmax()].round(3)})", flush=True)
     if tag in ("sew", "wear"):
         # How the garment got there, five times a second: for finding out, not for the result. An open seam is found in the sewing's.
         film = [np.asarray(fs.get.vertex(i)[0], np.float32) for i in sorted({*range(0, fr + 1, 6), fr})]      # the last one too: it is what the checks judge
@@ -71,4 +72,5 @@ W = solve("wear", untangle(c.weld(X), c.Fw, S[0], BF), c.Fw, c.uv, T0 + MOVE + H
 np.savez_compressed(name + "_coarse.npz", V=W[c.inv].astype(np.float32), body=B[-1].astype(np.float32), fabric=fabric)
 A = sway(B, float(os.environ.get("SWAY", 0.5))); T1 = 2.4; up = [(A[i + 1], 0.2 + T1 * i / (len(A) - 1), 0.2 + T1 * (i + 1) / (len(A) - 1)) for i in range(len(A) - 1)]
 Wf = solve("settle", untangle(f.weld(refine(W[c.inv], c, f)), f.Fw, B[-1], BF), f.Fw, f.uv, 0.2 + T1 + rest_s, True,1e-2, B[-1], moves=up)
+Wf, _ = rest_on(lambda W: (solve("settle", W, f.Fw, f.uv, 2.0, True, 1e-2, B[-1]), last["settle"]), Wf, last["settle"])
 np.savez_compressed(out, V=Wf[f.inv].astype(np.float32), body=B[-1].astype(np.float32), fabric=json.dumps(dict(fab, name=fabric), sort_keys=True), code=code_stamp(HERE), steps=code_stamp(HERE, STEPS), job=file_stamp(job), mesh=J["mesh"], worn_on=J["worn_on"], moving=last["settle"], coarse=W[c.inv].astype(np.float32), sewn=X.astype(np.float32)); print("done", out)

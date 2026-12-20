@@ -1,16 +1,15 @@
 {
- "code": "3a6d557150c38a9a",
+ "code": "4aa8f712ea347cb0",
  "reviewers": [
   "opus A (fresh agent)",
   "opus B (fresh agent)"
  ],
  "findings": [
   {
-   "title": "a wider back lowers the default back neckline",
-   "proved_by": "opus A cmp.py on 6 products: back neck 2.10->2.62, 2.09->2.68, 3.05->3.63, 6.43->7.11 cm without back_depth_cm; m7870287 stays 2.4",
-   "fixed": false,
-   "limit": "without back_depth_cm in the chart, GarmentCode lowers the back neckline by tan(shoulder slope) times the back panel added width, so NECK_B=-0.18 now gives 2.6 cm for about 2; product_build measures the back depth on the photo and is not touched"
+   "title": "the test never had a move exactly at the limit",
+   "proved_by": "opus A probe_eq.py and opus B mut.py: rest_on with <= passed; edge plant now fails",
+   "fixed": true
   }
  ],
- "when": "2026-12-20 20:46"
+ "when": "2026-12-20 22:11"
 }

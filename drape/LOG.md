@@ -540,3 +540,9 @@ fable과 opus, 둘 다 처음 보는 에이전트. 고친 것마다 그 결함�
 - 검수: opus 2명. B는 지적 없음. A는 아래 한계 하나.
 - 둘째 원인(사진의 cm 축척이 총장 기준이라 폭이 약 8 % 크다)은 따로 고친다.
 - 알려진 한계 (a wider back lowers the default back neckline): without back_depth_cm in the chart, GarmentCode lowers the back neckline by tan(shoulder slope) times the back panel added width, so NECK_B=-0.18 now gives 2.6 cm for about 2; product_build measures the back depth on the photo and is not touched
+
+### 마지막 단계에서 천이 멈추지 않았다 (2026-12-20)
+- 뒤판을 넓힌 프린트 티를 Kaggle에서 계산했다(8.1분). 마지막 단계가 끝날 때 천이 마지막 0.5초에 평균 0.64 mm, 가장 많이 움직인 곳은 19.3 mm 움직였다. 한도는 평균 0.5 mm라 받지 않았다. 지난 결과들은 평균 0.02~0.26 mm였다.
+- 마지막 단계는 정해진 시간(흔들기 2.4초 + 쉬기 3초)만 돌았다. 그 단계는 장면을 저장하지 않아 어디가 움직였는지는 모른다(확인 실패).
+- 고친 것: 아직 움직이면 2초씩 더 쉬게 한다. 최대 두 번이고 힘은 더하지 않는다(`garment_steps.rest_on`). 가장 빠른 점의 자리도 찍는다. 시험: `gpu/test_rest_on.py`. 심은 결함 always, once, edge(한도와 같은 값을 멈춘 것으로 봄)를 잡는다.
+- 검수 opus 2명: 둘 다 한도와 같은 값을 시험하지 않는다고 지적했고, 고쳤다. B는 증명되지 않은 위험을 하나 남겼다. 다시 시작할 때마다 속도가 0이 되어, 천천히 미끄러지는 천이 실제보다 덜 움직이는 것처럼 잴 수 있다. 결과를 그림으로 보고 확인한다.
