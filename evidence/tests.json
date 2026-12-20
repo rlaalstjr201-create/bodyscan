@@ -1,6 +1,6 @@
 {
- "code": "965954761f2f10ad",
- "when": "2026-12-20 19:11",
+ "code": "3a6d557150c38a9a",
+ "when": "2026-12-20 20:44",
  "tests": {
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -272,7 +272,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_right 0.76 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
   }
  }
 }

@@ -1,40 +1,16 @@
 {
- "code": "965954761f2f10ad",
+ "code": "3a6d557150c38a9a",
  "reviewers": [
   "opus A (fresh agent)",
   "opus B (fresh agent)"
  ],
  "findings": [
   {
-   "title": "a judge's own settings file in its folder voided every answer",
-   "proved_by": "opus A probe1.py; test_gates check and allfiles plant",
-   "fixed": true
-  },
-  {
-   "title": "a picture moved between judges' folders was not seen",
-   "proved_by": "opus A probe1.py; test_gates check and nameonly plant",
-   "fixed": true
-  },
-  {
-   "title": "path and bytes run together could make two picture sets hash alike",
-   "proved_by": "opus A probe2.py; each picture now hashed on its own",
-   "fixed": true
-  },
-  {
-   "title": "the test did not check which folder a printed brief names",
-   "proved_by": "opus B brief_shared/brief_first plants; test_gates check and briefshared plant",
-   "fixed": true
-  },
-  {
-   "title": "the test never gave verdict a brief naming the other judge's folder",
-   "proved_by": "opus B verdict_anyfolder plant; new spoiler case",
-   "fixed": true
-  },
-  {
-   "title": "the reprinted briefs of an unanswered pack were not checked",
-   "proved_by": "opus B reprint_shared plant; test_gates check and reprint plant",
-   "fixed": true
+   "title": "a wider back lowers the default back neckline",
+   "proved_by": "opus A cmp.py on 6 products: back neck 2.10->2.62, 2.09->2.68, 3.05->3.63, 6.43->7.11 cm without back_depth_cm; m7870287 stays 2.4",
+   "fixed": false,
+   "limit": "without back_depth_cm in the chart, GarmentCode lowers the back neckline by tan(shoulder slope) times the back panel added width, so NECK_B=-0.18 now gives 2.6 cm for about 2; product_build measures the back depth on the photo and is not touched"
   }
  ],
- "when": "2026-12-20 19:11"
+ "when": "2026-12-20 20:46"
 }

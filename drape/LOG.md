@@ -531,3 +531,12 @@ fable과 opus, 둘 다 처음 보는 에이전트. 고친 것마다 그 결함�
   - sonnet 7점, 보여 줌. 심각 2: 앞 로고의 흰 테두리가 깨지고 글자가 뭉개진다(view_1·4). 사소: 앞 로고가 몸 폭의 절반을 넘는다(평면 사진은 1/3 남짓). 작은 글씨 흐림, 소맷부리 끝이 뾰족함.
 - "등 프린트가 크다"는 두 번째다. `remarks.py`가 원인을 잴 때까지 다음 심사를 막는다. `print_check.py`는 크기가 평면 사진과 맞다고 통과시켰으므로, 무엇을 기준으로 재는지부터 다시 본다.
 - 무지 티 m6238769은 묶음을 만들지 못했다. "라벨" 지적이 11번 나왔는데 `remarks.py cause`에 잰 원인이 없다. 12-14 수정(안쪽 라벨, 짙은 천에서는 비치지 않음)은 계산으로 낸 것이고, 사진과 옷에서 잰 숫자가 아니다. 숫자 없이 원인을 적어 넣지 않았다.
+
+### 뒤판이 앞판보다 6 cm 좁았던 원인 (2026-12-20, 등 프린트가 크다는 지적의 첫째 원인)
+- 잰 것: 등 프린트가 등 폭에서 차지하는 비율이 평면 사진 0.52, 우리 옷본 0.61(32.4 / 53.1 cm), 화면 0.75. 프린트 자체는 사진과 같은 32 cm다.
+- 원인: GarmentCode의 티는 뒤판을 몸의 등 폭(back_width)만큼, 앞판을 나머지로 자른다(몸에 맞는 길이 옷 방식). 평면으로 놓은 티는 옆선이 가운데에 있고, 상품 사진도 앞뒤 폭이 같다. `make_tee.py`에서 back_width를 가슴의 절반으로 둔다.
+- 결과: 일곱 상품 모두 앞뒤 폭이 같다(m7870287: 앞 29.5 / 뒤 26.5 → 28.0 / 28.0). 바느질하는 두 변의 길이 차이가 0.07~0.38 cm에서 0.00 cm로 줄었다. 어깨가 사이즈표대로 만들어지는 상품이 늘었다. m7694285는 전에 GarmentCode에서 멈췄는데 이제 만들어진다.
+- 시험: `test_tee_length.py` (2) 앞뒤 폭이 밑단과 겨드랑이 아래에서 0.3 cm 안에서 같다. 고치기 전 코드에서는 네 경우 모두 실패했다.
+- 검수: opus 2명. B는 지적 없음. A는 아래 한계 하나.
+- 둘째 원인(사진의 cm 축척이 총장 기준이라 폭이 약 8 % 크다)은 따로 고친다.
+- 알려진 한계 (a wider back lowers the default back neckline): without back_depth_cm in the chart, GarmentCode lowers the back neckline by tan(shoulder slope) times the back panel added width, so NECK_B=-0.18 now gives 2.6 cm for about 2; product_build measures the back depth on the photo and is not touched

@@ -37,6 +37,10 @@ else:
          "neck_w": mf["neck_w"] * sc, "armscye_depth": mf["armscye_depth"] * sc}
     P["waist_line"] = H - P["head_l"] - cm(B["waist_z"])
 P["armscye_depth"] += float(os.environ.get("ARMHOLE_ADD", 5))   # deeper armhole (drop-shoulder tees list 암홀)
+# GarmentCode cuts the back as wide as the body's back and the front as the rest, as for a fitted bodice. A tee laid flat
+# has its side seam in the middle: the back came out 53 cm and the front 59 on m7870287, against one width in its photos,
+# and the back print looked too big (blind judges, 2026-12-20)
+P["back_width"] = P["bust"] / 2
 for k, v in P.items():
     body.params[k] = v
 body.eval_dependencies()
