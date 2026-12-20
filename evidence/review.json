@@ -1,21 +1,66 @@
 {
- "code": "3b8d1ac381cd6ab0",
+ "code": "6f3fc056adcd2319",
  "reviewers": [
-  "opus-a (agent af89f3be5dd3989a3)",
-  "opus-b (agent acb49b96c39aa1b2b)"
+  "opus A (fresh agent)",
+  "opus B (fresh agent)"
  ],
  "findings": [
   {
-   "title": "on the sleeve path the body region was cut to the rib hem's width, missing prints 17-21 cm out",
-   "proved_by": "opus-a: a mark painted at x 440-480 on the m7779210 photo only passed; now FAIL at three spots",
+   "title": "a void refusal was dropped, so a judge slot could be asked until it said yes",
+   "proved_by": "opus B verdict_probe.py; now filed, test_gates voidno plant",
    "fixed": true
   },
   {
-   "title": "the sleeve-length scale is chosen, not verified: the seller's widths disagree by 15-16 %",
-   "proved_by": "opus-b: at 15.97 px/cm S-S 44.5 vs 어깨너비 53, hem_x 39.3 vs 밑단단면 46",
+   "title": "U+2028/U+0085 inside a record string crashed the reader",
+   "proved_by": "opus B split_probe.py; test_judge_record split plant",
+   "fixed": true
+  },
+  {
+   "title": "a broken worn.json crashed release; a non-photo was taken",
+   "proved_by": "opus B worn_probe.py; test_judge_record photo plant",
+   "fixed": true
+  },
+  {
+   "title": "the pack folder was not hashed",
+   "proved_by": "opus B; test_gates pictures plant",
+   "fixed": true
+  },
+  {
+   "title": "the family plant in test_gates did not apply",
+   "proved_by": "opus B; plant fixed and caught",
+   "fixed": true
+  },
+  {
+   "title": "coaching after or in front of the brief was taken",
+   "proved_by": "opus A probe1/probe9/probe10; brief must be the whole first message, test_judge_record told and brief plants",
+   "fixed": true
+  },
+  {
+   "title": "a malformed record or an answer without its keys crashed verdict",
+   "proved_by": "opus A probe8/probe9; test_judge_record keys plant",
+   "fixed": true
+  },
+  {
+   "title": "a no after the pack folder changed was dropped",
+   "proved_by": "opus B verdict_probe.py case 4; test_gates",
+   "fixed": true
+  },
+  {
+   "title": "a number was taken as the reason for no worn photo",
+   "proved_by": "opus B worn_probe.py; test_judge_record",
+   "fixed": true
+  },
+  {
+   "title": "harness meta rows counted as words to the judge",
+   "proved_by": "opus B fix_probe2.py/img_probe.py; test_judge_record meta rows",
+   "fixed": true
+  },
+  {
+   "title": "a background-task notice voids a correct judge",
+   "proved_by": "opus B told_probe.py: 325 task-notification rows without isMeta in main sessions",
    "fixed": false,
-   "limit": "on m7779210 the seller's 총장 and 소매길이 fit the length scale, while 어깨너비 53 vs 44.5 cm and 밑단단면 46 vs 39.3 cm are about 15 % off; the user kept the sleeve-length scale (2026-12-20)"
+   "limit": "Claude Code writes background-task notices as user rows without isMeta, so a judge that runs a command in the background is voided and its yes refused; a judge only opens pictures and needs none, and the error only ever refuses"
   }
  ],
- "when": "2026-12-20 02:43"
+ "when": "2026-12-20 17:40"
 }

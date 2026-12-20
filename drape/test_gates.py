@@ -3,7 +3,7 @@ released and a commit let through; take away or spoil any one piece, in any orde
 A pack for the blind judge is made only of the garment's own page as it is now, served as it is, all six views different, with the product's own flat photographs; a garment
 turned down is not judged again as it is, nor after a change nobody can see, and it takes two judges, each asked once and each of them content.
 A released garment's entry has its viewer link; a refused one has none. The quality file is made by the gate itself.
-Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler> or FAULT=pack makes gates.py blind to it: the test must fail"""
+Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, pack, or a key of JUDGE makes gates.py blind to it: the test must fail"""
 import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib, io
 import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[1]; seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); rng = np.random.default_rng(seed); bad = []
@@ -12,7 +12,33 @@ if FAULT == "remarks":      # what the judges say twice holds nobody up
     src = src.replace("if held := remarks().before_judges(name, EV):", "if held := False:")
 if FAULT == "rootblind":      # the files beside gates.py are nobody's business again
     src = src.replace(' or s in called() or', ' or').replace('"garment_fit.py", "measure.py", ', '')
+JUDGE = {"family": ('    if J.family(r["model"]) != want:', '    if False:'),      # a judge of either model taken
+         "voidno": ("    if void and ok:", "    if void:"), "pictures": ('    if p.get("pictures") != pictures(name):', "    if False:"),
+         "wornmatch": ('a.get("worn") == now.get("worn") and ', ''), "wornpack": ('(("worn", worn), ', '(("worn", []), '),
+         "twomodels": ('{record().family(a["model"]) for a in mine} != set(record().FAMILIES)', 'False'),
+         "byhand": ('    if photos:      # chosen', '    if False:      # chosen')}
+if FAULT in JUDGE:
+    assert src.count(JUDGE[FAULT][0]) == 1, FAULT
+    src = src.replace(*JUDGE[FAULT])
 tmp = pathlib.Path(tempfile.mkdtemp()); (tmp / "g").mkdir(); (tmp / "g/gates.py").write_text(src, encoding="utf-8"); spec = importlib.util.spec_from_file_location("gates_t", tmp / "g/gates.py"); g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g); g.ROOT = tmp; g.EV = tmp / "evidence"; N = "m1"
+g.HOME, g.BLIND = tmp / "home", tmp / "blind"; by_record = g.verdict
+MEMO = "- [the garden](garden.md) — water the plants twice a week, never on Sundays"      # a line of the notes
+MODEL = {"j8": "claude-opus-5-5", "j9": "claude-sonnet-5-5", "j5": "claude-opus-5-5"}
+
+
+def heard(v, model=None, extra="", brief=None):
+    """the record a judge leaves (Claude Code's .jsonl): its brief, what a tool gave it, its answer"""
+    i = g.load(g.EV / f"blind_{N}_pack.json").get("id")
+    rows = [{"type": "user", "message": {"role": "user", "content": brief or g.BRIEF.format(d=(g.BLIND / N).as_posix(), id=i, j=v.get("judge"))}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "content": [{"type": "text", "text": "a picture " + extra}]}]}},
+            {"type": "assistant", "message": {"model": model or MODEL.get(v.get("judge"), "claude-opus-5-5"),
+                                              "content": [{"type": "text", "text": json.dumps(v)}]}}]
+    f = tmp / "record.jsonl"
+    f.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+    return f
+
+
+g.verdict = lambda n, f: by_record(n, heard(json.loads(pathlib.Path(f).read_text())))      # the answers below, each in a record of its own
 git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", *a], cwd=tmp, capture_output=True, text=True, check=True)
 
 
@@ -32,6 +58,10 @@ for c in g.CODE + ["drape/test_a.py"]:
 (tmp / "drape/quality_gate.py").write_text("import sys, json\nj = sys.argv[sys.argv.index('--json') + 1]; ok = open(sys.argv[2], 'rb').read() != b'bad'\njson.dump({'pass': ok, 'checks': {}}, open(j, 'w')); sys.exit(0 if ok else 1)\n")
 for p in g.garment_files(N):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(b"cloth")
+(tmp / f"products/{N}/worn.json").write_text('{"worn": [], "_none": "a made-up product: nobody has worn it"}')
+M = g.HOME / ".claude/projects" / g.record().key(tmp) / "memory"
+M.mkdir(parents=True)
+(M / "MEMORY.md").write_text(MEMO + "\n", encoding="utf-8")
 (tmp / f"products/{N}/flat_points.json").write_text('{"front": "src\\\\f.png", "back": "src/b.png"}'); (tmp / f"products/{N}/src").mkdir(); from PIL import Image; [Image.new("RGB", (9, 9), c).save(tmp / f"products/{N}/src/{k}.png") for k, c in (("f", "red"), ("b", "blue"))]; (tmp / "viewer").mkdir(); PAGE = tmp / f"viewer/{N}.html"; DR = g.garment_files(N)[0]; (tmp / ".gitignore").write_text("g\nevidence\nviewer\ndrape/out_*\ninventory.json\n"); git("init", "-q"); git("add", "-A"); git("commit", "-qm", "0")
 
 
@@ -40,7 +70,11 @@ pg = lambda text="page": (paint(text), call(g.page, N))
 
 
 def newpack(i="p1"):
-    g.put(g.EV / f"blind_{N}_pack.json", {"garment": g.sha(g.garment_files(N)), "page": g.sha([PAGE]), "id": i, "judges": ["j8", "j9", "j5"]}); (g.EV / f"verdict_{N}.json").unlink(missing_ok=True)
+    (g.BLIND / N).mkdir(parents=True, exist_ok=True)
+    (g.BLIND / N / "view_1.png").write_bytes(b"what the judge opens")
+    g.put(g.EV / f"blind_{N}_pack.json", {"garment": g.sha(g.garment_files(N)), "page": g.sha([PAGE]), "worn": "none", "id": i,
+                                          "judges": ["j8", "j9", "j5"], "models": ["opus", "sonnet", "opus"], "pictures": g.pictures(N)})
+    (g.EV / f"verdict_{N}.json").unlink(missing_ok=True)
 
 
 def judged():
@@ -58,6 +92,21 @@ def full():
 def again(more):
     """the second answer taken back and this one filed in its place"""
     edit(f"verdict_{N}.json", lambda d: d["answers"].pop()); (tmp / "v4.json").write_text(json.dumps({"pack": "p1", "faults": [], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True, **more})); call(g.verdict, N, tmp / "v4.json")
+
+
+def second(v, **k):
+    """the second answer taken back and this record filed in its place"""
+    edit(f"verdict_{N}.json", lambda d: d["answers"].pop())
+    call(by_record, N, heard({"pack": "p1", "faults": [], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True, **v}, **k))
+
+
+def picked(*files, why=None):
+    """worn.json naming these photos of the product (made if missing)"""
+    for f in files:
+        q = tmp / f"products/{N}/{f}"
+        q.parent.mkdir(parents=True, exist_ok=True)
+        q.exists() or Image.new("RGB", (9, 9), (sum(map(ord, f)) % 255, 90, 30)).save(q)
+    (tmp / f"products/{N}/worn.json").write_text(json.dumps({"worn": list(files), **({"_none": why} if why is not None else {})}))
 
 
 def edit(name, f):
@@ -80,6 +129,13 @@ SPOIL = {     # name: (how, does it also stop a commit of pipeline code)
     "one judge twice": (lambda: again({"judge": "j8", "note": "once more"}), False), "a judge nobody asked": (lambda: again({"judge": "j7"}), False), "a judge without a name": (lambda: again({}), False), "the word false for a yes": (lambda: again({"judge": "j9", "would_you_show_it_to_a_customer": "false"}), False),
     "one judge only": (lambda: edit(f"verdict_{N}.json", lambda d: d["answers"].pop()), False), "first judge said no": (lambda: edit(f"verdict_{N}.json", lambda d: d["answers"][0].update(ok=False)), False), "judged on another page": (lambda: (pg("page2")), False),
     "page changed": (lambda: PAGE.write_text("another"), False), "another garment's page filed for this one": (lambda: (PAGE.write_text("page\n<!-- garment 0123456789abcdef -->\n"), call(g.page, N), newpack(), judged()), False), "a page without a mark filed": (lambda: (PAGE.write_text("page"), call(g.page, N), newpack(), judged()), False), "refusal taken out of the file": (lambda: ((tmp / "v7.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [], "looks_like_real_cloth": 4, "would_you_show_it_to_a_customer": False})), call(g.verdict, N, tmp / "v7.json"), edit(f"verdict_{N}.json", lambda d: d["answers"].pop())), False), "page gone": (lambda: PAGE.unlink(), False), "texture gone": (lambda: (DR.parent / "flat/tex.png").unlink(), False),
+    "a judge who had the notes": (lambda: second({"judge": "j9"}, extra=MEMO), False),
+    "two opus judges": (lambda: second({"judge": "j9"}, model="claude-opus-5-5"), False),
+    "a record that starts with another brief": (lambda: second({"judge": "j9"}, brief="Look at these pictures and say what you like."), False),
+    "worn photos picked after the judging": (lambda: picked("src/w1.png"), False),
+    "worn photos list gone": (lambda: (tmp / f"products/{N}/worn.json").unlink(), False),
+    "the model of an answer changed in the file": (lambda: edit(f"verdict_{N}.json", lambda d: d["answers"][-1].update(model="claude-opus-5-5")), False),
+    "answers from before the record was read": (lambda: edit(f"verdict_{N}.json", lambda d: [a.pop("model") for a in d["answers"]]), False),
     "pattern mesh changed": (lambda: (DR.parent / "box_mesh.npz").write_bytes(b"other"), False), "fabric record changed": (lambda: (DR.parent / "fabric_used.json").write_bytes(b"other"), False)}
 
 
@@ -140,13 +196,13 @@ import urllib.request
 keep, keep_run = urllib.request.urlopen, subprocess.run
 
 
-def packed(served=None, same=(), dead=(), moved=0.0, fresh=True):
+def packed(served=None, same=(), dead=(), moved=0.0, fresh=True, photos=()):
     """(pack made?, what it said) with the server giving `served` (None: the file itself); views `same` show one picture, `dead` none; a share `moved` of their points looks otherwise"""
     def shot(cmd, **k):
         f = pathlib.Path(next(c for c in cmd if c.startswith("--screenshot="))[13:]); n = int(f.stem[-1]); a = np.full((1100, 900), 60 if n in same else 60 + 10 * n, np.uint8); a[:int(1100 * moved)] += 40; Image.fromarray(a).save(f) if n not in dead else None
     (g.EV / f"blind_{N}_pack.json").unlink(missing_ok=True) if fresh else None; urllib.request.urlopen = lambda u: io.BytesIO(PAGE.read_bytes() if served is None else served); subprocess.run = shot
     try:
-        o = call(g.pack, N, [])[1]
+        o = call(g.pack, N, list(photos))[1]
     finally:
         urllib.request.urlopen, subprocess.run = keep, keep_run
     return (g.EV / f"blind_{N}_pack.json").exists(), o
@@ -154,10 +210,36 @@ def packed(served=None, same=(), dead=(), moved=0.0, fresh=True):
 
 two = sorted(int(x) + 1 for x in rng.permutation(6)[:2]); PACKS = {"as it is": ({}, None, True), "page of the garment before": ({}, lambda: DR.write_bytes(b"cloth5"), False), "page changed by hand": ({}, lambda: PAGE.write_text("other"), False), "judged not to be shown": ({}, lambda: edit(f"verdict_{N}.json", lambda d: d["answers"][0].update(ok=False)), False), "only the back photograph": ({}, lambda: (tmp / f"products/{N}/flat_points.json").write_text('{"back": "src/b.png"}'), False), "the front photograph twice": ({}, lambda: (tmp / f"products/{N}/src/b.png").write_bytes((tmp / f"products/{N}/src/f.png").read_bytes()), False), "no flat photograph": ({}, lambda: (tmp / f"products/{N}/flat_points.json").unlink(), False), "page never filed": ({}, lambda: (g.EV / f"page_{N}.json").unlink(), False),
     "server gives another page": ({"served": b"old page"}, None, False), f"views {two} are one picture": ({"same": two}, None, False), f"view {two[0]} missing": ({"dead": two[:1]}, None, False)}
+PACKS.update({"worn photos never picked": ({}, lambda: (tmp / f"products/{N}/worn.json").unlink(), False),
+              "a flat photo as the worn one": ({}, lambda: picked("src/b.png"), False),
+              "no worn photo and no reason": ({}, lambda: picked(why=""), False),
+              "a worn photo of another product": ({}, lambda: picked("../m2/w.png"), False),
+              "worn photos picked": ({}, lambda: picked("src/w1.png", "src/w2.png"), True)})
 for k, (a, how, want) in PACKS.items():
     reset(); how() if how and FAULT != "pack" else None; got, o = packed(**(a if FAULT != "pack" else {}))
     if got != want or got and not (g.load(g.EV / f"blind_{N}_pack.json")["id"] in o and g.load(g.EV / f"blind_{N}_pack.json")["garment"] == g.sha(g.garment_files(N))):
         bad.append(f"seed {seed} pack, {k}: {'made' if got else 'refused'}: {o[:120]}")
+reset(); picked("src/w1.png", "src/w2.png"); packed()
+if sorted(x.name for x in (g.BLIND / N).glob("worn_*")) != ["worn_1.jpg", "worn_2.jpg"] or g.load(g.EV / f"blind_{N}_pack.json").get("worn") in (None, "none"):
+    bad.append("the worn photos picked were not put in the pack")
+reset()
+if packed(photos=[tmp / f"products/{N}/src/f.png"])[0]:
+    bad.append("worn photos given by hand were taken")
+reset(); edit(f"verdict_{N}.json", lambda d: d["answers"].pop())
+if "was to be sonnet" not in call(by_record, N, heard({"pack": "p1", "judge": "j9", "faults": [], "looks_like_real_cloth": 9,
+                                                       "would_you_show_it_to_a_customer": True}, model="claude-opus-5-5"))[1]:
+    bad.append("the sonnet judge's answer was taken from an opus record")
+reset(); edit(f"verdict_{N}.json", lambda d: d["answers"].pop())
+call(by_record, N, heard({"pack": "p1", "judge": "j9", "faults": [], "looks_like_real_cloth": 2, "would_you_show_it_to_a_customer": False}, extra=MEMO))
+if not any(a["answer"]["judge"] == "j9" and not a["ok"] for a in g.load(g.EV / f"verdict_{N}.json")["answers"]):
+    bad.append("a judge who had the notes said no, and the no was dropped: the judge could be asked again until it said yes")
+reset(); edit(f"verdict_{N}.json", lambda d: d["answers"].pop()); (g.BLIND / N / "worn_1.jpg").write_bytes(b"another photo")
+if "not those packed" not in call(by_record, N, heard({"pack": "p1", "judge": "j9", "faults": [], "looks_like_real_cloth": 9,
+                                                         "would_you_show_it_to_a_customer": True}))[1]:
+    bad.append("an answer was taken after the pack's pictures were changed")
+call(by_record, N, heard({"pack": "p1", "judge": "j9", "faults": [], "looks_like_real_cloth": 2, "would_you_show_it_to_a_customer": False}))
+if not any(a["answer"]["judge"] == "j9" and not a["ok"] for a in g.load(g.EV / f"verdict_{N}.json")["answers"]):
+    bad.append("a no given after the pack's pictures changed was dropped")
 # asked again: the same briefs while someone has not answered; after a refusal only for a garment that looks otherwise
 no = lambda j: ((tmp / "v5.json").write_text(json.dumps({"pack": g.load(g.EV / f"blind_{N}_pack.json")["id"], "judge": j, "faults": [], "looks_like_real_cloth": 3, "would_you_show_it_to_a_customer": False})), call(g.verdict, N, tmp / "v5.json"))
 reset(); packed(); P1 = g.load(g.EV / f"blind_{N}_pack.json"); o = packed(fresh=False)[1]; P2 = g.load(g.EV / f"blind_{N}_pack.json")

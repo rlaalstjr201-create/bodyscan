@@ -11,18 +11,23 @@ not forgotten"). Evidence is tied to a hash of what it was made for: change the 
                                             An unfixed finding passes only with "limit" and the line '알려진 한계 (<title>): <limit>' in drape/LOG.md
   python gates.py quality <name> <body>     run drape/quality_gate.py on the garment as it is now and file the outcome
   python gates.py page <name>               file that viewer/<name>.html was just made of this garment (product_build)
-  python gates.py pack <name> [photo ...]   make the blind review pack of a garment: evidence/blind/<name>/ (unlabelled
-                                            pictures only) and print two briefs, one for each of two fresh agents, word for word
+  python gates.py pack <name>               make the blind review pack of a garment: ~/bodyscan_judge/<name>/ (unlabelled
+                                            pictures only, outside the repository: its CLAUDE.md came with any file opened in
+                                            it) with the worn photos of products/<name>/worn.json, and print two briefs, one
+                                            for an opus and one for a sonnet judge, word for word. A judge is a fresh session
+                                            whose working folder is the pack, so that it has none of the project's notes
                                             (refused while a remark made twice has no measured cause: drape/remarks.py)
-  python gates.py verdict <name> <json>     file that agent's answer as it stands
+  python gates.py verdict <name> <record>   file that judge's answer from its own conversation record (.jsonl), which must
+                                            start with its brief, hold none of the notes and show one model (JUDGING.md)
   python gates.py release <name>            the garment's inventory status: "ok" only with every gate met
   python gates.py commit                    (pre-commit hook) refuse staged pipeline code without tests and review"""
 import sys, os, re, json, hashlib, subprocess, time, pathlib, shutil, secrets, zlib, base64
 
 SAME = 0.002      # share of the six pictures' points that must differ from a refused pack's before new judges are asked
 ROOT = pathlib.Path(__file__).resolve().parent; EV = ROOT / "evidence"
+HOME = pathlib.Path.home(); BLIND = HOME / "bodyscan_judge"      # where the notes live; the packs, outside the repository
 CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/wrap_sleeve.py", "drape/gpu/import_result.py", "drape/gpu/fetch_result.py", "drape/gpu/gate_stamp.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/sleeve_shape.py", "drape/remarks.py", "drape/pattern_outline.py", "drape/armhole_seam.py", "drape/rib_shape.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json"]
-TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "gpu/test_gpu_budget.py 0", "gpu/test_gpu_budget.py 1", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_photos.py", "test_photo_sizes.py", "test_landmarks.py", "test_tee_length.py", "test_back_place.py 0", "test_back_place.py 7", "test_back_neck.py 0", "test_back_neck.py 1", "test_make_garment.py 0", "test_make_garment.py 1", "test_print_check.py 0", "test_print_check.py 1", "test_prints.py", "test_prints.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
+TESTS = ["gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "gpu/test_gpu_budget.py 0", "gpu/test_gpu_budget.py 1", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_photos.py", "test_photo_sizes.py", "test_landmarks.py", "test_tee_length.py", "test_back_place.py 0", "test_back_place.py 7", "test_back_neck.py 0", "test_back_neck.py 1", "test_make_garment.py 0", "test_make_garment.py 1", "test_print_check.py 0", "test_print_check.py 1", "test_judge_record.py", "test_judge_record.py 1","test_prints.py", "test_prints.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
 NOT_RUN = {}      # a test file that cannot be run, and why
 # The cloth solver itself is checked on the GPU host against textbook formulas and published fabrics, not against our
 # garments. (files whose content the evidence is for; runs that must be there: mode, seed, planted fault, outcome)
@@ -87,6 +92,24 @@ def remarks():
     sys.path.append(str(ROOT / "drape"))
     import remarks
     return remarks
+
+
+def record():
+    """drape/judge_record.py: the worn photos, and a judge's answer read from its own record"""
+    sys.path.append(str(ROOT / "drape"))
+    import judge_record
+    return judge_record
+
+
+def pictures(name):
+    """the hash of what lies in the pack's folder: the pictures a judge opens"""
+    return sha(sorted(f for f in (BLIND / name).glob("*") if f.is_file())) if (BLIND / name).is_dir() else "none"
+
+
+def worn_now(name):
+    """(the worn photos, what the pack and the answers are tied to: their hash or "none")"""
+    w = record().worn(ROOT, name, flats(name))[0]
+    return w, (sha(w) if w else "none")
 
 
 def tests():
@@ -171,22 +194,26 @@ def shots(page, d):
 
 def pack(name, photos):
     import urllib.request
+    if photos:      # chosen by whoever packs, the worn photos could be left out (JUDGING.md rule 2)
+        raise SystemExit(f"the worn photos come from products/{name}/worn.json only")
     p = load(EV / f"page_{name}.json")
     if p != {"garment": sha(garment_files(name)), "page": sha([ROOT / f"viewer/{name}.html"])} or urllib.request.urlopen(f"http://localhost:8765/{name}.html").read() != (ROOT / f"viewer/{name}.html").read_bytes():
         raise SystemExit(f"viewer/{name}.html is not a page of this garment as it is now: product_build --result makes it")
     made, seen = {"garment": p["garment"], "page": p["page"]}, load(EV / f"verdict_{name}.json").get("answers", [])
     if any(not x["ok"] and {k: x.get(k) for k in made} == made for x in seen):      # asking new judges until two say yes is no judgement
         raise SystemExit("this garment, just as it is, was judged not to be shown: change what they found, then ask again")
+    worn, made["worn"] = worn_now(name)
     last = load(EV / f"blind_{name}_pack.json")
-    if {k: last.get(k) for k in made} == made and (EV / "blind" / name / "view_6.png").exists() and (wait := [j for j in last.get("judges", []) if not any(x["answer"].get("judge") == j for x in seen)]):
+    if {k: last.get(k) for k in made} == made and last.get("pictures") == pictures(name) and (wait := [j for j in last.get("judges", []) if not any(x["answer"].get("judge") == j for x in seen)]):
         print("the last pack is of this garment as it is and has not been answered by everyone: the same briefs again, for those who have not")      # an answer not liked cannot be left unfiled and asked for anew
-        return [print(BRIEF.format(d=(EV / "blind" / name).as_posix(), id=last["id"], j=j)) for j in wait]
+        return [print(f"--- {m} judge, working folder {(BLIND / name).as_posix()} ---\n" + BRIEF.format(d=(BLIND / name).as_posix(), id=last["id"], j=j))
+                for j, m in zip(last["judges"], last.get("models", [])) if j in wait]
     if held := remarks().before_judges(name, EV):
         raise SystemExit(held)
     flat = flats(name)
-    d = EV / "blind" / name; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
+    d = BLIND / name; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
     from PIL import Image
-    for kind, files in (("worn", photos), ("flat", flat)):
+    for kind, files in (("worn", worn), ("flat", flat)):
         for i, p in enumerate(files):
             im = Image.open(p).convert("RGB"); im.thumbnail((1000, 1200)); im.save(d / f"{kind}_{i + 1}.jpg")
     shots(name, d)
@@ -195,19 +222,35 @@ def pack(name, photos):
         mine = [x["ok"] for x in seen if x["pack"] == q["id"]]      # a refusal left unfiled is found here too (outside review, 2026-12-13)
         if (not all(mine) or len(mine) < 2) and sum(abs(a - b) > 5 for v, w in zip(look, q["look"]) for a, b in zip(v, unpack8(w))) < SAME * 6 * 90 * 110:
             raise SystemExit(f"the garment looks as it did in pack {q['id']}, which was judged not to be shown or not answered by both judges: file what is missing, or change what they found, then ask again")
-    i, who = secrets.token_hex(4), [secrets.token_hex(3) for _ in range(2)]; put(EV / f"blind_{name}_pack.json", {**made, "id": i, "judges": who}); V.setdefault("packs", []).append({"id": i, "when": time.strftime("%Y-%m-%d %H:%M"), "look": [pack8(v) for v in look]}); put(EV / f"verdict_{name}.json", V)
-    [print(BRIEF.format(d=d.as_posix(), id=i, j=j)) for j in who]
+    i, who = secrets.token_hex(4), [secrets.token_hex(3) for _ in range(2)]
+    put(EV / f"blind_{name}_pack.json", {**made, "id": i, "judges": who, "models": list(record().FAMILIES), "pictures": pictures(name)})
+    V.setdefault("packs", []).append({"id": i, "when": time.strftime("%Y-%m-%d %H:%M"), "look": [pack8(v) for v in look]}); put(EV / f"verdict_{name}.json", V)
+    print("worn photos:", len(worn) or "none (" + record().worn(ROOT, name, flat)[1] + ")")
+    [print(f"--- {m} judge, working folder {d.as_posix()} ---\n" + BRIEF.format(d=d.as_posix(), id=i, j=j)) for j, m in zip(who, record().FAMILIES)]
 
 
 def verdict(name, f):
-    v = json.loads(pathlib.Path(f).read_text(encoding="utf-8")); p = load(EV / f"blind_{name}_pack.json"); old = load(EV / f"verdict_{name}.json")
+    p, old = load(EV / f"blind_{name}_pack.json"), load(EV / f"verdict_{name}.json")
+    J = record()
+    r = J.read(f, lambda j: BRIEF.format(d=(BLIND / name).as_posix(), id=p.get("id"), j=j), J.memo_lines(ROOT, HOME))
+    v = r["answer"]
     if not p.get("id") or v.get("pack") != p["id"]:             # an answer about an earlier garment could be filed for this one (outside review, 2026-12-12)
         raise SystemExit(f"this answer is about pack {v.get('pack')}, the garment's last pack is {p.get('id')}: have it judged again")
     answers = old.get("answers", [])
     if v.get("judge") not in p.get("judges", []) or any(a["pack"] == p["id"] and a["answer"].get("judge") == v["judge"] for a in answers):      # one agent's answer, reworded, counted as two
         raise SystemExit(f"judge {v.get('judge')} was not asked about this pack, or has answered already")
+    want = dict(zip(p["judges"], p.get("models", []))).get(v["judge"])
+    void = [r["void"]] if r["void"] else []
+    if p.get("pictures") != pictures(name):      # the pictures the judge opened are what the answer is about; a "no" still counts (review, 2026-12-20)
+        void.append(f"the pictures in {(BLIND / name).as_posix()} are not those packed: make a new pack")
+    if J.family(r["model"]) != want:      # two of one model find the same faults (JUDGING.md)
+        void.append(f"judge {v['judge']} was to be {want}, the record shows {r['model']}")
     ok = v["would_you_show_it_to_a_customer"] is True and not any(x.get("serious") for x in v["faults"]) and v["looks_like_real_cloth"] >= 7
-    answers.append({"pack": p["id"], "garment": p.get("garment"), "page": p.get("page"), "ok": ok, "when": time.strftime("%Y-%m-%d %H:%M"), "answer": v}); put(EV / f"verdict_{name}.json", dict(old, answers=answers)); put(EV / f"blind_{name}_pack.json", dict(p, refused=sorted({*p.get("refused", []), *([] if ok else [v["judge"]])})))
+    if void and ok:      # a void "no" is filed and counts; a void "yes" is not
+        raise SystemExit("not taken: " + "; ".join(void))
+    answers.append({"pack": p["id"], "garment": p.get("garment"), "page": p.get("page"), "worn": p.get("worn"), "model": r["model"],
+                    "record": sha([f]), "void": "; ".join(void), "ok": ok, "when": time.strftime("%Y-%m-%d %H:%M"), "answer": v})
+    put(EV / f"verdict_{name}.json", dict(old, answers=answers)); put(EV / f"blind_{name}_pack.json", dict(p, refused=sorted({*p.get("refused", []), *([] if ok else [v["judge"]])})))
     print("blind verdict:", "ok" if ok else "not to be shown")
     remarks().table(name, EV)
 
@@ -264,14 +307,22 @@ def garment_gate(name):
         miss.append(f"quality_gate has not passed this garment as it is now: python gates.py quality {name} <body fitted.npz>")
     if load(EV / f"page_{name}.json") != {"garment": sha(garment_files(name)), "page": sha([ROOT / f"viewer/{name}.html"])}:
         miss.append("the viewer page is not of this garment as it is now: python drape/product_build.py ... --result")
-    now = {"garment": sha(garment_files(name)), "page": sha([ROOT / f"viewer/{name}.html"])}; mine = [a for a in v.get("answers", []) if {k: a.get(k) for k in now} == now]
+    now = {"garment": sha(garment_files(name)), "page": sha([ROOT / f"viewer/{name}.html"])}
+    said = [a for a in v.get("answers", []) if {k: a.get(k) for k in now} == now]      # a refusal counts whoever made it and whatever they saw
+    try:
+        now["worn"] = worn_now(name)[1]
+    except SystemExit as e:
+        miss.append(str(e))
+    mine = [a for a in said if a.get("worn") == now.get("worn") and a.get("model") and not a.get("void")]
     lost = [j for j in load(EV / f"blind_{name}_pack.json").get("refused", []) if not any(a["answer"].get("judge") == j and not a["ok"] for a in v.get("answers", []))]
     if lost:      # (code review, 2026-12-13)
         miss.append("a judge's refusal has been taken out of the verdict file: " + ", ".join(lost))
-    if any(not a["ok"] for a in mine):      # every judge counts, not the last one to answer (it was so until 2026-12-12)
-        miss.append("a blind judge would not show it: " + "; ".join(x["what"] for a in mine if not a["ok"] for x in a["answer"]["faults"] if x.get("serious"))[:400])
-    elif len(mine) < 2:
-        miss.append(f"{len(mine)} of 2 agents that know nothing of the project have judged this garment as it is: python gates.py pack " + name)
+    if any(not a["ok"] for a in said):      # every judge counts, not the last one to answer (it was so until 2026-12-12)
+        why = "; ".join(x["what"] for a in said if not a["ok"] for x in a["answer"]["faults"] if x.get("serious"))
+        miss.append("a blind judge would not show it: " + why[:400])
+    elif len(mine) < 2 or {record().family(a["model"]) for a in mine} != set(record().FAMILIES):
+        miss.append(f"{len(mine)} of 2 judges, one opus and one sonnet, without the notes and with the worn photos, "
+                    "have judged this garment as it is: python gates.py pack " + name)
     return miss
 
 
