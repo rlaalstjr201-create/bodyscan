@@ -1,66 +1,40 @@
 {
- "code": "6f3fc056adcd2319",
+ "code": "965954761f2f10ad",
  "reviewers": [
   "opus A (fresh agent)",
   "opus B (fresh agent)"
  ],
  "findings": [
   {
-   "title": "a void refusal was dropped, so a judge slot could be asked until it said yes",
-   "proved_by": "opus B verdict_probe.py; now filed, test_gates voidno plant",
+   "title": "a judge's own settings file in its folder voided every answer",
+   "proved_by": "opus A probe1.py; test_gates check and allfiles plant",
    "fixed": true
   },
   {
-   "title": "U+2028/U+0085 inside a record string crashed the reader",
-   "proved_by": "opus B split_probe.py; test_judge_record split plant",
+   "title": "a picture moved between judges' folders was not seen",
+   "proved_by": "opus A probe1.py; test_gates check and nameonly plant",
    "fixed": true
   },
   {
-   "title": "a broken worn.json crashed release; a non-photo was taken",
-   "proved_by": "opus B worn_probe.py; test_judge_record photo plant",
+   "title": "path and bytes run together could make two picture sets hash alike",
+   "proved_by": "opus A probe2.py; each picture now hashed on its own",
    "fixed": true
   },
   {
-   "title": "the pack folder was not hashed",
-   "proved_by": "opus B; test_gates pictures plant",
+   "title": "the test did not check which folder a printed brief names",
+   "proved_by": "opus B brief_shared/brief_first plants; test_gates check and briefshared plant",
    "fixed": true
   },
   {
-   "title": "the family plant in test_gates did not apply",
-   "proved_by": "opus B; plant fixed and caught",
+   "title": "the test never gave verdict a brief naming the other judge's folder",
+   "proved_by": "opus B verdict_anyfolder plant; new spoiler case",
    "fixed": true
   },
   {
-   "title": "coaching after or in front of the brief was taken",
-   "proved_by": "opus A probe1/probe9/probe10; brief must be the whole first message, test_judge_record told and brief plants",
+   "title": "the reprinted briefs of an unanswered pack were not checked",
+   "proved_by": "opus B reprint_shared plant; test_gates check and reprint plant",
    "fixed": true
-  },
-  {
-   "title": "a malformed record or an answer without its keys crashed verdict",
-   "proved_by": "opus A probe8/probe9; test_judge_record keys plant",
-   "fixed": true
-  },
-  {
-   "title": "a no after the pack folder changed was dropped",
-   "proved_by": "opus B verdict_probe.py case 4; test_gates",
-   "fixed": true
-  },
-  {
-   "title": "a number was taken as the reason for no worn photo",
-   "proved_by": "opus B worn_probe.py; test_judge_record",
-   "fixed": true
-  },
-  {
-   "title": "harness meta rows counted as words to the judge",
-   "proved_by": "opus B fix_probe2.py/img_probe.py; test_judge_record meta rows",
-   "fixed": true
-  },
-  {
-   "title": "a background-task notice voids a correct judge",
-   "proved_by": "opus B told_probe.py: 325 task-notification rows without isMeta in main sessions",
-   "fixed": false,
-   "limit": "Claude Code writes background-task notices as user rows without isMeta, so a judge that runs a command in the background is voided and its yes refused; a judge only opens pictures and needs none, and the error only ever refuses"
   }
  ],
- "when": "2026-12-20 17:40"
+ "when": "2026-12-20 19:11"
 }

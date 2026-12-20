@@ -11,11 +11,11 @@ not forgotten"). Evidence is tied to a hash of what it was made for: change the 
                                             An unfixed finding passes only with "limit" and the line '알려진 한계 (<title>): <limit>' in drape/LOG.md
   python gates.py quality <name> <body>     run drape/quality_gate.py on the garment as it is now and file the outcome
   python gates.py page <name>               file that viewer/<name>.html was just made of this garment (product_build)
-  python gates.py pack <name>               make the blind review pack of a garment: ~/bodyscan_judge/<name>/ (unlabelled
+  python gates.py pack <name>               make the blind review pack of a garment: ~/bodyscan_judge/<name>/<judge>/ (unlabelled
                                             pictures only, outside the repository: its CLAUDE.md came with any file opened in
                                             it) with the worn photos of products/<name>/worn.json, and print two briefs, one
                                             for an opus and one for a sonnet judge, word for word. A judge is a fresh session
-                                            whose working folder is the pack, so that it has none of the project's notes
+                                            whose working folder is its own pack folder, so that it has none of the project's notes
                                             (refused while a remark made twice has no measured cause: drape/remarks.py)
   python gates.py verdict <name> <record>   file that judge's answer from its own conversation record (.jsonl), which must
                                             start with its brief, hold none of the notes and show one model (JUDGING.md)
@@ -101,9 +101,39 @@ def record():
     return judge_record
 
 
+def folder(name, j):
+    """judge j's own working folder: what one judge notes about its folder would reach another sharing it (trial, 2026-12-20)"""
+    return BLIND / name / str(j)      # an answer without its judge: the brief of no folder
+
+
 def pictures(name):
-    """the hash of what lies in the pack's folder: the pictures a judge opens"""
-    return sha(sorted(f for f in (BLIND / name).glob("*") if f.is_file())) if (BLIND / name).is_dir() else "none"
+    """the hash of the pictures the judges open, each with its judge's folder in its name. Only the pictures: a judge's
+    session may write its own settings in its folder (outside review, 2026-12-20)"""
+    d = BLIND / name
+    if not d.is_dir():
+        return "none"
+    h = hashlib.sha256()
+    for f in sorted(f for f in d.glob("*/*") if f.is_file() and f.name.split("_")[0] in ("worn", "flat", "view")):
+        h.update(f.relative_to(d).as_posix().encode() + b"\0")
+        h.update(hashlib.sha256(f.read_bytes()).digest())      # fixed length: a path run into the bytes could not mimic another set
+    return h.hexdigest()[:16]
+
+
+def lay(name, who, worn, flat):
+    """each judge's folder: the worn and the flat photos and the six views, the same in each"""
+    from PIL import Image
+    for j in who:
+        d = folder(name, j)
+        d.mkdir(parents=True, exist_ok=True)
+        for kind, files in (("worn", worn), ("flat", flat)):
+            for i, p in enumerate(files):
+                im = Image.open(p).convert("RGB")
+                im.thumbnail((1000, 1200))
+                im.save(d / f"{kind}_{i + 1}.jpg")
+    shots(name, folder(name, who[0]))
+    for j in who[1:]:
+        for f in folder(name, who[0]).glob("view_*.png"):
+            shutil.copyfile(f, folder(name, j) / f.name)
 
 
 def worn_now(name):
@@ -206,33 +236,31 @@ def pack(name, photos):
     last = load(EV / f"blind_{name}_pack.json")
     if {k: last.get(k) for k in made} == made and last.get("pictures") == pictures(name) and (wait := [j for j in last.get("judges", []) if not any(x["answer"].get("judge") == j for x in seen)]):
         print("the last pack is of this garment as it is and has not been answered by everyone: the same briefs again, for those who have not")      # an answer not liked cannot be left unfiled and asked for anew
-        return [print(f"--- {m} judge, working folder {(BLIND / name).as_posix()} ---\n" + BRIEF.format(d=(BLIND / name).as_posix(), id=last["id"], j=j))
+        return [print(f"--- {m} judge, working folder {folder(name, j).as_posix()} ---\n" + BRIEF.format(d=folder(name, j).as_posix(), id=last["id"], j=j))
                 for j, m in zip(last["judges"], last.get("models", [])) if j in wait]
     if held := remarks().before_judges(name, EV):
         raise SystemExit(held)
     flat = flats(name)
-    d = BLIND / name; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
+    i, who = secrets.token_hex(4), [secrets.token_hex(3) for _ in range(2)]
+    shutil.rmtree(BLIND / name, ignore_errors=True)
+    lay(name, who, worn, flat)
     from PIL import Image
-    for kind, files in (("worn", worn), ("flat", flat)):
-        for i, p in enumerate(files):
-            im = Image.open(p).convert("RGB"); im.thumbnail((1000, 1200)); im.save(d / f"{kind}_{i + 1}.jpg")
-    shots(name, d)
-    look = [Image.open(d / f"view_{k + 1}.png").convert("L").resize((90, 110)).tobytes() for k in range(6)]; V = load(EV / f"verdict_{name}.json")
+    look = [Image.open(folder(name, who[0]) / f"view_{k + 1}.png").convert("L").resize((90, 110)).tobytes() for k in range(6)]; V = load(EV / f"verdict_{name}.json")
     for q in V.get("packs", []):      # a blank added to the page is not a change of the garment (outside review, 2026-12-13)
         mine = [x["ok"] for x in seen if x["pack"] == q["id"]]      # a refusal left unfiled is found here too (outside review, 2026-12-13)
         if (not all(mine) or len(mine) < 2) and sum(abs(a - b) > 5 for v, w in zip(look, q["look"]) for a, b in zip(v, unpack8(w))) < SAME * 6 * 90 * 110:
             raise SystemExit(f"the garment looks as it did in pack {q['id']}, which was judged not to be shown or not answered by both judges: file what is missing, or change what they found, then ask again")
-    i, who = secrets.token_hex(4), [secrets.token_hex(3) for _ in range(2)]
     put(EV / f"blind_{name}_pack.json", {**made, "id": i, "judges": who, "models": list(record().FAMILIES), "pictures": pictures(name)})
     V.setdefault("packs", []).append({"id": i, "when": time.strftime("%Y-%m-%d %H:%M"), "look": [pack8(v) for v in look]}); put(EV / f"verdict_{name}.json", V)
     print("worn photos:", len(worn) or "none (" + record().worn(ROOT, name, flat)[1] + ")")
-    [print(f"--- {m} judge, working folder {d.as_posix()} ---\n" + BRIEF.format(d=d.as_posix(), id=i, j=j)) for j, m in zip(who, record().FAMILIES)]
+    [print(f"--- {m} judge, working folder {folder(name, j).as_posix()} ---\n" + BRIEF.format(d=folder(name, j).as_posix(), id=i, j=j))
+     for j, m in zip(who, record().FAMILIES)]
 
 
 def verdict(name, f):
     p, old = load(EV / f"blind_{name}_pack.json"), load(EV / f"verdict_{name}.json")
     J = record()
-    r = J.read(f, lambda j: BRIEF.format(d=(BLIND / name).as_posix(), id=p.get("id"), j=j), J.memo_lines(ROOT, HOME))
+    r = J.read(f, lambda j: BRIEF.format(d=folder(name, j).as_posix(), id=p.get("id"), j=j), J.memo_lines(ROOT, HOME))
     v = r["answer"]
     if not p.get("id") or v.get("pack") != p["id"]:             # an answer about an earlier garment could be filed for this one (outside review, 2026-12-12)
         raise SystemExit(f"this answer is about pack {v.get('pack')}, the garment's last pack is {p.get('id')}: have it judged again")
