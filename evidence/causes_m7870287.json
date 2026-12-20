@@ -1,0 +1,24 @@
+{
+ "other": [
+  {
+   "what": "back print width over back panel width (photo: flat_2 px; garment: print_check 32.4 cm over the pattern's back)",
+   "photo": 0.52,
+   "before": 0.61,
+   "after": 0.579,
+   "after_judging": "0a296f0c",
+   "latest": "0a296f0c",
+   "answers": 4,
+   "when": "2026-12-20 20:48"
+  },
+  {
+   "what": "hem below the wrist, cm (worn photo: 74 cm length as scale, the watch as the wrist; garment: hem z against the body's wrist landmarks; before on the 160 cm body by mistake, after on the 176 cm body the user chose, hem from the 12-16 drape of the same length)",
+   "photo": 11.0,
+   "before": 24.5,
+   "after": 18.8,
+   "after_judging": "8cfefb9e",
+   "latest": "8cfefb9e",
+   "answers": 6,
+   "when": "2026-12-20 22:48"
+  }
+ ]
+}
