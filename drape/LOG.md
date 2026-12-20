@@ -508,3 +508,18 @@ fable과 opus, 둘 다 처음 보는 에이전트. 고친 것마다 그 결함�
 - 다시 검수(opus B): (1) 묶음 폴더가 바뀐 뒤의 "보여 주지 않겠다"가 버려졌다(심사위원이 그 폴더에 파일 하나만 써도) → 폴더가 바뀐 것도 무효 사유로 두어 거절은 세고 찬성은 받지 않는다. (2) _none에 숫자를 넣으면 이유로 받았다 → 글이어야 한다. (3) 프로그램이 스스로 붙이는 줄(isMeta, 예: 큰 그림을 읽은 뒤의 원래 크기)도 덧붙인 말로 쳐서 맞는 심사위원이 무효가 될 수 있었다 → isMeta 줄은 세지 않는다.
 - 알려진 한계 (a background-task notice voids a correct judge): Claude Code writes background-task notices as user rows without isMeta, so a judge that runs a command in the background is voided and its yes refused; a judge only opens pictures and needs none, and the error only ever refuses
 
+
+### 새 심사 방식 첫 시험 (2026-12-20, JUDGING.md 4단계)
+명령줄 `claude -p`로 저장소 밖 폴더(`~/bodyscan_judge/<id>`)에서 심사위원 6명을 불렀다. 한 사람에 폴더 하나, 첫 말은 "Read brief.txt in this folder and do exactly what it says." 하나뿐이다. `judge_record`로 기록 6개를 읽었는데 메모, 덧붙인 말, 모델 문제는 하나도 없었다(무효 0).
+
+| 묶음 | 기대 | opus | sonnet | 결과 |
+|---|---|---|---|---|
+| 1.2배 프린트(m7870287) | 둘 다 심각 | 5, 안 보임, 심각 6 | 6, 안 보임, 심각 3 | 맞음. 둘 다 "평면 사진보다 프린트가 크다"고 했다 |
+| 진짜 착용 사진(m6238769 src 21~23) | 둘 다 7 이상, 보임 | 9, 보임 | 8, 보임 | 맞음 |
+| 전문가 티 B(흰색, 평면 사진 없음) | 둘 다 7 이상, 보임 | **6**, 보임 | 7, 보임 | **틀림**: opus가 기준(7)보다 1점 낮다 |
+
+- 규칙대로 멈추고 사용자에게 알렸다. 기준은 바꾸지 않았다.
+- 크기 잘못을 이제 잡는다. 예전 방식에서는 1.2배여도 점수가 내려가지 않았다.
+- 전문가 티 B는 12-14에 7·7이었는데 이번에는 6·7이다. opus의 지적은 "너무 매끈하고 잔주름이 없다"였다. 한 사람이 1점 오르내리는 것은 우연일 수 있다. 같은 묶음을 다시 돌리지는 않았다.
+- 진짜 사진 묶음은 그림이 3장뿐이라 심사위원 3이 "6장이 아니다"라고 적었다(심각 아님).
+- `gates.py pack`은 아직 두 심사위원에게 같은 폴더를 준다. 이번 시험처럼 한 사람에 폴더 하나로 고쳐야 한다.
