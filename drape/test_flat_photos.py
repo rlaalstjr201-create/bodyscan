@@ -8,6 +8,9 @@
       they fill their boxes and though a box holds a corner of the other
   (6) property: what is cut up is never lost: two garments too narrow for a photo each, one garment parted by a band of the
       ground's colour: the whole photo stays a candidate
+  (7) property: photos as wide as the page, of another ground, fill most of a long image: a garment on the page itself between
+      them is found all the same
+  (8) property: a plain banner taller than all of the page's gaps is not taken for the page (outside review, 2026-12-21). FAULT=banner, FAULT=writing
   (5) a garment that reaches round another to the photo's edges: the search ends, with each alone and the whole photo
 Run: PYTHONPATH=".pylib;drape" python drape/test_flat_photos.py
 """
@@ -177,7 +180,47 @@ def past_the_edge():
     return page
 
 
+def under_a_banner(r):
+    """three garments on a white page and a plain dark banner across it, taller than the gaps together, lines of writing on it"""
+    width = int(r.integers(700, 1000))
+    cloth = tuple(int(x) for x in r.integers(20, 120, 3))
+    w, h = int(width * r.uniform(0.6, 0.85)), int(width * r.uniform(0.6, 0.85))
+    gap, tall = int(width * r.uniform(0.06, 0.12)), int(width * r.uniform(1.2, 1.7))
+    page = Image.new("RGB", (width, 3 * h + 5 * gap + tall), (255,) * 3)
+    d = ImageDraw.Draw(page)
+    for k in range(3):
+        draw(d, (width - w) // 2, gap + k * (h + gap), w, h, cloth)
+    top = 4 * gap + 3 * h
+    d.rectangle([0, top, width, top + tall], fill=(30, 30, 34))
+    for line in range(top + 30, top + tall - 30, int(r.integers(50, 130))):
+        d.rectangle([width // 3, line, width // 2, line + 12], fill="white")
+    return page, (cloth, w, h)
+
+
+def between_photos(r):
+    """a garment on a white page, wide photos with a ground of their own (uneven by a little, a dark figure in each) above and below"""
+    width = int(r.integers(700, 1000))
+    cloth = tuple(int(x) for x in r.integers(20, 120, 3))
+    w, h = int(width * r.uniform(0.6, 0.85)), int(width * r.uniform(0.6, 0.85))
+    gap, tall = int(width * r.uniform(0.05, 0.12)), int(width * 1.3)
+    page = Image.new("RGB", (width, 5 * tall + h + 7 * gap), (255,) * 3)
+    d = ImageDraw.Draw(page)
+    y = gap
+    for k in range(6):
+        if k == 3:
+            draw(d, (width - w) // 2, y, w, h, cloth)
+            y += h + gap
+            continue
+        studio = np.clip(np.array([210, 215, 226]) + r.normal(0, 3, (tall, width, 3)), 0, 255).astype(np.uint8)
+        page.paste(Image.fromarray(studio), (0, y))
+        d.rectangle([width * 0.4, y + tall * 0.1, width * 0.6, y + tall], fill=(40, 40, 45))
+        y += tall + gap
+    return page, (cloth, w, h)
+
+
 def main():
+    if os.environ.get("FAULT") == "sides":      # the page's colour down its sides, as it was
+        fp.page_colour = fp.beside
     bad = []
     if found(past_the_edge()):
         bad.append("(3) a garment with a sleeve's tip outside the photo taken for a whole one")
@@ -233,6 +276,21 @@ def main():
         photos = [p for cut in (1, -1) for p in found(uneven(np.random.default_rng([SEED, 6, case]), case % 3, cut)[0])]
         if photos:
             bad.append(f"(3) case {case}: {len(photos)} cut-off garments on an uneven ground taken for whole ones")
+            break
+    for case in range(6):
+        page, g = between_photos(np.random.default_rng([SEED, 7, case]))
+        if (n := shows(found(page), *g)) != 1:
+            bad.append(f"(7) case {case}: the garment between wide photos found {n} times")
+            break
+    if os.environ.get("FAULT") == "banner":      # the commonest row's colour, however tall its one band
+        fp.GAP = 9.0
+    if os.environ.get("FAULT") == "writing":      # each stretch between two lines of writing a gap of its own
+        fp.LINES = 0.0
+    for case in range(6):
+        page, g = under_a_banner(np.random.default_rng([SEED, 8, case]))
+        n = shows(found(page), *g)
+        if n != 3:
+            bad.append(f"(8) case {case}: of three garments over a plain banner {n} found")
             break
     if len(found(scarf())) != 1:
         bad.append("(1) a garment as square as a photo is lost")

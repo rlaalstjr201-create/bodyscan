@@ -103,7 +103,12 @@ def outline_points(a, P, C, rep):
             moved.append(f"{k} {dist(e, P[k]) / ppc:.1f}"); P[k] = e
         d_, _ = cloth_mask.edge_check({k: P[k]}, cloth, shadow, ppc)[k]
         if d_ > 1:
-            bad.append(f"{k}: {d_:.1f} cm inside the cloth's edge")
+            at = cloth_mask.deep_point(k, P[k], cloth, ppc)
+            if at is None:
+                bad.append(f"{k}: {d_:.1f} cm inside the cloth's edge")
+                continue
+            moved.append(f"{k} {dist(at, P[k]) / ppc:.1f}")
+            P[k] = at
         elif d_ > 0.3:
             moved.append(f"{k} {d_:.1f}")
             P[k] = cloth_mask.snap_to_edge(np.asarray(P[k], float), cloth, ppc)
@@ -128,6 +133,12 @@ CLAUDE_PTS = ("neck_in_left", "neck_in_right", "neck_in_bottom", "neck_out_botto
               "cuff_rib_outer_left", "cuff_rib_inner_left", "cuff_rib_outer_right", "cuff_rib_inner_right",
               # a tee's hem stitching 2 cm up was found as a rib's top (m7870287, 2026-12-16)
               "hem_rib_top_center")
+
+
+def torn_ribs(read):
+    """the ribs' points two readings did not agree on. They are null like those of a garment without the rib, so the garment would be
+    made without it and nothing said (outside review, 2026-12-21)"""
+    return [k for k in read.get("_open") or [] if "rib" in k or k == "neck_out_bottom"]
 
 
 def hybrid_points(front, a, C, kind, d, rep):
@@ -192,6 +203,9 @@ def hybrid_points(front, a, C, kind, d, rep):
         bad_ = [k for k, v in Q.items() if v is not None and not (isinstance(v, list) and len(v) == 2
                                                                      and all(isinstance(t, (int, float)) for t in v))]
         if not rep.check("Claude's readings are [x, y] or null", not bad_, ", ".join(bad_) or "ok"):
+            return None
+        torn = torn_ribs(Q0)
+        if not rep.check("two readings agree on each rib's points", not torn, ", ".join(torn) or "all"):
             return None
         want = list(CLAUDE_PTS) + P.get("_inside", [])
         for k in want:

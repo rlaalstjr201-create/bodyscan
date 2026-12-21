@@ -7,13 +7,21 @@ in pieces of 2 cm2 or more, inside the body (3 cm in from its sides and hem, bel
 round all ink on one side. Its place is measured from the middle line, from the shoulder-neck line and from the hem.
 Limits (drape/JUDGING.md): width and height within max(5 %, 0.5 cm), the places within 1.0 cm; the photo's length scale
 and its body's width (the chart's chest) within 5 % of each other, else the photo cannot be measured.
+Across, the photo is read as shares of its body's width times the chart's chest: what is 4 % within the scale's limit
+was 4 % of a 31 cm print (m7870287, user 2026-12-21).
 """
 import os
 import numpy as np
 from scipy import ndimage as nd
+import in_round
+import prints
+from laid_sleeves import SCALE_PCT, beside_body, laid_points, seller_value, sleeve_scale
 
 INK, FAINT, OPEN_CM, LEAST_CM2, IN_CM, GROUP_CM = 25.0, 10.0, 0.3, 2.0, 3.0, 2.0
-SIZE_PCT, SIZE_CM, PLACE_CM, SCALE_PCT, SIDES_PCT = 5.0, 0.5, 1.0, 5.0, 10.0
+SIZE_PCT, SIZE_CM, PLACE_CM, SIDES_PCT = 5.0, 0.5, 1.0, 10.0
+LOWER = 20.0      # read as well as INK, still over the photo's creases (Lab 10)
+FOLD_CM = 3.0      # a fold's shade is narrower: 1.3 cm beside m7779210's sleeve, dark enough for LOWER
+SHARE = True      # across, a print is its share of the body's width on the photo (photo_side)
 
 
 def lab(rgb):
@@ -63,23 +71,15 @@ def run_at(row, x):
 
 
 def body_width(m, mid, hem, cm, L):
-    """(the body's width in cm, its middle line as x = a + b*y px): the narrowest run of cloth through the middle, and a
-    line fitted through the runs' middles, a tenth to four tenths of the length up from the hem (higher, a short sleeve
+    """(the body's width in cm, its middle line as x = a + b*y px): the median run of cloth through the middle, and a
+    line fitted through the runs' middles, a tenth to four tenths of the length up from the hem (prints.body_runs; higher, a short sleeve
     joins it; low, a cuff laid by the hem widens it). A sleeve or cuff laid against the body only widens the run: then (None, None)"""
-    widths, centres = [], []
-    for up in np.arange(0.03, 0.41, 0.025) * L:
-        row = m[int(hem - up * cm)]
-        a, b = int(mid), int(mid)
-        while a > 0 and row[a - 1]:
-            a -= 1
-        while b < len(row) - 1 and row[b + 1]:
-            b += 1
-        widths.append((b - a + 1) / cm)
-        centres.append(((a + b) / 2, hem - up * cm))
+    runs = prints.body_runs(m, mid, hem, cm, L)
+    widths = [b - a + 1 for a, b, _ in runs]
     if max(widths) / min(widths) - 1 > SIDES_PCT / 100:      # long sleeves laid along the body: the run widens all the way down
         return None, None                                     # and no row holds the body alone (outside review, 2026-12-19)
-    c = np.array(centres)
-    return min(widths), np.polyfit(c[:, 1], c[:, 0], 1)[::-1]      # the body's sides are read on many rows; the neck's
+    c = np.array([((a + b) / 2, y) for a, b, y in runs])
+    return np.median(widths) / cm, np.polyfit(c[:, 1], c[:, 0], 1)[::-1]      # the body's sides are read on many rows; the neck's
     # middle on a back photo is a dip of a few px, lopsided (it was 0.6 cm off the body's: outside review, 2026-12-19)
 
 
@@ -95,27 +95,6 @@ def mask_width(m, mid, hem, cm, L, hem_cm, hem_px):
     if body_w is None:
         return "the body's sides cannot be told from the sleeves laid along them: its scale cannot be checked", None, None
     return None, body_w, line
-
-
-def sleeve_scale(m, cm, mid, top, laid):
-    """(why not, middle line x = a + b*y, the body's visible half width cm) for a photo whose long sleeves lie down beside
-    the body and hide its sides (m7779210, user 2026-12-20): the length's scale is checked by each sleeve's length, its
-    shoulder point S to its outer cuff corner Co (flat_points, both on the outline), against the seller's 소매길이 (page.json,
-    not the chart: the chart's cuff was measured on this photo at this scale, outside review 2026-12-20)"""
-    for S, Co in laid["sleeves"]:
-        for p in (S, Co):
-            row = np.nonzero(m[int(p[1])])[0]
-            edge = (row.min() if p[0] < mid else row.max()) if row.size else -1e9
-            if abs(p[0] - edge) > cm:
-                return f"the sleeve point {p} is not on the outline (its edge at x {edge}): the sleeve cannot be measured", None, None
-        got = np.hypot(S[0] - Co[0], S[1] - Co[1]) / cm
-        if abs(got / laid["seller"] - 1) * 100 > SCALE_PCT:
-            return f"a sleeve is {got:.1f} cm long at the length's scale, the seller's {laid['seller']}: scales {SCALE_PCT:.0f} % apart", None, None
-    (h0, hy), (h1, _) = laid["hem"]
-    b = ((h0 + h1) / 2 - mid) / (hy - top)
-    sides = [np.array([S[0] - (Ci[0] - S[0]) / (Ci[1] - S[1]) * S[1], (Ci[0] - S[0]) / (Ci[1] - S[1])]) for S, Ci in laid["inner"]]
-    return None, np.array([mid - b * top, b]), sides          # the body's sides: the sleeves' inner edges, shoulder to inner
-    # cuff corner (the rib hem is narrower than the body: cut to its width, a print 17-21 cm out was never read, outside review)
 
 
 def neck_top(m, L, nw):
@@ -137,12 +116,13 @@ def neck_top(m, L, nw):
     # on flat tops, where the highest column is any of a dozen
 
 
-def photo_side(rgb, m, size, neck, sign, front, hem_cm=None, hem_px=None, laid=None):
+def photo_side(rgb, m, size, neck, sign, front, hem_cm=None, hem_px=None, laid=None, turned=None, ink=None):
     """(the print's places in a flat-lay photo, px a cm) or (None, why). m: the garment's mask; size the chart's size
     (총장, 가슴단면), neck the chart's neck. The shoulder-neck line is the highest cloth either side of the neck; the
     middle line the body's (body_width); the scale is the length's (shoulder-neck to hem), checked against the chart's
-    chest by the narrowest width through the middle line (the widest run at one height took in sleeves laid against the body:
-    outside review, 2026-12-19), or, with sleeves laid along the body, by the seller's sleeve length (sleeve_scale)"""
+    chest by the median width through the middle line (the widest run at one height took in sleeves laid against the body:
+    outside review, 2026-12-19), or, with sleeves laid along the body, by the seller's sleeve length (sleeve_scale), or, where the
+    body is narrower than the chart's and turned(body's width cm, px a cm) says it is seen in the round (in_round.py), by that"""
     L, nw = size["총장"], neck.get("width_cm", 16.0)
     top, mid = neck_top(m, L, nw)
     if top is None:
@@ -151,10 +131,20 @@ def photo_side(rgb, m, size, neck, sign, front, hem_cm=None, hem_px=None, laid=N
     cm, want = (hem - top) / L, size["가슴단면"]
     why, body_w, line = mask_width(m, mid, hem, cm, L, hem_cm, hem_px)
     sides = None
-    if why and laid:
-        why, line, sides = sleeve_scale(m, cm, mid, top, laid)
-    elif not why and abs(body_w / want - 1) * 100 > SCALE_PCT:
+    bare = run_at(m[int(hem - 0.03 * L * cm)], int(mid)) / cm      # below the cuffs of sleeves that end above the hem
+    if laid:
+        beside = beside_body(prints.body_runs(m, mid, hem, cm, L), laid["sleeves"], cm)
+        laid["beside"] = beside      # for the back, which has no points
+    else:      # whatever the sum: a narrow body and its sleeves may come to the chart's; only a long sleeve reaches the hem
+        beside = not why and size.get("소매길이", L) > 0.5 * L and body_w / bare - 1 > SIDES_PCT / 100
+    round_ = bool(not why and turned and body_w < want and abs(body_w / want - 1) * 100 > SCALE_PCT and turned(body_w, cm))
+    if not why and not round_ and abs(body_w / want - 1) * 100 > SCALE_PCT:
         why = f"the photo's body is {body_w:.1f} cm wide at its length's scale, the chart's chest {want}: scales {SCALE_PCT:.0f} % apart"
+    if not why and beside and not laid:
+        why = f"the body is {body_w:.1f} cm wide, {bare:.1f} by the hem: sleeves may lie beside it, and no sleeve length tells the scale"
+    if laid and (body_w is None or beside):      # a body off the chart's chest is refused, unless it is sleeves straight down
+        body_w = None      # beside it that widen every row alike, the bare body under their cuffs (outside review, 2026-12-21)
+        why, line, sides = sleeve_scale(m, cm, mid, top, laid)
     if why:
         return None, why
     y, x = np.mgrid[:m.shape[0], :m.shape[1]]
@@ -163,15 +153,17 @@ def photo_side(rgb, m, size, neck, sign, front, hem_cm=None, hem_px=None, laid=N
     if sides:
         inside = (x > sides[0][0] + sides[0][1] * y + IN_CM * cm) & (x < sides[1][0] + sides[1][1] * y - IN_CM * cm)
     else:
-        inside = np.abs(x - mid) < (want / 2 - IN_CM) * cm
+        inside = np.abs(x - mid) < ((body_w if round_ else want) / 2 - IN_CM) * cm
     body = nd.binary_erosion(m, iterations=int(IN_CM * cm)) & inside & (y < hem - IN_CM * cm) & ~opening
-    found = ink_boxes(rgb, body, cm)
+    found = ink_boxes(rgb, body, cm, ink)
     # not read at FAINT here: a photo's creases and shade reach Lab 10 (a 1 x 5 cm crease on m7870287's front)
     at = lambda b: line[0] + line[1] * (b[1] + b[3]) / 2          # the middle line at the print's height: a garment laid askew
-    return [places(b, cm, at(b), top, hem, sign) for b in found], cm
+    k = want / body_w if body_w and SHARE and not round_ else 1.0      # across, a print is the share of the body's width it is on the photo: m7870287's
+    # back is 57.8 cm wide at its length's scale, the chart's chest 56, and its print came out 4 % wide (user 2026-12-21)
+    return [dict(p, width=p["width"] * k, middle=p["middle"] * k) for p in (places(b, cm, at(b), top, hem, sign) for b in found)], cm
 
 
-def made_side(tex, uv, UV, pid, names, front, step=0.1):
+def made_side(tex, uv, UV, pid, names, front, step=0.1, ink=None):
     """the print's places on the finished texture, read on a grid of `step` cm over the pattern's torso panels of one side
     (pattern cm: x from the middle, y up from the hem). The texture is found from the mesh's own texture coordinates"""
     H, W = tex.shape[:2]
@@ -193,7 +185,7 @@ def made_side(tex, uv, UV, pid, names, front, step=0.1):
     cm = 1 / step
     body = nd.binary_erosion(inside, iterations=int(IN_CM * cm)) & (gy > IN_CM)
     # grid rows run down from the top: px row r is y = top - r*step, column c is x = -half + c*step
-    found = [places(b, cm, half * cm, 0, top * cm, 1) for b in ink_boxes(rgb, body, cm)]
+    found = [places(b, cm, half * cm, 0, top * cm, 1) for b in ink_boxes(rgb, body, cm, ink)]
     faint = len(ink_boxes(rgb, body, cm, FAINT)) > len(found)      # the texture's light is even: a print nearer the cloth's colour
     return found, faint                                            # than INK shows here (one on the photo would not be seen)
 
@@ -203,6 +195,31 @@ def panel_inside(pts, gx, gy, step=0.5):
     from scipy.spatial import cKDTree
     d, _ = cKDTree(pts).query(np.c_[gx.ravel(), gy.ravel()], distance_upper_bound=step)
     return np.isfinite(d).reshape(gx.shape)
+
+
+def settled(made_at, photo_at):
+    """the two sides' prints, read at INK and at LOWER both. They must agree at INK, and what is FOLD_CM wide or more at LOWER
+    must be on both sides: a panel in the cloth's own hue behind a word went missing while the word agreed (outside review, 2026-12-21). Where they agree at LOWER only, that stands if one side showed the same
+    extent at INK: then the ink lies about there, whole on one side and in parts on the other (a stroke of m6120599's letters). If not,
+    fainter ink round a print hides where in it the print is"""
+    high, low = [(made_at(k), photo_at(k)) for k in (INK, LOWER)]
+    agree = [all(r[5] for r in compare(*q)) for q in (high, low)]
+    if agree[0]:
+        return high if agree[1] or not alone(*low) and not alone(*low[::-1]) else low
+    if agree[1] and any(q and np.abs(extent(q) - extent(low[0])).max() <= PLACE_CM for q in high):
+        return low
+    return high
+
+
+def alone(some, others):
+    """is one of these prints, wider than a fold's shade both ways, on the one side only?"""
+    return any(min(p["width"], p["height"]) >= FOLD_CM and not any(all(r[5] for r in compare([p], [q])) for q in others) for p in some)
+
+
+def extent(prints_):
+    """the box round all of a side's prints: left, right, below the shoulder-neck line, above the hem (cm)"""
+    q = np.array([(p["middle"] - p["width"] / 2, -p["middle"] - p["width"] / 2, p["from_neck"], p["from_hem"]) for p in prints_])
+    return q.min(0)
 
 
 def compare(made, photo):
@@ -221,32 +238,6 @@ def compare(made, photo):
     return out
 
 
-def seller_value(page, key, idx, L):
-    """the seller's `key` for the idx-th size of the page's size table (page.json), its row checked by 총장 == L, or None"""
-    for t in page.get("tables", []):
-        head = t[0] if t else []
-        rows = [r for r in t[1:] if len(r) == len(head)]
-        if key not in head or "총장" not in head or idx >= len(rows):
-            continue
-        r = dict(zip(head, rows[idx]))
-        try:
-            if abs(float(r["총장"]) - L) <= 0.5:
-                return float(r[key])
-        except ValueError:
-            continue
-    return None
-
-
-def laid_points(P, page, L):
-    """the front photo's sleeves (S, Co each), hem ends and the seller's sleeve length, or None"""
-    sl = [P.get(f"sleeve_image_{s}", {}) for s in ("left", "right")]
-    seller = seller_value(page, "소매길이", 0, L)
-    if seller is None or not all(q.get("S") and q.get("Co") and q.get("Ci") for q in sl) or not (P.get("hem_x") and P.get("hem_y")):
-        return None
-    return {"sleeves": [(q["S"], q["Co"]) for q in sl], "inner": [(q["S"], q["Ci"]) for q in sl],
-            "hem": [(P["hem_x"][0], P["hem_y"]), (P["hem_x"][1], P["hem_y"])], "seller": seller}
-
-
 def check(name, root="."):
     """{"pass", "sides": {side: [(what, made, photo, difference, limit, ok)] or a reason}} for products/<name> and
     drape/out_<name>. A side whose photo cannot be measured passes only when the finished texture has no print there; a print too near
@@ -263,7 +254,7 @@ def check(name, root="."):
     names = list(pat.get("pattern", pat)["panels"])
     tex = np.asarray(Image.open(f"{o}/flat/tex.png").convert("RGB"), float)
     uv, UV, pid = np.load(f"{o}/flat/tex_uv.npz")["uv"], np.load(f"{o}/draped.npz")["UV"] * 100, np.load(f"{o}/box_mesh.npz")["pid"]
-    out, ok, hem_cm = {}, True, None
+    out, ok, hem_cm, front_body, joined = {}, True, None, None, False
     for side, front in (("front", True), ("back", False)):
         made, faint = made_side(tex, uv, UV, pid, names, front)
         if faint:
@@ -275,7 +266,18 @@ def check(name, root="."):
         a = np.asarray(Image.open(f"{d}/{P[side]}").convert("RGB")).astype(int)
         hem_px = (P["hem_x"][1] - P["hem_x"][0]) if front and P.get("hem_x") else None
         laid = laid_points(P, page, size["총장"]) if front else None
-        photo, why = photo_side(a, cloth_mask(a)[0], size, chart.get("neck", {}), 1 if front else -1, front, hem_cm, hem_px, laid)
+        seen = {}
+
+        def turned(body_w, cm):
+            seen["body"] = body_w if front and in_round.shoulders(P, size, cm) else None
+            return bool(seen["body"]) if front else in_round.same_body(body_w, front_body)
+        m = cloth_mask(a)[0]
+        look = lambda ink: photo_side(a, m, size, chart.get("neck", {}), 1 if front else -1, front, hem_cm, hem_px, laid, turned, ink)
+        photo, why = look(INK) if front or not joined else (None, "sleeves lie beside the body on the front photo, and no point tells where on the back")
+        if photo is not None:
+            made, photo = settled(lambda ink: made_side(tex, uv, UV, pid, names, front, ink=ink)[0], lambda ink: look(ink)[0])
+        front_body = seen.get("body") if front else front_body
+        joined = bool(laid and laid.get("beside"))
         hem_cm = hem_px / why if front and hem_px and photo is not None else hem_cm
         if photo is None:
             out[side] = why + ("" if not made else f"; the garment has {len(made)} print(s) here that cannot be checked")

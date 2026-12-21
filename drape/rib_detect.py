@@ -34,6 +34,8 @@ def rib_top(coh, cx, y_bottom, half, up, min_contrast=0.25):
     i = i - 11 + int(np.argmax(below[i - 11:i + 1]))       # nearest-to-rib row of that stretch... (first below)
     while i < i0 and below[i + 1]:
         i += 1
+    if not np.isfinite(prof[i]):      # the cloth itself ends there (the search ran off a slanted sleeve): no plain cloth above the ridges was seen
+        return None, plain, rib
     # linear crossing between i (below mid) and i+1 (above)
     y = ys[i] + (mid - prof[i]) / (prof[i + 1] - prof[i]) if np.isfinite(prof[i + 1]) and prof[i + 1] != prof[i] else ys[i] + 0.5
     return float(y), plain, rib

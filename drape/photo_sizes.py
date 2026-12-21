@@ -7,6 +7,29 @@ def dist(p, q):
     return float(np.linalg.norm(np.subtract(p, q)))
 
 
+FLAT = 140      # deg at the neck's lowest point: over it the line is round. Two V-necks read 92 and 51, a deep round neck 172
+
+
+def cut_angle(width, depth, bow):
+    """deg at the point of a V neckline of that width and depth whose sides are bowed out by bow cm at their middle"""
+    half = width / 2
+    return 2 * float(np.degrees(np.arctan2(half, depth) + np.arctan(4 * bow / np.hypot(half, depth))))
+
+
+def round_neck(point, cut):
+    """a deep neck that is round, not a V: both the angle read at its lowest point and the one its bow makes are flat. Depth alone
+    (over 0.6 of the width) took a round neck 0.61 deep for a V (m7331028, 2026-12-21). Where the two differ, or a round
+    neck is over 0.75 of its width deep: a V, whose own checks then stop the garment"""
+    return min(point, cut) > FLAT
+
+
+def neck_rib(P, m, level):
+    """the neck rib's width (cm) from its two apexes: as read where the neck's lowest place runs level (a round neck), across the side
+    of a V (outside review, 2026-12-13)"""
+    down = (P["neck_out_bottom"][1] - P["neck_in_bottom"][1]) / m["ppc"]
+    return down if level else down * np.sin(np.arctan2(m["neck_width"] / 2, m["neck_depth"]))
+
+
 def measure(P, C, rep):
     """chart values from the photo points; scale from the chart's total length"""
     need = ["hps_left", "hps_right", "hem_bottom_center"]
@@ -74,8 +97,7 @@ def measure(P, C, rep):
         o_, i_ = P["neck_out_bottom"], P["neck_in_bottom"]
         rep.check("neck rib's outer apex straight below the inner one (1.5 cm)", abs(o_[0] - i_[0]) / ppc <= 1.5 and o_[1] > i_[1],
                   f"{(o_[0] - i_[0]) / ppc:+.1f} cm across, {(o_[1] - i_[1]) / ppc:+.1f} cm down")
-        a = np.arctan2(m["neck_width"] / 2, m["neck_depth"])          # the V side's angle from vertical
-        m["neck_rib"] = (P["neck_out_bottom"][1] - P["neck_in_bottom"][1]) / ppc * (np.sin(a) if m["neck_depth"] > 0.6 * m["neck_width"] else 1.0)      # across a V's side; a crew neck's lowest place runs level (outside review, 2026-12-13)
+        m["neck_rib"] = neck_rib(P, m, m["neck_depth"] <= 0.6 * m["neck_width"])      # product_build.py asks again once a deep neck is known round
     rep.check("neck measured (depth and width)", "neck_depth" in m and "neck_width" in m,
               ", ".join(f"{k} {m[k]:.1f}" for k in ("neck_depth", "neck_width") if k in m) or "no neck points")
     # plausible ranges (cm): a value outside is a misplaced point, not a design

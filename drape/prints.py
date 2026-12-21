@@ -1,10 +1,11 @@
 """Prints on the body: where the flat-lay photo shows one, and its colours in even light, laid on the pattern as photographed.
 A sewn-on label is small (up to 6 cm on the garments so far) and drawn by cloth_pieces.label_piece; what is larger is printed."""
 import numpy as np
-from scipy.ndimage import binary_dilation, binary_opening, label, maximum_filter, minimum_filter
+from scipy.ndimage import binary_dilation, binary_erosion, binary_opening, find_objects, label, maximum_filter, median_filter, minimum_filter, zoom
 
 import cloth_pieces as cp
 from cloth_pieces import gaussian_filter
+from laid_sleeves import beside_body
 
 LABEL_CM = 8.0      # no sewn-on label is longer
 APART_CM = 1.5      # parts of one picture lie nearer than this
@@ -12,6 +13,9 @@ RIM_CM = 0.7        # plain cloth taken along round it, so that nothing of its e
 DARK = 25.0        # a channel of the cloth as dark as this tells the light's hue badly: white ink on burgundy turned lilac
 HUE = 0.06          # this near the cloth's share of red, green and blue it is of the cloth's hue
 PLAIN = 0.25        # this near the cloth's colour it is cloth, not ink
+ROUND_CM = (2.5, 7.0, 15.0)      # the cloth's light at a place is the middle one this far round it: near for folds, far for wide strokes and panels
+TONE, LEVELS = 0.12, 22      # ink of the cloth's own hue: darker or lighter than that by this share, and by this many of 255
+SHARP = 0.8         # of such a piece's outline is a sharp step. A fold's shade fades on one side at least
 
 
 def shade(a, body, colour, ppc):
@@ -51,6 +55,78 @@ def sharp_pieces(z, L, body):
         rim = q & binary_dilation(~q) & beside
         if not rim.any() or np.mean(step[rim] > 0.6 * (1 - np.median(L[q]))) > 0.7:      # none to judge by: a panel with a line round it
             out |= q
+    return out
+
+
+def toned(a, body, colour, ppc):
+    """ink of the cloth's own hue, only darker or lighter (dark green on green: m6120599's dots and letters were left out as shade,
+    2026-12-21): pieces unlike the cloth round them and cut off sharply nearly all the way round. On cloth of a strong hue none: there
+    shade() says what no photo tells apart"""
+    out = np.zeros_like(body)
+    own = np.asarray(colour, float) / np.sum(colour)
+    if np.linalg.norm(own - 1 / 3) >= 0.12:
+        return out
+    L = np.where(body, a.mean(2), np.mean(colour))
+    L = gaussian_filter(L, 1.0)
+    inner = binary_erosion(body, iterations=max(int(ppc), 1))
+    for far in ROUND_CM:
+        more = unlike_round(L, body, inner, far, ppc)
+        known = binary_dilation(out, iterations=4)
+        pieces, _ = label(more, np.ones((3, 3)))
+        for k, box in enumerate(find_objects(pieces), 1):
+            q = pieces[box] == k
+            if (q & ~known[box]).any():      # else found already: its edge is where the nearer light has it
+                out[box] |= q
+    return out & ~strokes(out, ppc)
+
+
+def unlike_round(L, body, inner, far, ppc):
+    """toned() for the cloth's light read `far` cm round: a letter's stroke wider than half of that is its own cloth (heavy capitals
+    10 cm tall came out bleached in their middle, outside review 2026-12-21)"""
+    rows, cols = L.shape
+    thin = 4 if far < 4 else 8 if far < 10 else 16
+    near = median_filter(L[::thin, ::thin], size=max(int(2 * far * ppc / thin), 5))
+    near = zoom(near, thin, order=1)[:rows, :cols]
+    near = np.pad(near, ((0, rows - near.shape[0]), (0, cols - near.shape[1])), mode="edge")
+    off = L / np.maximum(near, 1) - 1
+    step = maximum_filter(off, 5) - minimum_filter(off, 5)
+    out = np.zeros_like(body)
+    for z in (off < -TONE, off > TONE):
+        pieces, _ = label(binary_opening(z & (np.abs(off) * near > LEVELS) & body, np.ones((3, 3))), np.ones((3, 3)))
+        for k, box in enumerate(find_objects(pieces), 1):
+            box = tuple(slice(max(s.start - 2, 0), s.stop + 2) for s in box)
+            q = pieces[box] == k
+            rim = q & ~binary_erosion(q)
+            if q.sum() > 0.03 * ppc ** 2 and inner[box][q].all() and np.mean(step[box][rim] > 0.6 * abs(np.median(off[box][q]))) > SHARP:
+                out[box] |= q
+    return out
+
+
+def whole(ink, room, band):
+    """(the pieces of ink that lie in the room, those that reach out of it): none is drawn cut off at the room's edge (dots all over a
+    tee ended in a row of half dots, outside review 2026-12-21). What is mostly in the neck's band is neither: band() looks at it"""
+    pieces, _ = label(ink, np.ones((3, 3)))
+    within, out = np.zeros_like(ink), np.zeros_like(ink)
+    for k, box in enumerate(find_objects(pieces), 1):
+        q = pieces[box] == k
+        if room[box][q].all():
+            within[box] |= q
+        elif band[box][q].mean() < 0.5:
+            out[box] |= q
+    return within, out
+
+
+def strokes(ink, ppc):
+    """hair lines that stand alone, no other ink within APART_CM: the dark line beside a seam or down a crease, not lettering;
+    and a speck alone, a bit of such a line (m6120599's back)"""
+    grown = binary_dilation(ink, np.ones((3, 3)), iterations=max(int(APART_CM * ppc) // 2, 1))
+    groups, _ = label(grown)
+    out = np.zeros_like(ink)
+    for k, box in enumerate(find_objects(groups), 1):
+        q = ink[box] & (groups[box] == k)
+        long = np.hypot(*(np.ptp(v) + 1 for v in np.nonzero(q)))
+        if q.sum() / long < 0.25 * ppc and (long ** 2 > 5 * q.sum() or q.sum() < 0.1 * ppc ** 2):
+            out[box] |= q
     return out
 
 
@@ -122,6 +198,35 @@ def lay(T, picture, x, y, ppc):
     edge = np.clip(at(gaussian_filter(area.astype(float), 0.15 * ppc)) * 2 - 1, 0, 1) * inside
     w = edge * at(drawn(o, ink, area, ppc))
     return T * (1 - w[..., None]) + cp.sample(o, x, y) * w[..., None], at(ink) * edge
+
+
+def body_runs(m, mid, hem, ppc, L):
+    """the runs of cloth through the middle x `mid`, as (first px, last px, row), 0.10 to 0.40 of the length L up from the hem row
+    (from 0.03, a rib 7 % narrower than the body was read as its width: outside review, 2026-12-21)"""
+    out = []
+    for up in np.arange(0.10, 0.41, 0.025):
+        y = hem - up * L * ppc
+        row = m[int(y)]
+        a, b = int(mid), int(mid)
+        while a > 0 and row[a - 1]:
+            a -= 1
+        while b < len(row) - 1 and row[b + 1]:
+            b += 1
+        out.append((a, b, y))
+    return out
+
+
+def across(m, mid, hem, ppc, L, chest, sides=0.10, scale=0.05, sleeves=()):
+    """px of the photo a pattern cm across one side, for its prints: the body's width there over the chart's chest, the same
+    reading as print_check.body_width (body_runs; ppc px a cm). A print is then the share of the body's width it has on the photo, on front and back
+    alike (m7870287's back: 57.8 cm at the length's scale, the chart's 56, its print came out 4 % wide: user 2026-12-21). When
+    the runs differ by more than `sides` (a rib hem, sleeves laid along the body) the body cannot be told, and when it is more
+    than `scale` off the chest at the length's scale the photo is not measured (photo_side), and where the sleeves (their points) lie
+    beside the body its own width is not seen: ppc, as there"""
+    runs = body_runs(m, mid, hem, ppc, L)
+    wide = [b - a + 1 for a, b, _ in runs]
+    off = beside_body(runs, sleeves, ppc) or max(wide) / min(wide) - 1 > sides or abs(np.median(wide) / ppc / chest - 1) > scale
+    return ppc if off else np.median(wide) / chest      # the median: a tall rib is on a row or two of them
 
 
 def places(ink, px):

@@ -11,7 +11,7 @@ from scipy.spatial import Delaunay
 from matplotlib.path import Path
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, ROOT]
-from prep_panels_lib import sample_edge, inside_triangles
+from prep_panels_lib import clear_of, inside_triangles, sample_edge
 import garment_fit as GF
 
 run, name, shoulder_w = sys.argv[1], sys.argv[2], float(sys.argv[3])
@@ -125,7 +125,7 @@ def outline_mesh(p, pn):
     G = np.stack([gx.ravel(), gy.ravel()], 1)
     G = G[poly.contains_points(G)]
     if len(G):
-        G = G[np.min(np.linalg.norm(G[:, None] - bnd[None], axis=2), axis=1) > 0.6 * SP]
+        G = clear_of(G, bnd, SP)
     X = np.concatenate([bnd, G])
     T = Delaunay(X).simplices
     T = inside_triangles(X, T, poly)

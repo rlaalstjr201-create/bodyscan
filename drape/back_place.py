@@ -7,6 +7,7 @@ is taken between its side seams low on the body, below the sleeves; the top of t
 its band held the shoulder line (outside review, 2026-12-18).
 """
 import numpy as np
+from PIL import Image
 
 
 def body_middle(m, low=0.55, high=0.95):
@@ -20,6 +21,19 @@ def body_middle(m, low=0.55, high=0.95):
             run = max(np.split(xs, np.nonzero(np.diff(xs) > 1)[0] + 1), key=len)
             mids.append((run[0] + run[-1]) / 2)
     return float(np.median(mids))
+
+
+def larger(fbox, bbox, near=0.03):
+    """how many times as large the back photo must be made to show the garment as large as the front one, by the garment's height; 1
+    where they are as good as alike. A shop's two photos may be 1500 and 1200 px wide: all that was sewn or printed on m6120599's back
+    came out 17 % too small and up to 8 cm too low (outside review, 2026-12-21)"""
+    k = (fbox[3] - fbox[1]) / (bbox[3] - bbox[1])
+    return 1 if abs(k - 1) < near else k
+
+
+def resized(a, k):
+    size = (round(a.shape[1] * k), round(a.shape[0] * k))
+    return np.asarray(Image.fromarray(a.astype(np.uint8)).resize(size, Image.LANCZOS), float)
 
 
 def back_map(fbox, bbox, fm, bm):

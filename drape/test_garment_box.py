@@ -3,6 +3,8 @@ its own soft shadow and a black to charcoal collar and hem. The box must reach t
 Run: PYTHONPATH=".pylib;drape" python drape/test_garment_box.py [seed]     FAULT=nogrey|onlylarger|halfway|trim|shadow|darkonly plants a fault"""
 import sys, os, ast
 import numpy as np
+import cutout
+cutout.answer = lambda a: None      # what the colour rules do alone, as where the model is not sure (test_cutout.py has the model's part)
 from scipy.ndimage import gaussian_filter
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); bad = []
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "flat_texture.py"), encoding="utf-8").read(); fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "garment_box"); code = ast.get_source_segment(src, fn) + "\n" + ast.get_source_segment(src, next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "grey_garment"))      # the file is a script: only the function is taken

@@ -1,15 +1,116 @@
 {
- "code": "4aa8f712ea347cb0",
+ "code": "140d1292ad753cb0",
  "reviewers": [
-  "opus A (fresh agent)",
-  "opus B (fresh agent)"
+  "opus A (fresh agent, photo reading)",
+  "opus B (fresh agent, prints)"
  ],
  "findings": [
   {
-   "title": "the test never had a move exactly at the limit",
-   "proved_by": "opus A probe_eq.py and opus B mut.py: rest_on with <= passed; edge plant now fails",
+   "title": "a deep round neck's rib measured along a slant, up to 37 % narrow",
+   "proved_by": "opus A",
    "fixed": true
+  },
+  {
+   "title": "three readings that disagree gave a garment without its rib",
+   "proved_by": "opus A",
+   "fixed": true
+  },
+  {
+   "title": "a failed claude call kept as an answer",
+   "proved_by": "opus A",
+   "fixed": true
+  },
+  {
+   "title": "a detail page's large banner, with or without writing, read as the page colour",
+   "proved_by": "opus A banner.py, textbanner.py",
+   "fixed": true
+  },
+  {
+   "title": "ink in the cloth's hue cut off at the edge of the room for prints",
+   "proved_by": "opus B",
+   "fixed": true
+  },
+  {
+   "title": "wide strokes and panels in the cloth's hue lost",
+   "proved_by": "opus B paint.py",
+   "fixed": true
+  },
+  {
+   "title": "a back photo of another size: its print and label drawn at the front's scale",
+   "proved_by": "opus B",
+   "fixed": true
+  },
+  {
+   "title": "lone specks drawn as ink",
+   "proved_by": "opus B",
+   "fixed": true
+  },
+  {
+   "title": "sleeves showing 1.2 cm beside the body, cuffs above the hem",
+   "proved_by": "opus A beside.py, opus B",
+   "fixed": true
+  },
+  {
+   "title": "a body 15 % over the chart's with a narrow rib hem measured",
+   "proved_by": "opus A beside.py",
+   "fixed": true
+  },
+  {
+   "title": "sleeves bowed 3 cm beside the body slip past",
+   "proved_by": "opus B bow.py, bow2.py",
+   "fixed": true
+  },
+  {
+   "title": "ink about the limit counted differently on the two sides",
+   "proved_by": "opus B",
+   "fixed": true
+  },
+  {
+   "title": "a moved or smaller word on a faint panel passed",
+   "proved_by": "opus B hidden2.py, hidden3.py",
+   "fixed": true
+  },
+  {
+   "title": "a lost panel behind a word passed",
+   "proved_by": "opus B paint.py, hidden3.py",
+   "fixed": true
+  },
+  {
+   "title": "부풀려 찍은 옷의 옆선 라벨",
+   "proved_by": "opus B cornerlabel",
+   "fixed": false,
+   "limit": "입체로 찍은 옷에서 옆선 가까이 있는 라벨은 바르게 그려져도 사진에서 일부만 읽혀 옷이 멈춘다"
+  },
+  {
+   "title": "프린트 옆 가는 주름",
+   "proved_by": "opus B folds2.py",
+   "fixed": false,
+   "limit": "사진의 프린트에서 1.5 cm 안에 가는 주름이 있으면 프린트와 붙어 읽혀 바른 옷도 멈춘다"
+  },
+  {
+   "title": "옷과 색이 비슷한 굵은 글자와 색판",
+   "proved_by": "opus B paint.py varsity, panel",
+   "fixed": false,
+   "limit": "옷과 색이 비슷한 굵은 글자나 색판은 온전히 그려져도 프린트 검사가 사진에서 다르게 읽어 옷이 멈춘다"
+  },
+  {
+   "title": "큰 칸이 가득한 배너",
+   "proved_by": "opus A spacing.py",
+   "fixed": false,
+   "limit": "상세 이미지의 절반이 넘는 배너에 폭의 0.2보다 높은 칸이 가득하면 옷 사진을 찾지 못하고 멈춘다"
+  },
+  {
+   "title": "옅은 띠와 아주 옅은 색판",
+   "proved_by": "opus B folds2.py",
+   "fixed": false,
+   "limit": "높이 3 cm가 안 되는 옅은 띠나 색 차이 20 아래의 색판은 옷에서 빠져도 프린트 검사를 통과한다"
+  },
+  {
+   "title": "짙은 주름 속 막대 프린트",
+   "proved_by": "test_prints.py seeds 4, 5",
+   "fixed": false,
+   "limit": "짙은 주름 속에 있는 옷과 같은 색 계열의 가는 막대 프린트는 놓칠 수 있다"
   }
  ],
- "when": "2026-12-20 22:11"
+ "when": "2026-12-21 22:10"
 }

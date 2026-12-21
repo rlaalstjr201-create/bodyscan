@@ -2,6 +2,7 @@
   (1) property: a place on the front lands at the same distance from the body's middle on the back (mirrored) and as far down, within 0.3 cm, at the back photo's own scale,
       however differently the sleeves are split between left and right in the two photos
   (2) property: the middle found low on the body is the body's middle, also with a cuff lying against one side
+  (3) property: a back photo of another size is brought to the front's px a cm, one of the same size is left alone (FAULT=ownscale)
 Run: PYTHONPATH=".pylib;drape" python drape/test_back_place.py [seed]      FAULT=box plants the old whole-box mapping, FAULT=scale one that ignores the back photo's scale
 """
 import os
@@ -9,7 +10,7 @@ import sys
 
 import numpy as np
 
-from back_place import back_map, body_middle
+from back_place import back_map, body_middle, larger, resized
 
 SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 FAULT = os.environ.get("FAULT", "")
@@ -38,6 +39,21 @@ def garment(r, mid, ppc, half, length, reach, top=60):
 def outline(m):
     ys, xs = np.nonzero(m)
     return np.array([xs.min(), ys.min(), xs.max(), ys.max()], float), m
+
+
+def scales(r):
+    """(3) the worst miss of a length on the back, read at the front's px a cm, as a share of it"""
+    worst = 0.0
+    for _ in range(20):
+        ppc, half, length = r.uniform(10, 16), r.uniform(22, 30), r.uniform(60, 72)
+        fbox, _m = garment(r, 1300, ppc, half, length, (10, 10))
+        k = r.choice([1.0, r.uniform(0.6, 0.9), r.uniform(1.1, 1.3)])
+        bbox, bm = garment(r, 1300, ppc * k, half, length, (10, 10))
+        by = larger(fbox, bbox) if FAULT != "ownscale" else 1
+        got = outline(resized(bm * 255.0, by) > 127)[0] if by != 1 else bbox
+        assert k != 1 or by == 1, "(3) two photos of one size, yet the back is resized"
+        worst = max(worst, abs((got[3] - got[1]) / ((length) * ppc) - 1))
+    return worst
 
 
 def main():
@@ -70,6 +86,8 @@ def main():
     print(f"seed {SEED}: worst miss {worst[0]:.2f} cm, worst middle {worst[1]:.2f} cm")
     assert worst[0] < 0.3, f"(1) a front place landed {worst[0]:.2f} cm off on the back"
     assert worst[1] < 0.3, f"(2) the collar's middle was {worst[1]:.2f} cm off the body's"
+    off = scales(r)
+    assert off < 0.03, f"(3) a length on the back came out {100 * off:.0f} % off"
     print("ok")
 
 

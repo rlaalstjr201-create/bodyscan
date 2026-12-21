@@ -41,6 +41,8 @@
 |---|---|---|
 | **상품 → 인벤토리 (자동, 상의)** | ① 사용자 크롬에서 상품 페이지 열고 `drape/musinsa_read.js`를 실행해 `products/m<id>/page.json` 저장(DOM만; 무신사 API·curl 금지) ② `python drape/product_build.py products/m<id> <size>` → 이미지 받기 → 평면 앞·뒤 고르기 → 기준점(비전, 두 크기로 물어 0.5 cm 안 일치만) → 차트 → 암홀 2단계 → `drape/gpu/jobs/m<id>.npz`까지 만들고 멈춘다. 천은 GPU에서 계산하고(아래) `--result`로 이어 간다 → 텍스처 → `viewer/m<id>.html` → `inventory.json` → 옛 옷과 비교. 결과 `report.json`: 검사 하나라도 실패면 status review. 비전 없이 시험: `--front --back --points <정답 점>` | 1~2분 + GPU 6~7분 + 1분 |
 | 상품 → 인벤토리 (하이브리드, 비전 API 없이) | `python drape/product_build.py products/m<id> "<size>" --hybrid` (통과한 비전 모델이 없으면 자동). 1회차: `claude/pick.png`·`claude/*.png` 타일과 `claude/todo.json`을 쓰고 review로 멈춤 → 세션의 Claude가 넓은 그림부터 보고 `pick_claude.json`·`points_claude.json`(`_image` 필수)을 씀 → 2회차가 GPU 작업까지. DeepFashion2(`models/deepfashion2`, 비상업) 윤곽 점 + 립 결(rib_detect) + Claude 판독. | 1회차 1분, 2회차 1~2분 |
+| 여러 벌을 1단계까지 한 번에, 사람 손 없이 | `python drape/batch.py <묶음 이름> <id...>`: 사진 고르기와 기준점은 `claude_read.py`가 새 `claude -p`(opus)에게 묻는다(명령줄 claude 로그인 필요). 한 벌이 멈춰도 다음으로 가고, 벌마다 멈춘 이유를 남긴다 | 한 벌 몇 분 |
+| 배경 지우기 모델 | `cutout.py`(BiRefNet, `models/birefnet`): 색이 옷과 배경을 못 가를 때만 `cloth_mask.py`가 부른다. 답은 `models/birefnet/kept`에 남는다 | 사진 한 장 30초 |
 | 립·윤곽 도우미 성질 검사 | `SEED=n python drape/test_rib_edge.py` | 1분 |
 | 정답 점 검사 (벤치·시험 전에) | `python drape/test_truth_points.py`: 윤곽 점은 그림자 뺀 옷 가장자리 0.3 cm 안, 모서리는 윤곽 꺾임 0.3 cm 안. 새 정답 파일을 만들면 반드시 | 5초 |
 | 비전 모델 자격 시험 | `python drape/vision_bench.py <제공자>:<모델>` (제공자·키: `drape/FREE_VISION_KEYS.md`, OpenRouter는 `:free`만). 정답 `products/*/landmarks_truth.json` 모든 점 0.5 cm 안이면 `drape/vision_models.json` 허용 목록에. 혼잡(503)·한도(429)는 판정 안 함. 키: `~/.config/bodyscan/keys.env`(GEMINI_API_KEY), OpenRouter는 `~/agentjrny/.env` | 모델당 2~5분 |
@@ -58,7 +60,7 @@
 | 하려는 일 | 명령 | 시간 |
 |---|---|---|
 | 품질 검사 (보여 주기 전) | `python drape/quality_gate.py <name> <draped.npz> <body fitted.npz> [tex_uv.npz] [--json out.json]` → 항목별 ok/FAIL과 가장 나쁜 곳의 좌표·판 이름. product_build가 자동으로 돌리고 `evidence/quality_<name>.json`에 남긴다 | 20초 |
-| 프린트 크기와 자리 | `python drape/print_check.py <name> [--json out]` → 면마다 프린트별 폭·높이·가운데선·목·밑단 차이와 한도. `gates.py quality`가 품질 검사 뒤에 부르고, 불합격이면 공개가 막힌다. 사진 축척이 치수표와 5 % 넘게 다르면 재지 않는다(긴 소매가 몸통 옆에 붙은 사진은 판매자 소매길이와 사진의 어깨점–소매 끝 길이로 대조: 니트). 옷 색에 가까운 프린트가 사진에만 있으면 못 잡는다(알려진 한계, LOG 2026-12-20) |
+| 프린트 크기와 자리 | `python drape/print_check.py <name> [--json out]` → 면마다 프린트별 폭·높이·가운데선·목·밑단 차이와 한도. `gates.py quality`가 품질 검사 뒤에 부르고, 불합격이면 공개가 막힌다. 사진 축척이 치수표와 5 % 넘게 다르면 재지 않는다(긴 소매가 몸통 옆에 붙은 사진은 판매자 소매길이와 사진의 어깨점–소매 끝 길이로 대조: 니트); 소매가 붙었는지는 `laid_sleeves.py`, 부풀려 찍은 옷은 어깨가 표와 5 % 안일 때 길이의 축척으로: `in_round.py`). 색 차이 25와 20에서 모두 읽는다. 옷 색에 가까운 프린트가 사진에만 있으면 못 잡는다(알려진 한계, LOG 2026-12-20) |
 | 6방향 한 화면 | 뷰어 서버에서 `viewer/sheet.html?m=<뷰어 이름>` (앞·양옆·뒤·목어깨 위 2장) | - |
 | 한 번에 (사진 → 3D) | `python drape/make_garment.py products/m<id>:<사이즈> [products/m<id>:<사이즈> ...]`: 옷마다 1단계, 통과한 옷을 Kaggle 한 번에 묶어 천 계산, 도장 확인을 통과한 결과로 3단계. 옷마다 결과 한 줄. 1단계에서 멈춘 옷은 report.json을 본다. Kaggle 할당이 모자라면 계산 없이 멈추고 Colab용 파일만 남는다 | 한 벌 약 15분(GPU 7분, 기계 기다림 1~10분) |
 | 천 계산 (Kaggle, 자동) | `python drape/gpu/kaggle_run.py m<id>:<원단> [m<id>:<원단> ...]`: 올리기, T4에서 차례로 계산(30분 상한), 받기, 도장 확인까지. exit 0이면 줄 끝의 경로를 `--result`로. exit 3이면 오늘 Kaggle 할당이 모자라니 Colab(아래)으로. 할당은 `python drape/gpu/gpu_budget.py`(주 시간을 남은 날로 나눔, 안 쓴 시간은 뒤로 넘어감). 두 벌을 동시에는 못 돌린다: 계산기가 한 기계에 하나만 허락한다 | 한 벌 약 7분 + 기계 기다림 1~10분, 묶어 보내면 준비는 한 번 |

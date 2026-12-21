@@ -2,9 +2,9 @@
  "pass": true,
  "checks": {
   "stretch": {
-   "value": 6.0,
+   "value": 6.2,
    "limit": 10.0,
-   "where": "(-0.20, +0.02, 1.12) right_sleeve_b 23 %"
+   "where": "(+0.14, +0.04, 1.20) left_btorso 14 %"
   },
   "shear": {
    "value": 1.6,
@@ -24,12 +24,12 @@
   "seam_open": {
    "value": 0.0,
    "limit": 0.1,
-   "where": "(-0.01, +0.14, 0.79) left_btorso"
+   "where": "(+0.01, +0.14, 0.78) left_btorso"
   },
   "off_body": {
-   "value": 9.1,
+   "value": 8.8,
    "limit": 15.0,
-   "where": "(+0.08, -0.15, 0.89) left_ftorso"
+   "where": "(-0.08, -0.14, 0.89) right_ftorso"
   },
   "in_body": {
    "value": 0,
@@ -39,12 +39,12 @@
   "crease": {
    "value": 0.03,
    "limit": 0.5,
-   "where": "(-0.13, -0.01, 1.21) right_btorso 166 deg"
+   "where": "(-0.16, +0.03, 1.19) right_sleeve_b 167 deg"
   },
   "seam_fold": {
-   "value": 20.6,
+   "value": 22.1,
    "limit": 40.0,
-   "where": "(-0.13, -0.01, 1.21) right_btorso 166 deg"
+   "where": "(+0.14, +0.02, 1.22) left_ftorso 105 deg"
   },
   "spike": {
    "value": 0,
@@ -62,19 +62,19 @@
    "where": ""
   },
   "tex_shade": {
-   "value": 1.5,
+   "value": 1.6,
    "limit": 6.0,
-   "where": "(-0.23, +0.01, 1.39) right_btorso 8"
+   "where": "(-0.14, +0.02, 1.20) right_btorso 8"
   },
   "tex_stain": {
    "value": 0.0,
    "limit": 1.0,
-   "where": "(+0.14, +0.01, 1.24) left_btorso 4"
+   "where": "(-0.15, +0.05, 1.28) right_btorso 5"
   },
   "size": {
-   "value": 0.2,
+   "value": 0.0,
    "limit": 1.0,
-   "where": "총장: 73.8 cut, 74.0 on the chart"
+   "where": "총장: 74.0 cut, 74.0 on the chart"
   },
   "fabric": {
    "value": 0,
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "4df3658a9599e195",
+ "garment": "197849d32590e392",
  "code": "e85cffc5800cb068",
  "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-20 02:31",
+ "when": "2026-12-21 02:47",
  "prints": {
   "pass": true,
   "sides": {
@@ -113,9 +113,9 @@
     ],
     [
      "print 1 middle",
-     0.19,
+     0.15,
      -0.03,
-     0.22,
+     0.18,
      1.0,
      true
     ],
@@ -147,38 +147,38 @@
     ],
     [
      "print 1 height",
-     43.0,
+     43.1,
      42.79,
-     0.21,
+     0.31,
      2.14,
      true
     ],
     [
      "print 1 middle",
-     1.16,
+     1.1,
      0.56,
-     0.6,
+     0.54,
      1.0,
      true
     ],
     [
      "print 1 from_neck",
-     14.4,
+     14.5,
      14.88,
-     -0.48,
+     -0.38,
      1.0,
      true
     ],
     [
      "print 1 from_hem",
-     16.42,
+     16.36,
      16.34,
-     0.08,
+     0.02,
      1.0,
      true
     ]
    ]
   },
-  "inputs": "a3a032b872ee8fa7"
+  "inputs": "f9dfea94506e0c8d"
  }
 }

@@ -15,14 +15,18 @@
   const id = (location.pathname.match(/products\/(\d+)/) || [])[1];
   const imgs = [...document.querySelectorAll('img')]
     .map(i => ({ src: (i.currentSrc || i.src || '').replace(/\?w=\d+$/, '').replace('/thumbnails/', '/'), w: i.naturalWidth, h: i.naturalHeight }))
+    // a msscdn path with eight digits (a date) and then another number is another product's photo (the recommended items)
     .filter(o => o.src && (o.src.includes('/' + id + '/') ||
-      (o.w >= 600 && o.h >= 300 && !/msscdn\.net\/(images\/(goods_img|goodsdetail|brand|banner)|ocmp|cms)|musinsa\.com\/images|banner|logo|icon|\.svg/.test(o.src))));
+      (!/msscdn\.net\/.*\/\d{8}\/\d+\//.test(o.src) && o.w >= 600 && o.h >= 300 && !/msscdn\.net\/(images\/(goods_img|goodsdetail|brand|banner)|ocmp|cms)|musinsa\.com\/images|banner|logo|icon|\.svg/.test(o.src))));
   const tables = [...document.querySelectorAll('table')].map(t => [...t.querySelectorAll('tr')]
     .map(r => [...r.querySelectorAll('th,td')].map(c => c.innerText.trim().replace(/^\d+\n/, ''))));
   // the size names ("1 (M)", "2 (L)") are listed under 내 사이즈, outside the table, in the table's row order
   const txt = document.body.innerText, k = txt.indexOf('내 사이즈');
-  const size_names = k < 0 ? [] : txt.slice(k + 5, k + 400).split('\n').map(s => s.trim())
-    .filter(s => s).slice(0, 12).filter(s => /^(\d+\s*\(.+\)|[A-Z0-9]{1,5}|FREE|F)$/.test(s) && !/^\d+$/.test(s));
+  const size_lines = k < 0 ? [] : txt.slice(k + 5, k + 400).split('\n').map(s => s.trim())
+    .filter(s => s);
+  // every line down to the table's first column ("1", "총장"): a pattern of names lost "S[090]" and "EXTRA LARGE"
+  const head = size_lines.findIndex(s => /총장|기장/.test(s));
+  const size_names = size_lines.slice(0, head < 0 ? 0 : head - (size_lines[head - 1] === '1' ? 1 : 0));
   window.__bodyscan = JSON.stringify({ id, url: location.href, title: document.title.replace(/ - 사이즈.*$/, ''), tables, size_names,
     images: [...new Map(imgs.map(o => [o.src, o])).values()].map(o => [o.src, o.w, o.h]) });
   return window.__bodyscan.length;

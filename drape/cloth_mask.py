@@ -4,11 +4,14 @@ shadow for cloth: it put the hem 1.3 cm low and both inner cuff corners 0.8-1.0 
 Cloth is what differs in colour balance, or is darker than any shadow.
 
     cloth, shadow, ok = cloth_mask(rgb)     ok False: the garment's colour is the background's (grey on grey, white
-                                            on white): the shadow cannot be told apart, so callers must not trust edges
+                                            on white) and the background remover (cutout.py) does not tell it
+                                            either: callers must not trust edges
     edge_check(points, cloth, shadow, ppc)  -> {name: (distance to the cloth's edge in cm, on shadow?)}
 """
 import numpy as np
 from scipy import ndimage as nd
+
+import cutout
 
 
 def _bg(a):
@@ -17,6 +20,14 @@ def _bg(a):
 
 
 def cloth_mask(rgb, chroma_tol=0.02, dark=0.5):
+    cloth, shadow, ok = by_colour(rgb, chroma_tol, dark)
+    if ok:
+        return cloth, shadow, ok
+    cut = cutout.photo_mask(rgb)      # white on white: a trained eye for what no colour tells
+    return (cloth, shadow, False) if cut is None else (cut, shadow & ~cut, True)
+
+
+def by_colour(rgb, chroma_tol, dark):
     a = np.asarray(rgb, np.float32)[..., :3]
     bg, border = _bg(a)
     lum = a.sum(2) + 1e-6; ch = a / lum[..., None]; bch = bg / bg.sum()
@@ -56,6 +67,22 @@ def snap_to_edge(p, cloth, ppc, max_cm=1.5):
     edge = cloth & ~nd.binary_erosion(cloth)
     ys, xs = np.nonzero(edge); E = np.c_[xs, ys].astype(float); d = np.linalg.norm(E - p, axis=1); i = int(np.argmin(d))
     return E[i].tolist() if d[i] <= max_cm * ppc else None
+
+
+def deep_point(name, p, cloth, ppc):
+    """where a point read over 1 cm inside the cloth belongs, or None: the neck's end of the shoulder (hps_*) at the outline's corner
+    within 2.5 cm, a blunt one (over 1 cm to each side: 14 to 80 deg on eleven shop photos), the hem's middle straight down on the
+    outline, 1.5 cm at most (m6192530: read 1.4 and 1.0 cm inside, 2026-12-21)"""
+    if name.startswith("hps_"):
+        c = corner_near(p, cloth, ppc, r_cm=3.5, min_turn=10, k=max(int(ppc), 2))      # looked for wider: not the foot of one farther off
+        return c[0] if c and np.hypot(*np.subtract(c[0], p)) <= 2.5 * ppc else None
+    if name.startswith("shoulder_"):      # the seam's end, seen a little to the front where the shoulder rolls over (m3182323: 1.2 cm)
+        return snap_to_edge(np.asarray(p, float), cloth, ppc)
+    if name == "hem_bottom_center":
+        rows = np.nonzero(cloth[:, int(round(p[0]))])[0]
+        if len(rows) and 0 <= rows[-1] - p[1] <= 1.5 * ppc:
+            return [float(p[0]), float(rows[-1])]
+    return None
 
 
 def corner_near(p, cloth, ppc, r_cm=1.0, min_turn=45.0, k=10):

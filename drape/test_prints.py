@@ -8,7 +8,10 @@
   (6) property: a fold's shade across the print is evened out; what of it is left on the cloth is never called ink, so the gate sees it
   (7) property: ink of the cloth's own hue, 0.5 to 0.75 as light and cut off sharply, is told of on coloured cloth, and drawn as dark as it is on grey
   (8) property: ink that fades into the cloth, a line a little darker than it, and flat ink a little lighter arrive as in the photo
-Run: PYTHONPATH=".pylib;drape" python drape/test_prints.py [seed]      FAULT=loose|sleeve|unlit|hue|spill|blind|all|shade|tonal|patch|sure plants a fault
+  (9) property: across, a print is placed at the body's width over the chart's chest, the reading print_check measures it by:
+      the same on random bodies, with a rib hem or sleeves laid along the body, whose width cannot be told (user 2026-12-21)
+  (11)(12) wide strokes of the cloth's hue, and dots of it over the room's edge: wide()'s own text (outside review, 2026-12-21)
+Run: PYTHONPATH=".pylib;drape" python drape/test_prints.py [seed]      FAULT=near|cutoff|loose|sleeve|unlit|hue|spill|blind|all|shade|tonal|patch|sure|hemends|scale|length plants a fault
 """
 import os
 import sys
@@ -45,6 +48,10 @@ def hued(got, a, plain, colour):
 
 
 def faults():
+    if FAULT == "near":      # the cloth's light read near by only, as it was
+        prints.ROUND_CM = prints.ROUND_CM[:1]
+    if FAULT == "cutoff":      # ink cut off at the room's edge, as it was
+        prints.whole = lambda ink, room, band: (ink & room, np.zeros_like(ink))
     if FAULT == "loose":
         prints.APART_CM = 0.1
     if FAULT == "hue":      # the ink corrected channel by channel, as the cloth is
@@ -72,6 +79,22 @@ def faults():
         q.printed = lambda uvs, tuv: np.zeros(len(tuv), bool)
     if FAULT == "all":
         q.printed = lambda uvs, tuv: np.random.default_rng(0).random(len(tuv)) < 0.999
+    if FAULT == "hemends":      # the photo's hem ends over the chest, as first made: a rib's ends (outside review, 2026-12-21)
+        prints.across = lambda m, mid, hem, ppc, L, chest, sides=0.1, scale=0.05: np.ptp(np.nonzero(m[int(hem) - 1])[0]) / chest
+    if FAULT == "scale":      # a photo body far off the chart's chest taken as it is
+        across = prints.across
+        prints.across = lambda *q, **k: across(*q, scale=1.0)
+    if FAULT == "low":      # rows from 0.03 of the length: the rib counts (outside review, 2026-12-21)
+        runs = prints.body_runs
+        prints.body_runs = lambda m, mid, hem, ppc, L: runs(m, mid, hem - 0.03 * L * ppc, ppc, L) + runs(m, mid, hem + 0.07 * L * ppc, ppc, L)
+    if FAULT == "folds":      # what fades counts as cut off sharply
+        prints.SHARP = -1
+    if FAULT == "hair":
+        prints.strokes = lambda ink, ppc: np.zeros_like(ink)
+    if FAULT == "shaded":      # ink of the cloth's hue left out, as it was
+        prints.toned = lambda a, body, colour, ppc: np.zeros_like(body)
+    if FAULT == "length":
+        prints.across = lambda m, mid, hem, ppc, L, chest, sides=0.1, scale=0.05: ppc
 
 
 def gate(r, ppc):
@@ -214,10 +237,105 @@ def faint(r, ppc):
     return said and f"cloth {cloth[0]:.0f}, {ppc} px/cm: " + ", ".join(said)
 
 
+def across_(r, ppc):
+    """(9) a tee's outline: body `wide` cm, sleeves out at the top, maybe a rib hem 15 % narrower or sleeves down its sides"""
+    import print_check as pc
+    L, chest = r.uniform(60, 76), r.uniform(48, 60)
+    wide, kind = chest * r.uniform(0.9, 1.1), int(r.integers(0, 4))
+    H, W = int((L + 20) * ppc), int((chest + 70) * ppc)
+    y, x = np.mgrid[:H, :W] / ppc
+    mid, top = W / 2 / ppc + r.uniform(-3, 3), 8.0
+    X, Y = x - mid, y - top
+    rib, tall = r.choice([(0.85, 5.5), (0.93, 5.5), (0.96, 8.0)])      # 7 % narrower was read as the body from 0.03 of the length (outside review, 2026-12-21)
+    half = np.where((kind == 1) & (Y > L - tall), rib * wide / 2, wide / 2)
+    m = (Y >= 0) & (Y <= L) & (np.abs(X) <= half)
+    m |= (Y >= 0) & (Y < 18) & (np.abs(X) < wide / 2 + 20)
+    if kind == 2:
+        m |= (Y >= 0) & (Y < L - 3) & (np.abs(X) < wide / 2 + 3 + 0.2 * Y)
+    if kind == 3:      # sleeves straight down, their cuffs 3 to 6 cm above the hem: no row from a tenth up sees the bare body
+        m |= (Y >= 0) & (Y < L - r.uniform(3, 6)) & (np.abs(X) < wide / 2 + 6)
+    hem = (top + L) * ppc + 1
+    got = prints.across(m, mid * ppc, hem, ppc, L, chest)
+    body_w, _ = pc.body_width(m, mid * ppc, hem, ppc, L)
+    want = body_w * ppc / chest if body_w and abs(body_w / chest - 1) <= 0.05 else ppc      # photo_side refuses past 5 %
+    if abs(got / want - 1) > 0.002:
+        return f"kind {kind}: {got:.3f} px a cm across, print_check's reading {want:.3f}"
+    if kind == 3 and got != ppc:
+        return f"sleeves beside the body: {got:.3f} px a cm across, the photo's {ppc:.3f}"
+    if kind < 2 and abs(wide / chest - 1) < 0.045 and abs(got / (wide * ppc / chest) - 1) > 2 / (wide * ppc):
+        return f"a plain body: {got:.3f} px a cm across, its width over the chest {wide * ppc / chest:.3f}"
+    return None
+
+
+def toned_(r, ppc):
+    """(10) on a cloth of a weak hue with soft folds: dots and bars of its hue, 33 to 50 % darker or 35 to 50 % lighter, are found
+    whole and nothing else is; a hair line alone is not, nor any of it on a cloth of a strong hue"""
+    kind = int(r.integers(0, 3))      # 0 dots and bars, 1 a hair line alone, 2 dots on a strong hue
+    if kind == 1:
+        ppc += 8      # finer photos show it over 3 px wide
+    H, W = int(40 * ppc), int(50 * ppc)
+    tone = 1 - r.uniform(0.33, 0.5) if r.random() < 0.6 else 1 + r.uniform(0.35, 0.5)
+    colour = np.array([146.0, 190.0, 164.0]) * r.uniform(0.6, 0.7 if tone > 1 else 1.0)      # nothing over white
+    y, x = np.mgrid[:H, :W] / ppc
+    lit = 1 + 0.18 * np.sin(x / r.uniform(1.5, 3) + r.uniform(0, 6)) * np.sin(y / r.uniform(8, 20))
+    body = (x > 2) & (x < 48) & (y > 2) & (y < 38)
+    lit = lit - 0.28 * np.exp(-((x - 44 - 0.05 * y) / 1.2) ** 2)      # a deep fold: dark, but it fades
+    if kind == 2:
+        colour = np.array([150.0, 30.0, 50.0])
+    ink = np.zeros((H, W), bool)
+    for k in range(1 if kind == 1 else 5):
+        cx, cy = 6 + 8 * k, r.uniform(8, 32)
+        if kind == 1:
+            ink |= (np.abs(x - cx) < 0.09) & (np.abs(y - cy) < 1.5)
+        elif k % 2:
+            ink |= (np.abs(x - cx) < r.uniform(0.3, 1)) & (np.abs(y - cy) < r.uniform(1, 4))
+        else:
+            ink |= np.hypot(x - cx, y - cy) < r.uniform(0.4, 1.2)
+    a = colour * (lit * np.where(ink, tone, 1))[..., None] + r.normal(0, 2, (H, W, 1))
+    a = np.clip(np.where(body[..., None], a, 240), 0, 255)
+    got = prints.toned(a, body, colour, ppc)
+    want = ink if kind == 0 else np.zeros_like(ink)
+    near = prints.binary_dilation(want, iterations=2)
+    core = prints.binary_erosion(want, iterations=2)
+    if (got & ~near).any() or (core & ~got).any():
+        return f"kind {kind}, tone {tone:.2f}: {(core & ~got).sum()} px of ink missed, {(got & ~near).sum()} px found that are none"
+    return None
+
+
+def wide(r, ppc):
+    """(11) bars 1.5 to 3.4 cm wide, as heavy capitals 6 to 12 cm tall have, are found to their middle; (12) of dots spread to the room's
+    edge and over it none is given back in part, and those over it are said"""
+    H, W = int(44 * ppc), int(50 * ppc)
+    y, x = np.mgrid[:H, :W] / ppc
+    colour = np.array([146.0, 190.0, 164.0]) * r.uniform(0.7, 0.95)
+    lit = 1 + 0.05 * np.sin(x / 2 + r.uniform(0, 6))
+    body = (x > 2) & (x < 48) & (y > 2) & (y < 42)
+    ink = np.zeros((H, W), bool)
+    for k in range(3):
+        ink |= (np.abs(x - 12 - 13 * k) < r.uniform(0.75, 1.7)) & (np.abs(y - 22) < r.uniform(4, 6))
+    look = lambda q: prints.toned(np.where(body[..., None], colour * (lit * np.where(q, r.uniform(0.5, 0.7), 1))[..., None], 240), body, colour, ppc)
+    core = prints.binary_erosion(ink, iterations=2)
+    if (lost := (core & ~look(ink)).sum() / core.sum()) > 0.02:
+        return f"(11) {100 * lost:.0f} % of wide strokes missed"
+    panel = (np.abs(x - 25) < r.uniform(7, 10)) & (np.abs(y - 22) < r.uniform(6, 8))      # a panel behind lettering
+    core = prints.binary_erosion(panel, iterations=2)
+    if (lost := (core & ~look(panel)).sum() / core.sum()) > 0.02:
+        return f"(11) {100 * lost:.0f} % of a panel missed"
+    dots = np.hypot((x + r.uniform(0, 3)) % 3 - 1.5, (y + r.uniform(0, 3)) % 3 - 1.5) < 0.6
+    dots &= prints.binary_erosion(body, iterations=int(3 * ppc))
+    pieces, _ = prints.label(dots, np.ones((3, 3)))
+    room, none = y < r.uniform(25, 35), np.zeros_like(body)
+    into, over = prints.whole(dots, room, none)
+    cut = np.unique(pieces[dots & ~room])
+    if (into & np.isin(pieces, cut)).any() or not np.array_equal(over, np.isin(pieces, cut) & dots) or not np.array_equal(into | over, dots):
+        return "(12) dots at the room's edge given back in part, or left out without a word"
+    return None
+
+
 def main():
     faults()
     bad = []
-    for name, f in (("(1)(2)", found), ("(3)(4)", coloured), ("(5)", gate), ("(6)", shaded), ("(7)", tonal), ("(8)", faint)):
+    for name, f in (("(1)(2)", found), ("(3)(4)", coloured), ("(5)", gate), ("(6)", shaded), ("(7)", tonal), ("(8)", faint), ("(9)", across_), ("(10)", toned_), ("", wide)):
         for case in range(12):
             r = np.random.default_rng([SEED, case])
             if said := f(r, r.uniform(10, 14)):

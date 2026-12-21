@@ -33,6 +33,18 @@ def panel_outline(p, n=24):
     return [sample_edge(V, e, n if "curvature" in e else 2) for e in p["edges"]]
 
 
+def clear_of(G, bnd, sp):
+    """the grid's points far enough from the outline: 0.6 of the grid's step from its points, and outside the circle on each bit between
+    two of them (then the triangles keep that bit whole). Where those points stood 1.2 steps apart, one half way between two of an armhole
+    passed the first alone, 0.02 cm from the seam: the edge was cut in two there and that bit stayed open, sewn to nothing
+    (m7331028, 2026-12-21)"""
+    nxt = np.roll(bnd, -1, 0)
+    mid, half = (bnd + nxt) / 2, np.linalg.norm(nxt - bnd, axis=1) / 2
+    from_points = np.linalg.norm(G[:, None] - bnd[None], axis=2).min(1)
+    outside = (np.linalg.norm(G[:, None] - mid[None], axis=2) > half * 1.001).all(1)
+    return G[(from_points > 0.6 * sp) & outside]
+
+
 def inside_triangles(X, T, poly, q_min=0.05):
     """Delaunay triangles of the panel's points that are inside its outline (matplotlib Path `poly`), without flat
     slivers. Three outline points on one straight edge (a straightened armhole) make a zero-area triangle whose centroid

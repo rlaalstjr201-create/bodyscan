@@ -29,6 +29,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from flat_photos import flat_candidates, garment_mask
 from landmarks import AGREE_CM, CORNER_PTS, FRONT, agreed_points, hybrid_points, outline_points
+import photo_sizes
 from photo_sizes import measure
 import vision, armhole_seam, back_neck, pair, pattern_outline, remarks
 import quality_gate as qg
@@ -234,7 +235,7 @@ def write_chart(d, page, size, C, m, kind, rep):
              "note": "product_build.py: 사이즈표 + 평면 사진(총장으로 축척)에서 잰 값: " + json.dumps({k: round(float(v), 1) for k, v in m.items()}, ensure_ascii=False),
              "sizes": {size: s}}
     if "neck_depth" in m and "neck_width" in m:
-        chart["neck"] = {"shape": "VNeckHalf" if m["neck_depth"] > 0.6 * m["neck_width"] else "CircleNeckHalf",
+        chart["neck"] = {"shape": "VNeckHalf" if m["neck_depth"] > 0.6 * m["neck_width"] and not m.get("neck_round") else "CircleNeckHalf",
                          "front_depth_cm": round(m["neck_depth"], 1), "width_cm": round(m["neck_width"], 1),
                          "rib_cm": round(float(m.get("neck_rib", 0)), 1), **({"bow_cm": round(m["neck_bow"], 1)} if "neck_bow" in m else {}), **({"point_deg": round(m["neck_point"])} if "neck_point" in m else {}),
                          **({"back_depth_cm": round(m["back_depth"], 1)} if "back_depth" in m else {})}
@@ -376,10 +377,18 @@ def main():
     mk = re.search(r"\(([^)]+)\)", A.size); skey = re.sub(r"[^\w]", "_", mk.group(1) if mk else A.size)
     if m.get("neck_depth", 0) > 0.6 * m.get("neck_width", 99):
         bow = neck_bow(a, P, m["ppc"])
-        if rep.check("V neckline's two sides bow alike (1 cm), by -0.5..4 cm", abs(bow[0] - bow[1]) <= 1 and min(bow) > -0.5 and max(bow) < 4, f"{bow[0]:.1f} / {bow[1]:.1f} cm"):
+        point, rough = neck_point(a, P, m["ppc"])
+        as_cut = photo_sizes.cut_angle(m["neck_width"], m["neck_depth"], np.mean(bow))
+        m["neck_round"] = photo_sizes.round_neck(point, as_cut)
+        if m["neck_round"] and "neck_rib" in m:
+            m["neck_rib"] = photo_sizes.neck_rib(P, m, True)
+        rep.check("a deep neck: round or V", True, f"{'round' if m['neck_round'] else 'V'}: {point:.0f} deg at its lowest point, {as_cut:.0f} from its bow")
+    if m.get("neck_round") is False:
+        if rep.check("V neckline's two sides bow alike (1 cm), by -0.5..4 cm", abs(bow[0] - bow[1]) <= 1 and min(bow) > -0.5 and max(bow) < 4,
+                     f"{bow[0]:.1f} / {bow[1]:.1f} cm"):
             m["neck_bow"] = float(np.mean(bow))
-        point, rough = neck_point(a, P, m["ppc"]); w_, d_ = m["neck_width"] / 2, m["neck_depth"]; as_cut = 2 * float(np.degrees(np.arctan2(w_, d_) + np.arctan(4 * np.mean(bow) / np.hypot(w_, d_))))
-        if rep.check("V's point read off the photo is the one its bow makes (15 deg), its edge clear (0.15 cm)", abs(point - as_cut) <= 15 and rough <= 0.15, f"{point:.0f} deg read, {as_cut:.0f} from the bow, edge scatters {rough:.2f} cm"):
+        if rep.check("V's point read off the photo is the one its bow makes (15 deg), its edge clear (0.15 cm)", abs(point - as_cut) <= 15 and rough <= 0.15,
+                     f"{point:.0f} deg read, {as_cut:.0f} from the bow, edge scatters {rough:.2f} cm"):
             m["neck_point"] = point
     if back and "neck_width" in m:
         m["back_depth"] = back_neck.read(front, back, m["ppc"], m["neck_width"])
@@ -422,6 +431,8 @@ def main():
         if not rep.check(f"panels stood round the body, {cm} cm mesh", rc == 0 and mesh.exists(), log.strip()[-200:]):
             return rep.save(chart=str(chart))
         for k, (v, w) in qg.before(np.load(mesh), json.loads(chart.read_text(encoding="utf-8")), FABRIC[kind], json.loads((ROOT / "drape/fabrics.json").read_text(encoding="utf-8"))).items():
+            if k == "notch" and cm != FINE_CM:      # a round neck's own curve turns 13 deg a point at 1.5 cm: asked of the fine mesh
+                continue
             rep.check(f"before the GPU, {cm} cm mesh: {k} within {qg.LIMITS[k]}", v <= qg.LIMITS[k], f"{v}  {w}")
         like_photo(rep, np.load(mesh), seen, cm)
         if rep.r["status"] != "ok":

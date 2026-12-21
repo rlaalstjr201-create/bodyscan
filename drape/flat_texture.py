@@ -11,7 +11,9 @@ from scipy.ndimage import binary_dilation, binary_erosion
 from prep_panels_lib import sample_edge
 import cloth_pieces as cp
 import prints
+import back_place
 from back_place import back_map
+from cloth_mask import cloth_mask
 from cloth_pieces import gaussian_filter
 
 draped, patf, pdir, out = sys.argv[1:5]
@@ -29,7 +31,12 @@ def garment_box(a):
     """the garment: the largest dark connected region (the studio grey is uneven and a page may carry thumbnails),
     shrunk 4 px so anti-aliased and rim-lit edge pixels are not taken as cloth (2 px left a light spot on the back)"""
     from scipy.ndimage import label, binary_erosion, binary_fill_holes
-    from cloth_mask import cloth_mask
+    from cloth_mask import by_colour, cloth_mask
+    if not by_colour(a, 0.02, 0.5)[2]:      # white on white: only the background remover tells it (2026-12-21)
+        cut, _, ok = cloth_mask(a)
+        if ok:
+            ys, xs = np.nonzero(cut)
+            return np.array([xs.min(), ys.min(), xs.max(), ys.max()], float), binary_erosion(cut, iterations=4)
     m = a.sum(2) < 400; lab, n = label(m); m = lab == 1 + np.argmax(np.bincount(lab.ravel())[1:]) if n else m; light = cloth_mask(a, dark=0.35)[0]; share = lambda z: np.median(z.reshape(-1, 3), 0) / max(np.median(z.reshape(-1, 3), 0).sum(), 1)
     told = light.any() and np.abs(share(a[light]) - share(np.r_[a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)])).sum() > 0.06; grey = None if told else grey_garment(a)      # told by its colour
     if grey is not None:      # a grey garment: no colour tells it from its shadow, and half of it is lighter than any fixed limit. Black and charcoal too: kept only where it was the larger, their shadow was cut as cloth, 0.9 cm of it (code review, 2026-12-13)
@@ -229,8 +236,17 @@ def neck_half(down, w, deep, r, v):
 
 rng = np.random.default_rng(0); SC = 24.0      # px a cm of the pattern in the texture
 photo = [np.asarray(Image.open(f"{pdir}/{P[k]}").convert("RGB"), float) for k in ("front", "back")]; boxes = list(ThreadPoolExecutor(2).map(garment_box, photo)); (fbox, fm), (bbox, bm) = boxes; fr, bk = photo
+if (k_ := back_place.larger(fbox, bbox)) != 1:
+    bk = back_place.resized(bk, k_)      # all below is measured at the front's px a cm
+    bbox, bm = garment_box(bk)
 panel = lambda n: np.array(pat["panels"][n]["vertices"], float); tors = [n for n in names if "torso" in n]; top = max(panel(n)[:, 1].max() for n in tors); ppc = (P["hem_y"] - P["neck_y"]) / top; cx = np.mean(P["hem_x"]); med = np.median(fr[fm], 0)
 to_back = back_map(fbox, bbox, fm, bm)      # same place in the garment, seen from behind (back_place.py)
+chest_ = next(iter(CHART["sizes"].values()))["가슴단면"]
+long_ = (P["hem_y"] - P["neck_y"]) / ppc
+hem_at = {"front": (cx, P["hem_y"]), "back": to_back((cx, P["hem_y"]))}
+# px a pattern cm across, for prints, read on print_check's mask (garment_box's lost 12 px of m7870287's back: 2 % of its width)
+laid_ = {k: [[at(np.array(P[f"sleeve_image_{w}"][q], float)) for q in ("S", "Co")] for w in ("left", "right")] for k, at in (("front", np.asarray), ("back", to_back))}
+print_px = {k: prints.across(cloth_mask(ph_.astype(int))[0], *hem_at[k], ppc, long_, chest_, sleeves=laid_[k]) for k, ph_ in (("front", fr), ("back", bk))}
 for k_, m_ in (("front", fm), ("back", bm)):
     (xa, ya), (xb, yb) = [p if k_ == "front" else to_back(p) for p in ((P["hem_x"][0], P["neck_y"] + (NECK["front_depth_cm"] + 4) * ppc), (P["hem_x"][1], P["hem_y"]))]
     if not seen_whole(m_, min(xa, xb), max(xa, xb), ya, yb, [[p if k_ == "front" else to_back(p) for p in (np.array(P[f"sleeve_image_{w_}"][q], float) for q in ("S", "Co", "Ci"))] for w_ in ("left", "right")], ppc, 0.85 if k_ == "front" else 0.75):
@@ -266,7 +282,14 @@ for k_, a_, m_, cut_, arms_ in (("front", fr, fm, fcut, arms), ("back", bk, bm, 
     left_ = left_out(a_, m_, cut_ | hole & m_, ppc, middle)
     left_ = left_ if left_.sum() > 2 * ppc ** 2 else np.zeros_like(left_)
     dark_, unsure_ = prints.shade(a_, m_, med, ppc)
-    area_, labels_, refused_ = prints.find(cut_ & ~hole, left_ & ~dark_, middle & m_, ppc)
+    near_ = np.abs(np.arange(m_.shape[1])[None] - mid_[0]) < 0.92 * (P["hem_x"][1] - P["hem_x"][0]) / 2      # nearly to the side seams: the ink is cut off sharply, no side fold
+    tone_, out_ = prints.whole(prints.toned(a_, m_, med, ppc) & ~hole, near_ & middle.any(1)[:, None] & ~band_, band_)
+    if z_ := prints.told(out_, cut_, ppc):      # a label found as one is no ink
+        sys.exit(f"{k_} photo: {z_}, of the cloth's own hue, by a seam, the hem or on a sleeve: flat_texture.py cannot draw that yet")
+    left_, dark_ = left_ | tone_ & ~cut_, dark_ & ~tone_
+    good_ = fgood if k_ == "front" else bgood
+    good_ &= ~binary_dilation(tone_, iterations=int(0.3 * ppc))      # no cloth is cut from there: its letters stood faintly all over
+    area_, labels_, refused_ = prints.find(cut_ & ~hole, left_ & ~dark_, (middle | binary_dilation(tone_, iterations=int(prints.RIM_CM * ppc))) & m_, ppc)
     if z_ := prints.told(left_ | refused_, area_, ppc):
         sys.exit(f"{k_} photo: {z_}: flat_texture.py cannot draw that yet")
     if (z_ := (unsure_ & area_).sum() / ppc ** 2) > 2:
@@ -378,7 +401,7 @@ def lay(kind, X, Y):
                 b, solid, z_, x0_, y0_ = near; b, solid = cp.clean_rim(b, solid, 0.05 * ppc * z_); bx_, by_ = (px_ - x0_) * z_, (py_ - y0_) * z_; in_ = (bx_ > 0) & (by_ > 0) & (bx_ < b.shape[1] - 1) & (by_ < b.shape[0] - 1); s_ = cp.sample(solid[..., None], np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)); s_ = s_ * in_[..., None]; woven[kind] = np.where(in_, 0, woven[kind])      # this label's only: the cloth over another one lost its weave (code review, 2026-12-14)
                 light_ = lab[parts[0] == k_].mean(0) / np.maximum(a[parts[0] == k_].mean(0), 1); T = np.where(in_[..., None], bare * (1 - s_) + cp.sample(b, np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)) * light_ * s_, T); sewn_on[kind] = np.where(in_, s_[..., 0], sewn_on[kind])
         if kind in printed:
-            T, inked[kind] = prints.lay(T, printed[kind], mid[0] + sg * X * ppc, mid[1] - Y * ppc, ppc)
+            T, inked[kind] = prints.lay(T, printed[kind], mid[0] + sg * X * print_px[kind], mid[1] - Y * ppc, ppc)
         T = put(T, hem, Y, X * squeeze_h + (1 if kind == "front" else 3) * hem_cm, hemh);      # its two ends meet at a side seam (at the centre front a rib was cut off)
         q = fc if kind == "front" else bc; dist, u = off_neck(q, X, Y)
         u = u if kind == "front" else length(fc)[-1] + length(bc)[-1] - u; u = np.mod(np.where(X >= 0, u, ring - u) + length(fc)[-1], ring); T = put(T, neck, dist, u, NR + (1.3 if any(topst) else 0.2), 0.2)      # round the neck in one run: centre front, shoulder, centre back; its two ends meet at the right shoulder seam. Below the seam the photo's band is needed for rows of stitches only (without them it was a blurred strip under a sweater's collar: blind judge, 2026-12-13)
