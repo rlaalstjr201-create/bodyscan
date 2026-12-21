@@ -1,78 +1,53 @@
 {
- "code": "140d1292ad753cb0",
+ "code": "6f4a189c15fd1d2a",
  "reviewers": [
-  "opus A (fresh agent, photo reading)",
-  "opus B (fresh agent, prints)"
+  "opus E (light on the real pages)",
+  "opus F (tests, inputs, page)"
  ],
  "findings": [
   {
-   "title": "a deep round neck's rib measured along a slant, up to 37 % narrow",
-   "proved_by": "opus A",
+   "title": "the inside of the cloth drawn with the outer side's sky",
+   "proved_by": "opus E (light on the real pages)",
    "fixed": true
   },
   {
-   "title": "three readings that disagree gave a garment without its rib",
-   "proved_by": "opus A",
+   "title": "a guessed bounce 1.2 to 1.3 times too bright in half-open folds, none in narrow gaps",
+   "proved_by": "opus E (light on the real pages)",
    "fixed": true
   },
   {
-   "title": "a failed claude call kept as an answer",
-   "proved_by": "opus A",
+   "title": "light evened round the free edge of hem, cuff and neck",
+   "proved_by": "opus E (light on the real pages)",
    "fixed": true
   },
   {
-   "title": "a detail page's large banner, with or without writing, read as the page colour",
-   "proved_by": "opus A banner.py, textbanner.py",
+   "title": "lamps hidden by a face's own shallow hollows (mostly: in a face's hollows the lamps still come out about 20 % low, for the bounce on skin only)",
+   "proved_by": "opus E (light on the real pages)",
    "fixed": true
   },
   {
-   "title": "ink in the cloth's hue cut off at the edge of the room for prints",
-   "proved_by": "opus B",
+   "title": "looks through the skin met the body's black inside",
+   "proved_by": "opus E (light on the real pages)",
    "fixed": true
   },
   {
-   "title": "wide strokes and panels in the cloth's hue lost",
-   "proved_by": "opus B paint.py",
+   "title": "tests passed 13 faults planted in the shader text",
+   "proved_by": "opus F (tests, inputs, page)",
    "fixed": true
   },
   {
-   "title": "a back photo of another size: its print and label drawn at the front's scale",
-   "proved_by": "opus B",
+   "title": "tests missed faults in lit, sent, evened, samples and in the page's wiring",
+   "proved_by": "opus F (tests, inputs, page)",
    "fixed": true
   },
   {
-   "title": "lone specks drawn as ink",
-   "proved_by": "opus B",
+   "title": "a mesh without faces stopped the export, a NaN normal made the light none",
+   "proved_by": "opus F (tests, inputs, page)",
    "fixed": true
   },
   {
-   "title": "sleeves showing 1.2 cm beside the body, cuffs above the hem",
-   "proved_by": "opus A beside.py, opus B",
-   "fixed": true
-  },
-  {
-   "title": "a body 15 % over the chart's with a narrow rib hem measured",
-   "proved_by": "opus A beside.py",
-   "fixed": true
-  },
-  {
-   "title": "sleeves bowed 3 cm beside the body slip past",
-   "proved_by": "opus B bow.py, bow2.py",
-   "fixed": true
-  },
-  {
-   "title": "ink about the limit counted differently on the two sides",
-   "proved_by": "opus B",
-   "fixed": true
-  },
-  {
-   "title": "a moved or smaller word on a faint panel passed",
-   "proved_by": "opus B hidden2.py, hidden3.py",
-   "fixed": true
-  },
-  {
-   "title": "a lost panel behind a word passed",
-   "proved_by": "opus B paint.py, hidden3.py",
+   "title": "mean_colour's column untested, packed stopped on an empty mesh",
+   "proved_by": "opus F (tests, inputs, page)",
    "fixed": true
   },
   {
@@ -112,5 +87,5 @@
    "limit": "짙은 주름 속에 있는 옷과 같은 색 계열의 가는 막대 프린트는 놓칠 수 있다"
   }
  ],
- "when": "2026-12-21 22:10"
+ "when": "2026-12-22 01:25"
 }

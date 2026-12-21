@@ -88,9 +88,9 @@
   }
  },
  "garment": "ae7aace5267b863b",
- "code": "9937b827c66059e2",
+ "code": "13e4128e607d43be",
  "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-21 19:37",
+ "when": "2026-12-21 23:36",
  "prints": {
   "pass": true,
   "sides": {

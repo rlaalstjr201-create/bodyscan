@@ -274,7 +274,18 @@ _solid = [(m["V"], m["F"]) for m in meshes]
 for m in meshes:
     _n = m["N"] if m.get("N") is not None else trimesh.Trimesh(m["V"], m["F"], process=False).vertex_normals
     m["sky"] = np.stack(open_sky(m["V"], _n, _solid), 1).astype(np.float32)
-data = [dict(name=m["name"], sky=b64(m["sky"]), V=b64(m["V"]), F=b64(m["F"]), col=b64(m["col"]),
+# and the light the surfaces send one another (bounce)
+from bounce import sent
+from viewer_light import LAMPS, GROUND, ROUND, SKY, mean_colour, packed, page
+def texture_of(m):
+    if not m.get("tex"):
+        return None
+    from io import BytesIO; from PIL import Image
+    return np.asarray(Image.open(BytesIO(base64.b64decode(m["tex"].split(",", 1)[1]))).convert("RGB"))
+_n = [m["N"] if m.get("N") is not None else trimesh.Trimesh(m["V"], m["F"], process=False).vertex_normals for m in meshes]
+for m, x in zip(meshes, sent([(m["V"], m["F"], n_, mean_colour(m["col"], m.get("uv"), texture_of(m)), m is meshes[0]) for m, n_ in zip(meshes, _n)], LAMPS, (SKY, GROUND, ROUND))):
+    m["sent"] = packed(x)
+data = [dict(name=m["name"], sky=b64(m["sky"]), sent=[b64(x) for x in m["sent"][:2]], most=m["sent"][2], V=b64(m["V"]), F=b64(m["F"]), col=b64(m["col"]),
              ease=b64(m["ease"]) if m["ease"] is not None else None, tex=m.get("tex"), relief=m.get("relief"), light=m.get("light"), ink=m.get("ink"),
              uv=b64(m["uv"]) if m.get("uv") is not None else None,
              N=b64(m["N"]) if m.get("N") is not None else None) for m in meshes]
@@ -317,10 +328,10 @@ ctl.update();
 // Now set against the same tee photographed worn (m6238769, its three photos): its darkest tenth is 0.45 of its middle brightness, its darkest fiftieth 0.21; ours were 0.27 and 0.12, black
 // patches the judges took for stains. With a weak lamp from the other side 0.45 and 0.22. (Two blind judges give those photos 9 of 10: they tell well enough.) At most 16 lamps: more
 // shadow maps the graphics card does not take
-scene.add(new THREE.HemisphereLight(0xffffff, 0xcccccc, 0.6));
+scene.add(HEMILIGHT);
 // each lamp is a broad one, as a studio's: three small ones side by side, so shadows have soft edges
 const lamps = [];
-for (const [x, y, z, power, size] of [[2.6, 3.0, 2.4, 3.4, 0.9], [-2.6, 3.0, -2.4, 3.4, 0.9], [-1.8, 1.8, 3.0, 1.0, 0.9], [1.8, 1.8, -3.0, 1.0, 0.9]]) for (let i = 0; i < 3; i++) {
+for (const [x, y, z, power, size] of LAMPSJSON) for (let i = 0; i < 3; i++) {
   const l = new THREE.DirectionalLight(0xffffff, power / 3), a = i * 2.4, q = size * Math.sqrt((i + 0.5) / 3); l.position.set(x + q * Math.cos(a), y + q * Math.sin(a), z + q * Math.sin(a + 2)); scene.add(l); lamps.push(l); }
 // only the shadow on it is seen: the pale disc itself, cut off by the picture's corner, was "a gap in the garment" to a blind judge (2026-12-13)
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 64), new THREE.ShadowMaterial({opacity: 0.14}));
@@ -345,18 +356,20 @@ for (const d of DATA) {
   const ease = d.ease ? new THREE.BufferAttribute(lin(dec(d.ease, Uint8Array)), 3) : null;
   if (d.N) g.setAttribute("normal", new THREE.BufferAttribute(dec(d.N, Float32Array), 3)); else g.computeVertexNormals();
   // no mirror-like sheen: the photo's colours hold the cloth's own already, and 4 % of white on a dark red made it brown (2026-12-12)
-  const mat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.FrontSide, shadowSide: THREE.DoubleSide});
+  const mat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.FrontSide, shadowSide: THREE.DoubleSide}); mat.defines = {SEEN: "vSky.x", SENT: "sentOut", MOST: d.most.toFixed(6)};
   // the body goes a little behind: its outline, edge-on, bled through the sleeve in front of it as a dotted pale line (2026-12-12)
   if (d.name === "몸") { mat.polygonOffset = true; mat.polygonOffsetFactor = 2; mat.polygonOffsetUnits = 2; }
   g.setAttribute("sky", new THREE.BufferAttribute(dec(d.sky, Float32Array), 2));
+  for (const [k, side] of d.sent.entries()) g.setAttribute(["sentOut", "sentIn"][k], new THREE.BufferAttribute(dec(side, Uint16Array), 3, true));
   mat.onBeforeCompile = s => {      // the light from all round reaches a point only from the part of the sky it sees
-    s.vertexShader = "attribute vec2 sky; varying vec2 vSky;\\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nvSky = sky;");
-    s.fragmentShader = "varying vec2 vSky;\\n" + s.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\\nreflectedLight.indirectDiffuse *= clamp(gl_FrontFacing ? vSky.x : vSky.y, 0.0, 1.0);");
+    s.vertexShader = "attribute vec2 sky; varying vec2 vSky; attribute vec3 SENT; varying vec3 vSent;\\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nvSky = sky; vSent = SENT * MOST;");
+    s.fragmentShader = "varying vec2 vSky; varying vec3 vSent;\\n" + s.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\\nBOUNCEGLSL");
     if (d.light) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>",      // the cloth's colour in more and in less light, as its photo has it (cloth_pieces.light_colour)
       "float E = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) / max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-5);\\n" +
       "vec3 follow = vec3(" + d.light.map(x => x.toFixed(4)).join(",") + ");\\n" +
       (d.ink ? "#ifdef USE_MAP\\nfollow = mix(follow, vec3(1.0), texture2D(ink, vMapUv).r);\\n#endif\\n" : "") +      // a print's ink is not the cloth's dye: it only gets darker
       "outgoingLight = diffuseColor.rgb * pow(vec3(max(E, 1e-4)), follow);\\n#include <opaque_fragment>");
+    s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "PRESSGLSL\\n#include <opaque_fragment>");
     if (d.ink) { s.uniforms.ink = {value: ink}; s.fragmentShader = "uniform sampler2D ink;\\n" + s.fragmentShader; } };
   mat.customProgramCacheKey = () => JSON.stringify([d.light, !!d.ink]);      // two garments are not drawn with one's numbers
   const ink = d.ink ? new THREE.TextureLoader().load(d.ink) : null;
@@ -372,6 +385,7 @@ for (const d of DATA) {
   const mats = [mat];
   if (d.name !== "몸") {      // the cloth's inside is drawn apart and a little behind, for the same reason: the far side, edge-on, bled through the front as dots
     const b = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.BackSide, map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2});
+    b.defines = {SEEN: "vSky.y", SENT: "sentIn", MOST: d.most.toFixed(6)};      // told apart here: three.js turns the winding for BackSide, and gl_FrontFacing is true there too (code review, 2026-12-21)
     b.onBeforeCompile = mat.onBeforeCompile; b.customProgramCacheKey = mat.customProgramCacheKey; const k = new THREE.Mesh(g, b); k.receiveShadow = true; m.add(k); mats.push(b); }
   const o = {m, mats, look, ease, tex, name: d.name, shown: true};
   scene.add(m); objs.push(o);
@@ -390,7 +404,7 @@ for (const el of document.querySelectorAll("input[name=m]")) el.onchange = () =>
 addEventListener("resize", () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
 (function loop() { requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
 </script></body></html>"""
-html = html.replace("DATAJSON", json.dumps(data)).replace("LEGEND", legend + " cm 이상")
+html = page(html).replace("DATAJSON", json.dumps(data)).replace("LEGEND", legend + " cm 이상")
 name_ = os.path.splitext(os.path.basename(out))[0]
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if os.path.abspath(out) == str(__import__("gates").ROOT / f"viewer/{name_}.html"):      # whose page it is: gates.py page

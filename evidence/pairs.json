@@ -870,5 +870,239 @@
    "6": "left",
    "why": "armhole, shoulder and side seams are seen on the chosen one in each pair; the other looks like one moulded piece without seams"
   }
+ },
+ {
+  "set": "b6cf354663",
+  "when": "2026-12-21 22:23",
+  "name": "m6192530",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "right",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "b6cf354663",
+   "1": "left",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "left",
+   "why": "1: left has soft, even grey shading that reads as matte white cotton with the collar and shoulders still visible, while right is blown out to pure white on the chest with harsh, near-black shadows at the armpits that look like glossy plastic. 2: right keeps gentle shadows behind the sleeve and visible tone on the sleeve and front, while left has a burnt-out white sleeve and front beside an unnaturally dark band behind the arm. 3: right shows soft folds with tone across the whole back, while left has clipped white stripes and hard grey bands that look like satin, plus black sleeve shadows. 4: left has believable light-grey folds behind the sleeve, while right has almost black smears on the back and at the front armhole that no white cotton shirt would show. 5: right has even matte cloth tone and softer folds, though a small speckled dark patch shows in the armpit gap, while left loses the chest, shoulder and sleeve to flat white and has a heavy black armpit shadow. 6: left keeps subtle shading over the shoulder and back like real jersey, while right is overexposed with the shoulder and collar washed out and hard-edged dark shadows under the arm."
+  }
+ },
+ {
+  "set": "f9fc2e4f63",
+  "when": "2026-12-21 22:23",
+  "name": "m6120599",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "f9fc2e4f63",
+   "1": "right",
+   "2": "right",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "left",
+   "why": "1: the right has softer shading in the sleeve folds and under the arm, like the matte cotton in the photo, while the left goes nearly black on the inner sleeve and inner arm; the folds and print look the same in both. 2: the right has gentler shadows at the front armhole and behind the sleeve, while the left has dark, smoky patches there that look computer-made. 3: the left has even, soft shading at the sleeve and side and natural arms, while the right turns almost black at the armpit and inner arms; the back folds are nearly identical. 4: the left keeps the green colour inside the folds behind the sleeve, while the right has black, stain-like blobs there and at the front armhole, the clearest difference of the set. 5: the right has slightly softer folds down the chest and a less black sleeve edge, while the left is a little harsher; the difference is small and both have an overly dark armpit gap. 6: the left has a softer transition between sleeve and body, while the right has a hard black gap at the armpit and a darker sleeve edge, though that gap does give it slightly more depth; the difference is small."
+  }
+ },
+ {
+  "set": "73059af63e",
+  "when": "2026-12-21 23:08",
+  "name": "m6192530",
+  "won": 0,
+  "lost": 2,
+  "same": 4,
+  "new": [
+   "left",
+   "right",
+   "right",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "73059af63e",
+   "1": "right",
+   "2": "same",
+   "3": "same",
+   "4": "right",
+   "5": "same",
+   "6": "same",
+   "why": "1: the shapes match, but the right has softer, lighter fold shading on the chest and body that suits white cotton, while the left has heavier grey vertical bands that look slightly like satin (small difference). 2: folds, sleeve opening and hem look identical and I see only a trace of shading difference, with both too smooth and grey at the back. 3: the same broad folds and the same faint dent near the lower back appear in both, and I cannot pick a more photographic one. 4: the right has paler, gentler shadows behind the sleeve and on the front, closer to white jersey, while the left has darker smudge-like patches behind the sleeve (small difference). 5: collar, logo and folds look the same, and both have the same black speckled flaw in the armpit gap. 6: collar, back folds and the rippled armpit area look the same, with only a negligible shading difference on the side panel."
+  }
+ },
+ {
+  "set": "f7ee9973a6",
+  "when": "2026-12-21 23:10",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 2,
+  "same": 4,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "f7ee9973a6",
+   "1": "same",
+   "2": "right",
+   "3": "same",
+   "4": "right",
+   "5": "same",
+   "6": "same",
+   "why": "Folds, outline and print look identical in every pair; I also subtracted left from right (mean difference under 1 of 255 levels) and only the depth of the shading differs. 1: the right is very slightly darker in the armpit and folds, too little for me to say which is more like a photograph. 2: weak preference for the right, whose shadows beside the sleeve and on the back panel are a little softer and closer to real cotton, while the left's are slightly too dark and heavy. 3: the right is very slightly lighter under the sleeves, but I cannot see a real advantage by eye. 4: weak preference for the right, where the dark patches behind the sleeve are a little softer, while on the left they are nearly black and look like a computer picture. 5: the right is very slightly darker under the sleeve, not enough to prefer either. 6: the right is very slightly darker on the sleeve and under the arm, not enough to prefer either."
+  }
+ },
+ {
+  "set": "5c8bd09e47",
+  "when": "2026-12-21 23:41",
+  "name": "m6192530",
+  "won": 4,
+  "lost": 1,
+  "same": 1,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "5c8bd09e47",
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "same",
+   "why": "1: left has deeper shading between sleeve and body and on the inner arms, so the shirt sits on the figure with more depth, though it shows a few tiny dark specks at the armpit on the picture's right, while the right one is flatter there; 2: left has a soft contact shadow behind and under the sleeve that separates it from the body, though slightly blotchy, while in the right one the sleeve nearly merges with a flat grey back; 3: left has a slightly deeper shadow where the sleeve on the picture's left meets the body, while the right one is paler there, though its inner arms are better shaded (small difference); 4: left has a more believable shadow in front of and behind the sleeve, though a little mottled, while the right one is smoother but flat and evenly grey; 5: right has a clean, smooth dark gap at the armpit and shading on the side of the body, while the left one has an obvious broken black-and-white noisy patch in the armpit; 6: folds, collar and outline look the same, and the small shading differences at the armpit (left darker in the sleeve crease, right darker on the side panel) do not make either one more photographic."
+  }
+ },
+ {
+  "set": "64a2d21ad3",
+  "when": "2026-12-21 23:41",
+  "name": "m6120599",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "64a2d21ad3",
+   "1": "right",
+   "2": "right",
+   "3": "left",
+   "4": "left",
+   "5": "left",
+   "6": "right",
+   "why": "The shirt itself (shape, folds, print, fabric) looks the same in both pictures of every pair; I could only separate them by the shading on the skin near the cloth, so every preference is slight. 1: right has inner arms that pick up a soft green reflection from the shirt, as in a real photo, while left has flat reddish-brown dark arms that look unconnected to the cloth. 2: right has a neutral dark shadow inside the sleeve opening, while left has a reddish glow there that looks artificial; the rest is nearly identical. 3: left has arms and hands that take some green light from the shirt so the figure and cloth seem to share one light, though the tint on the thumbs is a little strong, while right has heavy red-brown arm shadows. 4: left has a deeper, more neutral shadow under the sleeve hem, while right has a reddish one that looks like a computer shader. 5: left has a faint green reflection on the neck and inner arm that ties the skin to the shirt, while right has pinker skin that looks pasted in. 6: right has a slight green reflection on the arm beside the shirt, while left has a plain reddish shadow; this is the smallest difference of the six."
+  }
+ },
+ {
+  "set": "6459b9ced1",
+  "when": "2026-12-21 23:55",
+  "name": "m6192530",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "left",
+   "left",
+   "left",
+   "right",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "6459b9ced1",
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "right",
+   "why": "The two pictures in every pair have nearly the same shape and folds, so the choices rest on small shading differences. 1: left has smooth, clean shadows in the folds of the sleeve and armpit, while right has slightly blotchy, dirty-looking shading there (small difference). 2: left has even, soft shadow behind the sleeve and down the side, while right has mottled smudges along the sleeve edge and in the side shadow. 3: left has cleaner shadow in the sleeve folds next to the body, while right looks slightly patchy there (small difference). 4: right has smooth shadow gradients on the chest and behind the sleeve, while left has cloudy grey blotches that look like stains. 5: right has a clean shadow and edge where the sleeve meets the body, while left has ragged dark specks and uneven shading under the arm. 6: right has smoother shading at the armhole and under the sleeve, while left has blotchy, rough patches there (small difference)."
+  }
+ },
+ {
+  "set": "2d64002228",
+  "when": "2026-12-22 01:25",
+  "name": "m6192530",
+  "won": 0,
+  "lost": 0,
+  "same": 6,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "2d64002228",
+   "1": "same",
+   "2": "same",
+   "3": "same",
+   "4": "same",
+   "5": "same",
+   "6": "same",
+   "why": "1: silhouette, folds, collar, logo and hem look identical; the right may have very slightly softer fold shading, but I cannot tell reliably, and both are too smooth, with no visible knit texture and a barely visible shoulder seam. 2: same sleeve opening, back fold and hem; both have the same stiff, wavy sleeve edge and plastic-looking shading. 3: same back folds and hem; both show the same faint banding in the left sleeve shadow. 4: same folds and the same odd dent behind the sleeve in both. 5: same collar, logo and chest fold; both have the same smooth, textureless cloth. 6: same collar, back folds and underarm, with the same faint ripple marks at the underarm in both. NOTE: judged by eye at the supplied size only; I opened one file outside the set by mistake, showing a different garment, and did not use it."
+  }
+ },
+ {
+  "set": "8c16195399",
+  "when": "2026-12-22 01:25",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 0,
+  "same": 6,
+  "new": [
+   "left",
+   "left",
+   "right",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "8c16195399",
+   "1": "same",
+   "2": "same",
+   "3": "same",
+   "4": "same",
+   "5": "same",
+   "6": "same",
+   "why": "1: folds, print, collar, sleeves and hem look identical in both, so I cannot prefer one. 2: the sleeve opening, side drape, seams and shading look identical in both. 3: the back folds, shoulder seams and hem look identical in both. 4: the sleeve, side seam, back shadow and print edge look identical in both. 5: the collar rib, chest folds, print and fabric grain look identical in both. 6: the back collar, shoulder seam, underarm and folds look identical in both."
+  }
  }
 ]
