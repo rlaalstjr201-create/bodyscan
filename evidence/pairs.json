@@ -844,5 +844,31 @@
    "6": "left",
    "why": "1: The left logo is sized and placed on the chest much as it is on the flat shirt, and the whole drape down to the hem shows, while the right logo looks too big and sits too low. 2: The right shirt hangs from the shoulders more naturally and less of the back print shows from the side, while the left one flares too much and shows a large part of the back print on the side. 3: The left print is about as big and as high on the back as on the flat shirt, and its shading looks real, while the right print is too big and looks flat. 4: The right one keeps the back print toward the back edge and the sleeve hangs cleanly, while on the left the back print spreads well around the side, which is not believable. 5: The right logo is the right size and sits on the chest with believable perspective, while the left logo is too big and looks stretched. 6: The left print sits where the flat back has it, under the collar and at a believable size, while the right print is blown up and covers too much of the back."
   }
+ },
+ {
+  "set": "5a02a24a38",
+  "when": "2026-12-21 19:49",
+  "name": "m6120599",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "right",
+   "right",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "set": "5a02a24a38",
+   "1": "left",
+   "2": "right",
+   "3": "right",
+   "4": "right",
+   "5": "left",
+   "6": "left",
+   "why": "armhole, shoulder and side seams are seen on the chosen one in each pair; the other looks like one moulded piece without seams"
+  }
  }
 ]

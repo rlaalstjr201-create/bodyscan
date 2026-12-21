@@ -1,0 +1,19 @@
+{
+ "garment": "ae7aace5267b863b",
+ "page": "997ba05586d6daf8",
+ "worn": "9c387aa2482944b4",
+ "id": "8b7e56eb",
+ "judges": [
+  "c1a4a2",
+  "3b6e9a"
+ ],
+ "models": [
+  "opus",
+  "sonnet"
+ ],
+ "pictures": "3e77b3b044c08abe",
+ "refused": [
+  "3b6e9a",
+  "c1a4a2"
+ ]
+}

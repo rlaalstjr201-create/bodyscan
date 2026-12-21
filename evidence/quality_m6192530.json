@@ -1,0 +1,102 @@
+{
+ "pass": true,
+ "checks": {
+  "stretch": {
+   "value": 6.2,
+   "limit": 10.0,
+   "where": "(+0.20, +0.01, 1.11) left_sleeve_b 21 %"
+  },
+  "shear": {
+   "value": 1.6,
+   "limit": 5.0,
+   "where": "below the limit the cloth behaves like paper: flat facets"
+  },
+  "turned_up": {
+   "value": 0.0,
+   "limit": 5.0,
+   "where": ""
+  },
+  "crossing": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "seam_open": {
+   "value": 0.0,
+   "limit": 0.1,
+   "where": "(+0.01, +0.14, 0.82) left_btorso"
+  },
+  "off_body": {
+   "value": 8.8,
+   "limit": 15.0,
+   "where": "(+0.08, -0.14, 0.89) left_ftorso"
+  },
+  "in_body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "crease": {
+   "value": 0.05,
+   "limit": 0.5,
+   "where": "(+0.13, +0.02, 1.20) left_btorso 143 deg"
+  },
+  "seam_fold": {
+   "value": 25.0,
+   "limit": 40.0,
+   "where": "(+0.14, +0.02, 1.20) left_btorso 131 deg"
+  },
+  "spike": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "notch": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "tex_stretch": {
+   "value": 0.0,
+   "limit": 3.0,
+   "where": ""
+  },
+  "tex_shade": {
+   "value": 0.3,
+   "limit": 6.0,
+   "where": "(+0.17, -0.03, 1.26) left_ftorso 1"
+  },
+  "tex_stain": {
+   "value": 0.0,
+   "limit": 1.0,
+   "where": "(+0.17, -0.03, 1.26) left_ftorso 5"
+  },
+  "size": {
+   "value": 0.0,
+   "limit": 1.0,
+   "where": "총장: 70.5 cut, 70.5 on the chart"
+  },
+  "fabric": {
+   "value": 0,
+   "limit": 0,
+   "where": "SED-1044"
+  },
+  "body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  }
+ },
+ "garment": "e97b22a691e4664f",
+ "code": "27ce4fb92505fdeb",
+ "body": "runs/model176a_s_down/fitted.npz",
+ "when": "2026-12-21 17:23",
+ "prints": {
+  "pass": true,
+  "sides": {
+   "front": "the photo's body is 49.7 cm wide at its length's scale, the chart's chest 57.0: scales 5 % apart",
+   "back": "no hem width (flat_points hem_x, or the front photo's) to tell the body's sides from sleeves beside it"
+  },
+  "inputs": "1861d70cc7006cc6"
+ }
+}
