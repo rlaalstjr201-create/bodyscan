@@ -1,90 +1,35 @@
 {
- "code": "a66d54a9ddb85cb4",
+ "code": "0a66a524051ad232",
  "reviewers": [
-  "crumple physics adversary (opus)",
-  "crumple data path adversary (opus)"
+  "a8c0da38a4efd6871",
+  "a5533f8cd452a5a62"
  ],
  "findings": [
   {
-   "title": "test_ppf_crumple.py passed with the core of Host.solve removed",
-   "proved_by": "11 planted faults unseen; after: handed() catches them, 38 planted faults caught on seeds 0 and 1",
+   "title": "a refused garment gets new judges when only the camera moved",
+   "proved_by": "gates.pack on m6192530 with the page exported again: NEW PACK where REFUSED was due; closed: looks are compared on fixed views",
    "fixed": true
   },
   {
-   "title": "the 4x of the directional bending was checked nowhere",
-   "proved_by": "missing 4x gave identical droop; after: 18-20 deg off its one-cloth twin, limit 1 deg",
+   "title": "pair.py sets the old framing beside the new one",
+   "proved_by": "pair.compare on m6192530 with only the page's head changed: 'ask' where 'same' was due; closed: pair.again",
    "fixed": true
   },
   {
-   "title": "a sweater's ribs got a turned hem 8 times as stiff",
-   "proved_by": "m7779210: 15 g added; after: hem 0 in a knit's job, 0 points marked",
+   "title": "test_viewer_frame passes when gates.py does not frame by height, or the page carries another height",
+   "proved_by": "three faults planted, exit 0; closed: gates.shots is run and the addresses read",
    "fixed": true
   },
   {
-   "title": "the share of the folds could be another than the result says (no link, or written over by another run)",
-   "proved_by": "stand-in solver read 1.0 while the result said 0.35 and was imported; after: stops unless the solver's file says this garment's share",
+   "title": "the look stored for pack 79601e10 was height-framed: one more pair of judges",
+   "proved_by": "real gates.pack in a temporary project made a new pack; closed: the look retaken from the same page, REFUSED again",
    "fixed": true
   },
   {
-   "title": "the 1.6 rad clamp was never exercised",
-   "proved_by": "largest fold in the test 0.14 rad; after: a fold of 2.0-2.8 rad reads 32.1 deg on the GPU, should 32.1",
-   "fixed": true
-  },
-  {
-   "title": "a job packed before the product's creases were written was accepted",
-   "proved_by": "m6120599: creases 0.35, job none, import exit 0; after: stage 1 again, both in --result and before a second upload",
-   "fixed": true
-  },
-  {
-   "title": "the worn cloth could be creased with another fabric than it was worn with",
-   "proved_by": "COT-0037 on a SED-1044 garment imported; after: refused, mesh and body too",
-   "fixed": true
-  },
-  {
-   "title": "again.sh and fold_probe.sh hid a failure and left the old result",
-   "proved_by": "rc 0 and OLD handed over; after: rc 1, nothing handed over",
-   "fixed": true
-  },
-  {
-   "title": "the time limit did not follow the time per garment",
-   "proved_by": "3 garments 41 min, limit 30; after: 68",
-   "fixed": true
-  },
-  {
-   "title": "host.sh setup kept an older build of the solver",
-   "proved_by": "rc 0, OLD mark; after: replaced unless built with the present changes",
-   "fixed": true
-  },
-  {
-   "title": "creases 0 became the default share, unseen",
-   "proved_by": "planted `if share`: PASS; after: caught by test_creased.py",
-   "fixed": true
-  },
-  {
-   "title": "the gate ran test_import_result.py with one seed only: a job that names a share was never tested",
-   "proved_by": "planted: unseen by seed 0; after: seeds 0 and 1 in TESTS",
-   "fixed": true
-  },
-  {
-   "title": "the answer of the check for an old job could be ignored unseen",
-   "proved_by": "planted rep.check(TOLD, True): PASS; after: caught by running steps() on such a job",
-   "fixed": true
-  },
-  {
-   "title": "a garment creased once could be creased twice",
-   "proved_by": "main run twice, imported; after: starts from the cloth before the first",
-   "fixed": true
-  },
-  {
-   "title": "frames, step, early stop and the body's faces were not checked",
-   "proved_by": "6 planted faults unseen; after: caught",
-   "fixed": true
-  },
-  {
-   "title": "the GPU evidence was a summary typed from the screen, with a wrong end time",
-   "proved_by": "lines not in ppf_tests.py's format, 01:31 written at 01:28; after: the machine's own log, sha256 6d452651... equal",
+   "title": "seven planted faults in shots, pack, pair.again and compare pass the tests",
+   "proved_by": "mut2.py, exit 0; closed: caught in mut3.py, the mesh order no longer matters",
    "fixed": true
   }
  ],
- "when": "2026-12-23 01:43"
+ "when": "2026-12-23 04:37"
 }

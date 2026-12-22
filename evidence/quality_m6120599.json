@@ -2,12 +2,12 @@
  "pass": true,
  "checks": {
   "stretch": {
-   "value": 6.6,
+   "value": 8.9,
    "limit": 10.0,
-   "where": "(+0.19, +0.02, 1.15) left_sleeve_b 35 %"
+   "where": "(-0.16, +0.00, 1.23) right_sleeve_b 24 %"
   },
   "shear": {
-   "value": 2.0,
+   "value": 2.2,
    "limit": 5.0,
    "where": "below the limit the cloth behaves like paper: flat facets"
   },
@@ -24,12 +24,12 @@
   "seam_open": {
    "value": 0.0,
    "limit": 0.1,
-   "where": "(-0.00, +0.14, 0.80) left_btorso"
+   "where": "(+0.00, +0.12, 0.88) left_btorso"
   },
   "off_body": {
-   "value": 9.0,
+   "value": 7.1,
    "limit": 15.0,
-   "where": "(+0.08, -0.14, 0.89) left_ftorso"
+   "where": "(+0.17, +0.10, 1.13) left_btorso"
   },
   "in_body": {
    "value": 0,
@@ -37,19 +37,19 @@
    "where": ""
   },
   "crease": {
-   "value": 0.05,
+   "value": 0.2,
    "limit": 0.5,
-   "where": "(+0.14, +0.06, 1.21) left_sleeve_b 166 deg"
+   "where": "(-0.15, +0.01, 1.28) right_ftorso 162 deg"
   },
   "seam_fold": {
-   "value": 27.4,
+   "value": 26.9,
    "limit": 40.0,
-   "where": "(-0.15, -0.02, 1.20) right_sleeve_b 161 deg"
+   "where": "(-0.15, +0.01, 1.28) right_ftorso 162 deg"
   },
   "spike": {
-   "value": 0,
+   "value": 1,
    "limit": 0,
-   "where": ""
+   "where": "(-0.01, +0.11, 0.88) right_btorso"
   },
   "notch": {
    "value": 0,
@@ -64,12 +64,12 @@
   "tex_shade": {
    "value": 0.9,
    "limit": 6.0,
-   "where": "(-0.22, +0.02, 1.41) right_btorso 7"
+   "where": "(-0.22, +0.03, 1.46) right_btorso 7"
   },
   "tex_stain": {
    "value": 0.0,
    "limit": 1.0,
-   "where": "(-0.14, +0.02, 1.47) right_btorso 5"
+   "where": "(-0.16, +0.03, 1.52) right_btorso 6"
   },
   "size": {
    "value": 0.0,
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "ae7aace5267b863b",
+ "garment": "b4899ca4d1317100",
  "code": "13e4128e607d43be",
- "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-21 23:36",
+ "body": "runs/model182c_s_down/fitted.npz",
+ "when": "2026-12-23 02:47",
  "prints": {
   "pass": true,
   "sides": {

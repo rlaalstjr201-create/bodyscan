@@ -2,12 +2,12 @@
  "pass": false,
  "checks": {
   "stretch": {
-   "value": 6.7,
+   "value": 9.0,
    "limit": 10.0,
-   "where": "(+0.20, +0.01, 1.11) left_sleeve_b 13 %"
+   "where": "(-0.15, +0.00, 1.28) right_ftorso 16 %"
   },
   "shear": {
-   "value": 1.7,
+   "value": 2.2,
    "limit": 5.0,
    "where": "below the limit the cloth behaves like paper: flat facets"
   },
@@ -24,12 +24,12 @@
   "seam_open": {
    "value": 0.0,
    "limit": 0.1,
-   "where": "(+0.00, +0.14, 0.85) left_btorso"
+   "where": "(-0.00, +0.12, 0.91) left_btorso"
   },
   "off_body": {
-   "value": 8.4,
+   "value": 7.1,
    "limit": 15.0,
-   "where": "(-0.07, -0.13, 0.88) right_ftorso"
+   "where": "(+0.08, -0.14, 0.93) left_ftorso"
   },
   "in_body": {
    "value": 0,
@@ -37,14 +37,14 @@
    "where": ""
   },
   "crease": {
-   "value": 0.1,
+   "value": 0.19,
    "limit": 0.5,
-   "where": "(-0.15, -0.04, 1.19) right_sleeve_b 162 deg"
+   "where": "(+0.15, +0.03, 1.30) left_btorso 171 deg"
   },
   "seam_fold": {
-   "value": 41.3,
+   "value": 17.9,
    "limit": 40.0,
-   "where": "(+0.13, +0.03, 1.22) left_ftorso 160 deg"
+   "where": "(+0.15, +0.03, 1.30) left_btorso 171 deg"
   },
   "spike": {
    "value": 0,
@@ -64,12 +64,12 @@
   "tex_shade": {
    "value": 0.3,
    "limit": 6.0,
-   "where": "(-0.05, +0.12, 1.25) right_btorso 18"
+   "where": "(-0.05, +0.14, 1.32) right_btorso 18"
   },
   "tex_stain": {
    "value": 0.2,
    "limit": 1.0,
-   "where": "(-0.01, +0.11, 1.30) right_btorso 16"
+   "where": "(-0.02, +0.13, 1.37) right_btorso 16"
   },
   "size": {
    "value": 0.0,
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "1a1edc91c4ebfc22",
- "code": "27ce4fb92505fdeb",
- "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-21 17:21",
+ "garment": "7e6574e209be8cec",
+ "code": "13e4128e607d43be",
+ "body": "runs/model182c_s_down/fitted.npz",
+ "when": "2026-12-23 04:21",
  "prints": {
   "pass": false,
   "sides": {

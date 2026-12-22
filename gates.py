@@ -27,7 +27,7 @@ SAME = 0.002      # share of the six pictures' points that must differ from a re
 ROOT = pathlib.Path(__file__).resolve().parent; EV = ROOT / "evidence"
 HOME = pathlib.Path.home(); BLIND = HOME / "bodyscan_judge"      # where the notes live; the packs, outside the repository
 CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/wrap_sleeve.py", "drape/gpu/import_result.py", "drape/gpu/fetch_result.py", "drape/gpu/gate_stamp.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/sleeve_shape.py", "drape/remarks.py", "drape/pattern_outline.py", "drape/armhole_seam.py", "drape/rib_shape.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json"]
-TESTS = ["gpu/test_creased.py 0", "gpu/test_ppf_crumple.py 0", "gpu/test_ppf_crumple.py 1", "test_model_body.py 0", "test_model_body.py 1", "test_pose_set.py 0", "test_pose_set.py 1", "gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py 0", "gpu/test_import_result.py 1", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "gpu/test_gpu_budget.py 0", "gpu/test_gpu_budget.py 1", "gpu/test_rest_on.py 0", "gpu/test_rest_on.py 1", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_photos.py", "test_cutout.py", "test_cutout.py 1", "test_claude_read.py", "test_claude_read.py 1", "test_rib_detect.py", "test_rib_detect.py 1", "test_photo_sizes.py", "test_landmarks.py", "test_tee_length.py", "test_back_place.py 0", "test_back_place.py 7", "test_back_neck.py 0", "test_back_neck.py 1", "test_make_garment.py 0", "test_make_garment.py 1", "test_print_check.py 0", "test_print_check.py 1", "test_judge_record.py", "test_judge_record.py 1","test_prints.py", "test_prints.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_viewer_light.py", "test_viewer_light.py 1", "test_viewer_body.py", "test_viewer_body.py 1", "test_bounce.py", "test_bounce.py 1", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
+TESTS = ["gpu/test_creased.py 0", "gpu/test_ppf_crumple.py 0", "gpu/test_ppf_crumple.py 1", "test_model_body.py 0", "test_model_body.py 1", "test_pose_set.py 0", "test_pose_set.py 1", "gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py 0", "gpu/test_import_result.py 1", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "gpu/test_gpu_budget.py 0", "gpu/test_gpu_budget.py 1", "gpu/test_rest_on.py 0", "gpu/test_rest_on.py 1", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_photos.py", "test_cutout.py", "test_cutout.py 1", "test_claude_read.py", "test_claude_read.py 1", "test_rib_detect.py", "test_rib_detect.py 1", "test_photo_sizes.py", "test_landmarks.py", "test_tee_length.py", "test_back_place.py 0", "test_back_place.py 7", "test_back_neck.py 0", "test_back_neck.py 1", "test_make_garment.py 0", "test_make_garment.py 1", "test_print_check.py 0", "test_print_check.py 1", "test_judge_record.py", "test_judge_record.py 1","test_prints.py", "test_prints.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_relax_seams.py", "test_open_sky.py", "test_viewer_light.py", "test_viewer_light.py 1", "test_viewer_frame.py", "test_viewer_frame.py 1", "test_viewer_body.py", "test_viewer_body.py 1", "test_bounce.py", "test_bounce.py 1", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
 NOT_RUN = {}      # a test file that cannot be run, and why
 # The cloth solver itself is checked on the GPU host against textbook formulas and published fabrics, not against our
 # garments. (files whose content the evidence is for; runs that must be there: mode, seed, planted fault, outcome)
@@ -92,6 +92,13 @@ def remarks():
     sys.path.append(str(ROOT / "drape"))
     import remarks
     return remarks
+
+
+def frame():
+    """drape/viewer_frame.py: the views, by the height of a page's figure"""
+    sys.path.append(str(ROOT / "drape"))
+    import viewer_frame
+    return viewer_frame
 
 
 def record():
@@ -202,8 +209,9 @@ def flats(name):
     return flat
 
 
-def shots(page, d):
-    """view_1..6.png in d: six sides of viewer/<page>.html"""
+def shots(page, d, fixed=False):
+    """view_1..6.png in d: six sides of viewer/<page>.html, framed by its figure's height; fixed: as VIEWS has them, whatever the figure"""
+    views = VIEWS if fixed else frame().views((ROOT / f"viewer/{page}.html").read_text(encoding="utf-8"), VIEWS)
     [f.unlink() for f in d.glob("view_*.png")]
     chrome = next(c for c in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if os.path.exists(c))
 
@@ -214,7 +222,7 @@ def shots(page, d):
 
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(draw, enumerate(VIEWS)))
+        list(pool.map(draw, enumerate(views)))
     for k in range(6):
         if not (d / f"view_{k + 1}.png").exists():
             raise SystemExit(f"no picture for view {k + 1}: is the viewer server on localhost:8765 running?")
@@ -245,7 +253,8 @@ def pack(name, photos):
     shutil.rmtree(BLIND / name, ignore_errors=True)
     lay(name, who, worn, flat)
     from PIL import Image
-    look = [Image.open(folder(name, who[0]) / f"view_{k + 1}.png").convert("L").resize((90, 110)).tobytes() for k in range(6)]; V = load(EV / f"verdict_{name}.json")
+    same = ROOT / f"drape/out_{name}/looked"; same.mkdir(parents=True, exist_ok=True); shots(name, same, fixed=True)      # the camera moved is not the garment changed: refused, it got new judges (code review, 2026-12-23)
+    look = [Image.open(same / f"view_{k + 1}.png").convert("L").resize((90, 110)).tobytes() for k in range(6)]; V = load(EV / f"verdict_{name}.json")
     for q in V.get("packs", []):      # a blank added to the page is not a change of the garment (outside review, 2026-12-13)
         mine = [x["ok"] for x in seen if x["pack"] == q["id"]]      # a refusal left unfiled is found here too (outside review, 2026-12-13)
         if (not all(mine) or len(mine) < 2) and sum(abs(a - b) > 5 for v, w in zip(look, q["look"]) for a, b in zip(v, unpack8(w))) < SAME * 6 * 90 * 110:

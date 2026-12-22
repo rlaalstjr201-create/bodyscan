@@ -8,7 +8,7 @@
 (4) an answer about a garment made anew since moves nothing, nor does one to an experiment (pair.make); a garment that did not pass the gate is never kept;
 (5) product_build.bundle holds every file host.sh and the programs it starts need, and is made for no body but a made-up one;
 (6) after a failure in the cloth the file is made anew, but not while the judges' remarks hold up the GPU: then none is left, and the answer says why.
-Run: PYTHONPATH=".pylib;drape;drape/gpu" python drape/test_stages.py [seed]     FAULT=late|look|stay|left|torn|unmended|grey|twice|size|unfiled|halfmade|oldgate|anygarment|unpassed|anybody|unheld plants a fault"""
+Run: PYTHONPATH=".pylib;drape;drape/gpu" python drape/test_stages.py [seed]     FAULT=late|look|stay|left|torn|unmended|grey|twice|oldviews|oldsheet|keptfixed|newfixed|size|unfiled|halfmade|oldgate|anygarment|unpassed|anybody|unheld plants a fault"""
 import sys, os, io, re, json, pathlib, shutil, tempfile, contextlib, zipfile
 import numpy as np
 from PIL import Image
@@ -35,10 +35,16 @@ with tempfile.TemporaryDirectory() as t:
     for k, c in (("f", "red"), ("b", "blue")):
         Image.new("RGB", (9, 9), c).save(t / f"products/{N}/{k}.png")
 
-    def shots(page, d):      # the browser's part: six pictures that follow from the page
+    def shots(page, d, fixed=False):      # the browser's part: six pictures that follow from the page
         if "grey" in (t / f"viewer/{page}.html").read_text():
             [Image.new("RGB", (90, 110), (60, 126, 90) if "green" in (t / f"viewer/{page}.html").read_text() else (200, 60, 60)).save(d / f"view_{k + 1}.png") for k in range(6)]; return
         look = (t / f"viewer/{page}.html").read_text().split("|")[0]; s = np.random.default_rng(abs(hash(look)) % 2 ** 32); [Image.fromarray(s.integers(0, 255, (11, 9, 3), np.uint8)).resize((90, 110), 0).save(d / f"view_{k + 1}.png") for k in range(6)]
+    plain = shots
+
+    def shots(page, d, fixed=False):      # another camera, another picture
+        plain(page, d)
+        for f in d.glob("view_*.png") if fixed else ():
+            Image.fromarray(np.asarray(Image.open(f))[::-1]).save(f)
     g.shots = shots; quiet = contextlib.redirect_stdout(io.StringIO())
     here = lambda: {f: (t / f).read_bytes() for f in pair.files(N) if (t / f).exists()}; lies = lambda to: {f: (t / f"drape/out_{N}/{to}" / f).read_bytes() for f in pair.files(N) if (t / f"drape/out_{N}/{to}" / f).exists()}
 
@@ -76,7 +82,13 @@ with tempfile.TemporaryDirectory() as t:
     if FAULT == "unmended":
         pair.torn = lambda n: t / "nothing" / n if sys._getframe(1).f_code.co_name != "back" else t / "evidence/torn"
     if FAULT == "grey":
-        real_o = Image.open; pair.Image = type("I", (), {"open": lambda p: real_o(p).convert("L") if "views" in str(p) else real_o(p), "new": Image.new})
+        real_o = Image.open; pair.Image = type("I", (), {"open": lambda p: real_o(p).convert("L") if "views" in str(p) or "kept_again" in str(p) else real_o(p), "new": Image.new})
+    if FAULT == "oldviews":      # the kept version's stored pictures are held against new ones
+        pair.again = lambda n: t / f"drape/out_{n}/kept/views"
+    if FAULT == "oldsheet":      # the agent is given the stored pictures
+        pair.sheet = lambda n, old, new, real_s=pair.sheet, **k: real_s(n, t / f"drape/out_{n}/kept/views", new, **k)
+    if FAULT in ("keptfixed", "newfixed"):      # one of the two versions through the fixed camera
+        g.shots = lambda page, d, fixed=False: shots(page, d, page.startswith("_kept") == (FAULT == "keptfixed"))
     if FAULT == "twice":
         pair.lies = lambda n: False
     if FAULT == "size":
@@ -111,7 +123,21 @@ with tempfile.TemporaryDirectory() as t:
             if here() != new or lies("kept") != kept:
                 bad.append(s + "(4) an experiment's answer moved files")
             continue
+        for f in (t / f"drape/out_{N}/kept/views").glob("view_*.png"):      # the kept version was photographed otherwise once
+            Image.fromarray(r.integers(0, 255, (110, 90, 3), np.uint8)).save(f)
+        shutil.copyfile(t / f"drape/out_{N}/kept/viewer/{N}.html", t / "viewer/check.html")
         got = say(pair.compare, N)
+        if list((t / "viewer").glob("_kept_*")):
+            bad.append(s + "(2) the kept version's page is left in viewer/")
+        if got == "ask":      # what the agent sees: both versions through the same camera
+            side = json.loads((g.EV / f"pair_{N}_key.json").read_text())["new"][0]
+            seen = np.asarray(Image.open(g.EV / f"pair/{N}/pair_1.png"))
+            for page, where in ((N, side), ("check", {"left": "right", "right": "left"}[side])):
+                (t / "check").mkdir(exist_ok=True)
+                plain(page, t / "check")
+                half = seen[:, :90] if where == "left" else seen[:, -90:]
+                if (half != np.asarray(Image.open(t / "check/view_1.png"))).any():
+                    bad.append(s + f"(2) the {'new' if page == N else 'kept'} version is not shown as its page looks now")
         if how == "alike":
             if got != "same" or here() != kept or lies("refused") != new or pair.entry(N) != size:
                 bad.append(s + f"(2) pictures alike: {got}, the kept version back: {here() == kept}")

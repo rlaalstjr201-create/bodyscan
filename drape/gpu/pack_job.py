@@ -4,7 +4,8 @@ worn.json and kind (tee, knit): how creased the garment is and how its edges end
 Both are the same pattern: the coarse one (names c_...) is sewn and dressed, the fine one takes its shape over and settles.
 The solver refuses a start with anything touching: left and right panels meet at the centre line, so each side is moved
 out by 2 mm (a panel is moved whole: its shape is untouched); the body's mouth and toes cross themselves, so only the
-body from the knees to the chin goes along (no tee or sweater reaches further).
+body from the knees to the chin goes along (no tee or sweater reaches further). The cut is at 0.92 of the height: on none of the
+26 shop and proxy bodies does the mesh cross itself more often below it than below the 0.912 used before (2026-12-23).
 A sleeve starts off the torso panels: where it lay over them, the torso's side stood between the sleeve's front and back
 and the under-arm seam could only close by crushing it (cloth here cannot pass through cloth). It begins beside them, rolled round the arm (wrap_sleeve.py)."""
 import sys, os, numpy as np
@@ -12,7 +13,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.p
 
 fine, G = np.load(sys.argv[1]), np.load(sys.argv[2]); B = [np.load(p) for p in sys.argv[3].split(";")]; nm = [str(n) for n in G["names"]]; sl = np.array(["sleeve" in n for n in nm])[G["pid"]]
 V = G["V"].copy(); V[:, 0] += np.array([0.002 if n.startswith("left") else -0.002 if n.startswith("right") else 0 for n in nm])[G["pid"]]
-b0, F = B[0]["V"], B[0]["F"]; H = np.ptp(b0[:, 2]); top = 0.912 * H; hand = np.abs(b0[:, 0]) > 0.2; keep = ((b0[:, 2] > 0.279 * H) & (b0[:, 2] < top)) | hand
+b0, F = B[0]["V"], B[0]["F"]; H = np.ptp(b0[:, 2]); top = 0.92 * H; hand = np.abs(b0[:, 0]) > 0.2; keep = ((b0[:, 2] > 0.279 * H) & (b0[:, 2] < top)) | hand
 # The arm as it is while the seams close: with the hand drawn together.
 arm = small_hands(np.stack([b["V"] for b in B]), H)[0]
 for side in ("left", "right"):

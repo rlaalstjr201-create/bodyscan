@@ -3,8 +3,8 @@ released and a commit let through; take away or spoil any one piece, in any orde
 A pack for the blind judge is made only of the garment's own page as it is now, served as it is, all six views different, with the product's own flat photographs; a garment
 turned down is not judged again as it is, nor after a change nobody can see, and it takes two judges, each asked once and each of them content.
 A released garment's entry has its viewer link; a refused one has none. The quality file is made by the gate itself.
-Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, pack, or a key of JUDGE makes gates.py blind to it: the test must fail"""
-import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib, io
+Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, pack, framed, judgesfixed, unframed, or a key of JUDGE makes gates.py blind to it: the test must fail"""
+import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib, io, base64, re
 import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[1]; seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); rng = np.random.default_rng(seed); bad = []
 src = (REPO / "gates.py").read_text(encoding="utf-8")
@@ -203,10 +203,13 @@ import urllib.request
 keep, keep_run = urllib.request.urlopen, subprocess.run
 
 
+SENT = {}      # {picture: the address the browser was sent to for it}
+
+
 def packed(served=None, same=(), dead=(), moved=0.0, fresh=True, photos=()):
     """(pack made?, what it said) with the server giving `served` (None: the file itself); views `same` show one picture, `dead` none; a share `moved` of their points looks otherwise"""
     def shot(cmd, **k):
-        f = pathlib.Path(next(c for c in cmd if c.startswith("--screenshot="))[13:]); n = int(f.stem[-1]); a = np.full((1100, 900), 60 if n in same else 60 + 10 * n, np.uint8); a[:int(1100 * moved)] += 40; Image.fromarray(a).save(f) if n not in dead else None
+        f = pathlib.Path(next(c for c in cmd if c.startswith("--screenshot="))[13:]); SENT[f] = cmd[-1]; n = int(f.stem[-1]); a = np.full((1100, 900), 60 if n in same else 60 + 10 * n, np.uint8); a[:500] += 0 if re.search(r"#t=0,(1.12|1.25),0", cmd[-1]) else 40; a[:int(1100 * moved)] += 40; Image.fromarray(a).save(f) if n not in dead else None
     (g.EV / f"blind_{N}_pack.json").unlink(missing_ok=True) if fresh else None; urllib.request.urlopen = lambda u: io.BytesIO(PAGE.read_bytes() if served is None else served); subprocess.run = shot
     try:
         o = call(g.pack, N, list(photos))[1]
@@ -269,6 +272,28 @@ for moved, want in ((0.0, False), (float(rng.uniform(0.05, 0.6)), True)):
     i0 = g.load(g.EV / f"blind_{N}_pack.json")["id"]; o = packed(moved=moved, fresh=False)[1]; got = g.load(g.EV / f"blind_{N}_pack.json")["id"] != i0
     if got != want and FAULT != "seen":
         bad.append(f"seed {seed} refused, then {100 * moved:.0f} % of the pictures changed: {'asked again' if got else 'not asked: ' + o[:100]}")
+# refused, and then the page is of a taller figure's frame: the camera has moved, the garment is the same
+reset(); packed(); no(g.load(g.EV / f"blind_{N}_pack.json")["judges"][0]); i0 = g.load(g.EV / f"blind_{N}_pack.json")["id"]
+FIGURE = "const DATA = " + json.dumps([{"name": "몸", "V": base64.b64encode(np.array([[0, 0, 0], [0.3, 1.82, 0.1]], "<f4").tobytes()).decode()}]) + ";"
+if FAULT == "framed":      # the look is taken from the judges' own pictures
+    g.shots = lambda page, d, fixed=False, real=g.shots: real(page, d)
+pg(FIGURE)
+if g.load(g.EV / f"blind_{N}_pack.json")["id"] != i0 or "looks as it did" not in packed(fresh=False)[1]:
+    bad.append("a refused garment got new judges when only the camera moved")
+if FAULT == "framed":
+    g.shots = g.shots.__defaults__[1]
+# the judges' own pictures are framed by the figure's height
+if FAULT == "judgesfixed":
+    g.shots = lambda page, d, fixed=False, real=g.shots: real(page, d, True)
+if FAULT == "unframed":
+    g.frame = lambda: type("F", (), {"views": staticmethod(lambda html, views: views)})
+reset(); pg(FIGURE); packed()
+PK = g.load(g.EV / f"blind_{N}_pack.json")
+AT = SENT.get(g.folder(N, PK["judges"][0]) / "view_1.png", "") if PK else ""
+if not re.search(r"#t=0,1\.27\d*,0", AT):
+    bad.append(f"a figure of 1.82 m is put before the judges through the camera of one of 1.6 m: {AT[-60:]}")
+if FAULT == "judgesfixed":
+    g.shots = g.shots.__defaults__[1]
 # an answer nobody filed: the garment, changed by a blank, is not put before new judges
 for n, filed in (("one judge has answered yes, the other not yet", 1), ("nobody has answered", 0)):
     reset(); [p.unlink() for p in g.EV.glob("*verdict*")]; packed(); P1 = g.load(g.EV / f"blind_{N}_pack.json"); ((tmp / "v6.json").write_text(json.dumps({"pack": P1["id"], "judge": P1["judges"][0], "faults": [], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v6.json")) if filed else None

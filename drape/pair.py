@@ -152,6 +152,20 @@ def make(name, old, page):
     v = EV / "pair" / (name + "_views"); v.mkdir(parents=True, exist_ok=True); gates.shots(page, v); sheet(name, old, v, page=page)
 
 
+def again(name):
+    """the kept version's page photographed now: its stored pictures may have been framed otherwise, and an unchanged garment
+    was then no longer the same (code review, 2026-12-23)"""
+    page = ROOT / f"viewer/_kept_{name}.html"
+    out = ROOT / f"drape/out_{name}/kept_again"
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(kept(name) / f"viewer/{name}.html", page)
+    try:
+        gates.shots(page.stem, out)
+    finally:
+        page.unlink()
+    return out
+
+
 def compare(name):
     mend(name); k = kept(name)
     if lies(name):
@@ -161,10 +175,11 @@ def compare(name):
     v = ROOT / f"drape/out_{name}/views"; v.mkdir(parents=True, exist_ok=True); gates.shots(name, v)
     if not (k / "views").exists():
         keep(name, v); print(f"ANSWER {name}: first version, kept"); return "first"
+    old = again(name)
     look = lambda d: [Image.open(d / f"view_{i + 1}.png").convert("RGB") for i in range(6)]
-    if all(a.size == b.size and max(h for _, h in ImageChops.difference(a, b).getextrema()) <= 2 for a, b in zip(look(v), look(k / "views"))):      # nobody can see it: no agent is asked. In colour: red cloth against green of the same grey was "same" (code review, 2026-12-14)
+    if all(a.size == b.size and max(h for _, h in ImageChops.difference(a, b).getextrema()) <= 2 for a, b in zip(look(v), look(old))):      # nobody can see it: no agent is asked. In colour: red cloth against green of the same grey was "same" (code review, 2026-12-14)
         back(name); print(f"ANSWER {name}: same (not one point of the pictures differs by more than 2 of 255): the kept version is back"); gates.release(name); return "same"
-    sheet(name, k / "views", v, garment=gates.sha(gates.garment_files(name))); print(f"next: this brief, word for word, to one opus agent that knows nothing; then python drape/pair.py answer {name} <its answer.json>"); return "ask"
+    sheet(name, old, v, garment=gates.sha(gates.garment_files(name))); print(f"next: this brief, word for word, to one opus agent that knows nothing; then python drape/pair.py answer {name} <its answer.json>"); return "ask"
 
 
 def answer(name, f):

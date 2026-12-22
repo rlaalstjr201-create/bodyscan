@@ -9,7 +9,7 @@ import urllib.request
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 sys.path[:0] = ["."]
-import gates
+import gates      # its frame() is viewer_frame.py: by the figure's height
 
 page = pathlib.Path(f"viewer/_{sys.argv[1]}.html")
 assert page.exists(), f"{page} is not there"
@@ -25,13 +25,13 @@ def served():
 
 name, end = sys.argv[1], time.time() + float(sys.argv[2] if len(sys.argv) > 2 else 100)
 d = pathlib.Path(f"drape/out_exp/look_{name}").resolve()
-for k, (az, el, z, dist) in enumerate(gates.VIEWS):
+for k, (az, el, z, dist) in enumerate(gates.frame().views(page.read_text(encoding="utf-8"), gates.VIEWS)):
     f = d / f"view_{k + 1}.png"
     if f.exists() or time.time() > end - 25:
         continue
     if not served():
         sys.exit("the page is not served on port 8765")
-    url = f"http://localhost:8765/_{name}.html#t=0,{z + 0.08},0&az={az}&el={el}&d={dist}&ui=0"
+    url = f"http://localhost:8765/_{name}.html#t=0,{z},0&az={az}&el={el}&d={dist}&ui=0"
     p = subprocess.Popen([CHROME, "--headless=new", "--use-angle=d3d11", "--ignore-gpu-blocklist", f"--user-data-dir={d / '_one'}",
                           "--window-size=900,1100", "--hide-scrollbars", "--virtual-time-budget=20000", f"--screenshot={f}", url],
                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")

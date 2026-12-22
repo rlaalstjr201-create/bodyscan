@@ -1182,5 +1182,57 @@
    "6": "right",
    "why": "1: left hangs in soft long vertical folds with a clean hem like a mid-weight cotton tee, while right has a sharp triangular dent above the hem and dented, paper-like creases. 2: left has believable gathered folds behind the armpit and down the side, though its lower back corner is a bit crumpled, while right is so smooth there that it looks like moulded plastic. 3: right falls from the shoulder blades in broad calm folds with an even hem, while left is covered in small random crumples like creased paper and has a kinked hem. 4: left has a clean side and back drape with a smooth hem, while right has lumpy blotchy dents behind the arm and a ragged back hem corner. 5: right has irregular folds under the chest and at the sleeve and armpit that read as real cotton, while left is nearly featureless and looks computer-smooth. 6: right has a smooth upper back with a few soft vertical folds and a clean sleeve, while left has many shallow scattered crinkles over the back and sleeve that look like crumpled paper, though its armpit folds are plausible."
   }
+ },
+ {
+  "set": "2152d8b1fd",
+  "when": "2026-12-23 02:52",
+  "name": "m6120599",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "2152d8b1fd",
+   "1": "right",
+   "2": "left",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "left",
+   "why": "1: right has fine irregular creases and sleeves hanging close to lowered arms like worn cotton, though the belly is somewhat over-crumpled; left is smooth as moulded rubber with stiff flared sleeves. 2: left has believable small folds on the back and side and a sleeve that follows the arm, though a hard-cornered flap of cloth under the sleeve looks wrong; right is a smooth, featureless bell shape with a stiff sleeve. 3: left shows vertical folds broken by small creases as in real jersey, though the lower back is too crumpled, like unironed cloth; right has only broad blurred folds and wide stiff sleeves, so it reads as computer-made. 4: right has natural creasing on the back and a hem that hangs close to the body, though there is a small angular flap under the sleeve; left flares out like a stiff cone with almost no cloth detail. 5: right has fine chest and belly wrinkles that bend the light like thin cotton and a sleeve that falls naturally, though there is a black gap at the armpit; left is too smooth and thick, like foam. 6: left has varied folds from the armpit and down the back that look like real worn cotton, though slightly too many small crumples and an odd tucked flap at the armpit; right has only soft uniform folds and looks like thick smooth rubber."
+  }
+ },
+ {
+  "set": "72d09bf846",
+  "when": "2026-12-23 04:21",
+  "name": "m6192530",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "72d09bf846",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "right",
+   "why": "right/left sides with fine creases, level hem, sleeves hanging naturally won; the other smooth, flaring like a tent"
+  }
  }
 ]
