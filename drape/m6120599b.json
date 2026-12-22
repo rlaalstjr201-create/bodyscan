@@ -1,0 +1,869 @@
+{
+ "panels": {
+  "left_btorso": {
+   "translation": [
+    0.0,
+    65.44938547651267,
+    -25.0
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     69.76513101844662
+    ],
+    [
+     8.5,
+     71.96513101844663
+    ],
+    [
+     23.75,
+     66.14019610867919
+    ],
+    [
+     27.75,
+     42.34347905358197
+    ],
+    [
+     27.75,
+     0.0
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ],
+     "label": "left_collar",
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.5623297444545334,
+        -0.14554416915293827
+       ],
+       [
+        0.7677714828998212,
+        -0.17283497204466
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ]
+    },
+    {
+     "endpoints": [
+      3,
+      4
+     ],
+     "label": "left_armhole",
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.2833914034594709,
+        -0.16657524140254026
+       ],
+       [
+        0.959132094348322,
+        -0.24313049685684704
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      4,
+      5
+     ]
+    },
+    {
+     "endpoints": [
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "left_ftorso": {
+   "translation": [
+    0.0,
+    65.44938547651267,
+    30.0
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     27.75,
+     0.0
+    ],
+    [
+     27.75,
+     42.34347983608873
+    ],
+    [
+     23.75,
+     66.14019701943307
+    ],
+    [
+     8.499999999999998,
+     71.9651299734319
+    ],
+    [
+     0.0,
+     63.8651299734319
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ]
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ],
+     "label": "left_armhole",
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.040867905443533414,
+        0.2431304969288558
+       ],
+       [
+        0.7166085777089325,
+        0.16657520946075022
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      3,
+      4
+     ]
+    },
+    {
+     "endpoints": [
+      4,
+      5
+     ],
+     "label": "left_collar",
+     "curvature": {
+      "type": "circle",
+      "params": [
+       8.509876543209874,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "left_sleeve_b": {
+   "translation": [
+    39.425321220173686,
+    117.68793248696623,
+    -12.5
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    -45.487
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -17.2
+    ],
+    [
+     -14.47804651997933,
+     -25.198758555417637
+    ],
+    [
+     -21.0,
+     0.0
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ]
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ],
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.23441224534793836,
+        0.0602245996867036
+       ],
+       [
+        0.687594116392076,
+        0.08085702457502926
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      3,
+      0
+     ]
+    }
+   ],
+   "label": "arm"
+  },
+  "left_sleeve_f": {
+   "translation": [
+    39.425321220173686,
+    117.68793248696623,
+    17.5
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    -45.487
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -21.0,
+     0.0
+    ],
+    [
+     -14.47804651997933,
+     -25.198758555417637
+    ],
+    [
+     0.0,
+     -17.2
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ],
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.31240588360792404,
+        -0.08085702457502926
+       ],
+       [
+        0.7655877546520617,
+        -0.0602245996867036
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ]
+    },
+    {
+     "endpoints": [
+      3,
+      0
+     ]
+    }
+   ],
+   "label": "arm"
+  },
+  "right_btorso": {
+   "translation": [
+    0.0,
+    65.44938547651267,
+    -25.0
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -27.75,
+     0.0
+    ],
+    [
+     -27.75,
+     42.34347905358197
+    ],
+    [
+     -23.75,
+     66.14019610867919
+    ],
+    [
+     -8.5,
+     71.96513101844663
+    ],
+    [
+     0.0,
+     69.76513101844662
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ]
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ],
+     "label": "right_armhole",
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.04086790565167793,
+        -0.24313049685684704
+       ],
+       [
+        0.7166085965405292,
+        -0.16657524140254024
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      3,
+      4
+     ]
+    },
+    {
+     "endpoints": [
+      4,
+      5
+     ],
+     "label": "right_collar",
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.23222851710017864,
+        -0.17283497204466
+       ],
+       [
+        0.43767025554546646,
+        -0.14554416915293827
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "right_ftorso": {
+   "translation": [
+    0.0,
+    65.44938547651267,
+    30.0
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     63.8651299734319
+    ],
+    [
+     -8.499999999999998,
+     71.9651299734319
+    ],
+    [
+     -23.75,
+     66.14019701943307
+    ],
+    [
+     -27.75,
+     42.34347983608873
+    ],
+    [
+     -27.75,
+     0.0
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ],
+     "label": "right_collar",
+     "curvature": {
+      "type": "circle",
+      "params": [
+       8.509876543209874,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ]
+    },
+    {
+     "endpoints": [
+      3,
+      4
+     ],
+     "label": "right_armhole",
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.2833914222910676,
+        0.16657520946075022
+       ],
+       [
+        0.9591320945564666,
+        0.2431304969288558
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      4,
+      5
+     ]
+    },
+    {
+     "endpoints": [
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "right_sleeve_b": {
+   "translation": [
+    -39.425321220173686,
+    117.68793248696623,
+    -12.5
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    45.487
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     21.0,
+     0.0
+    ],
+    [
+     14.47804651997933,
+     -25.198758555417637
+    ],
+    [
+     0.0,
+     -17.2
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ],
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.31240588360792404,
+        0.08085702457502926
+       ],
+       [
+        0.7655877546520617,
+        0.0602245996867036
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ]
+    },
+    {
+     "endpoints": [
+      3,
+      0
+     ]
+    }
+   ],
+   "label": "arm"
+  },
+  "right_sleeve_f": {
+   "translation": [
+    -39.425321220173686,
+    117.68793248696623,
+    17.5
+   ],
+   "rotation": [
+    -0.0,
+    0.0,
+    45.487
+   ],
+   "vertices": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -17.2
+    ],
+    [
+     14.47804651997933,
+     -25.198758555417637
+    ],
+    [
+     21.0,
+     0.0
+    ]
+   ],
+   "edges": [
+    {
+     "endpoints": [
+      0,
+      1
+     ]
+    },
+    {
+     "endpoints": [
+      1,
+      2
+     ]
+    },
+    {
+     "endpoints": [
+      2,
+      3
+     ],
+     "curvature": {
+      "type": "cubic",
+      "params": [
+       [
+        0.23441224534793836,
+        -0.0602245996867036
+       ],
+       [
+        0.687594116392076,
+        -0.08085702457502926
+       ]
+      ]
+     }
+    },
+    {
+     "endpoints": [
+      3,
+      0
+     ]
+    }
+   ],
+   "label": "arm"
+  }
+ },
+ "stitches": [
+  [
+   {
+    "panel": "left_btorso",
+    "edge": 0
+   },
+   {
+    "panel": "right_btorso",
+    "edge": 5
+   }
+  ],
+  [
+   {
+    "panel": "left_btorso",
+    "edge": 2
+   },
+   {
+    "panel": "left_ftorso",
+    "edge": 3
+   }
+  ],
+  [
+   {
+    "panel": "left_btorso",
+    "edge": 3
+   },
+   {
+    "panel": "left_sleeve_b",
+    "edge": 2
+   }
+  ],
+  [
+   {
+    "panel": "left_btorso",
+    "edge": 4
+   },
+   {
+    "panel": "left_ftorso",
+    "edge": 1
+   }
+  ],
+  [
+   {
+    "panel": "left_ftorso",
+    "edge": 2
+   },
+   {
+    "panel": "left_sleeve_f",
+    "edge": 1
+   }
+  ],
+  [
+   {
+    "panel": "left_ftorso",
+    "edge": 5
+   },
+   {
+    "panel": "right_ftorso",
+    "edge": 0
+   }
+  ],
+  [
+   {
+    "panel": "left_sleeve_b",
+    "edge": 1
+   },
+   {
+    "panel": "left_sleeve_f",
+    "edge": 2
+   }
+  ],
+  [
+   {
+    "panel": "left_sleeve_b",
+    "edge": 3
+   },
+   {
+    "panel": "left_sleeve_f",
+    "edge": 0
+   }
+  ],
+  [
+   {
+    "panel": "right_btorso",
+    "edge": 1
+   },
+   {
+    "panel": "right_ftorso",
+    "edge": 4
+   }
+  ],
+  [
+   {
+    "panel": "right_btorso",
+    "edge": 2
+   },
+   {
+    "panel": "right_sleeve_b",
+    "edge": 1
+   }
+  ],
+  [
+   {
+    "panel": "right_btorso",
+    "edge": 3
+   },
+   {
+    "panel": "right_ftorso",
+    "edge": 2
+   }
+  ],
+  [
+   {
+    "panel": "right_ftorso",
+    "edge": 3
+   },
+   {
+    "panel": "right_sleeve_f",
+    "edge": 2
+   }
+  ],
+  [
+   {
+    "panel": "right_sleeve_b",
+    "edge": 0
+   },
+   {
+    "panel": "right_sleeve_f",
+    "edge": 3
+   }
+  ],
+  [
+   {
+    "panel": "right_sleeve_b",
+    "edge": 2
+   },
+   {
+    "panel": "right_sleeve_f",
+    "edge": 1
+   }
+  ]
+ ],
+ "_meta": {
+  "body_params": {
+   "arm_length": 51.594,
+   "arm_pose_angle": 45.487,
+   "armscye_depth": 17.648899999999998,
+   "back_width": 48.7038,
+   "bum_points": 17.6707,
+   "bust": 97.4076,
+   "bust_line": 25.5656,
+   "bust_points": 16.212,
+   "crotch_hip_diff": 7.8731,
+   "head_l": 25.5328,
+   "height": 166.194,
+   "hip_back_width": 55.6788,
+   "hip_inclination": 12.6783,
+   "hips": 104.091,
+   "hips_line": 22.6309,
+   "leg_circ": 60.6592,
+   "neck_w": 17.772,
+   "shoulder_incl": 20.905,
+   "shoulder_w": 47.5,
+   "underbust": 80.7483,
+   "vert_bust_line": 20.7686,
+   "waist": 80.3442,
+   "waist_back_width": 37.7747,
+   "waist_line": 35.7549,
+   "waist_over_bust_line": 39.9902,
+   "wrist": 15.8636,
+   "_waist_level": 104.90629999999999,
+   "_leg_length": 82.27539999999999,
+   "_base_sleeve_balance": 45.5,
+   "_bust_line": 22.367600000000003,
+   "_hip_inclination": 6.33915,
+   "_shoulder_incl": 20.905,
+   "_armscye_depth": 20.148899999999998
+  }
+ }
+}

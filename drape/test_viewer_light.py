@@ -24,7 +24,7 @@ FAULTS = (("clamp(SEEN, 0.0, 1.0)", "1.0"), ("reflectedLight.indirectDiffuse *= 
           (f"top > {vl.KNEE}", "top > 0.3"), ("exp(-(", "exp((("), (" / top;", ";"), ("float top", "flot top"))
 WIRES = (("vSky = sky; vSent = SENT * MOST;", 1), ("MOST: d.most.toFixed(6)", 2), ("(SKY, GROUND, ROUND)", 1), ("m is meshes[0])", 1), ("] = packed(x)", 1),
          ('g.setAttribute(["sentOut", "sentIn"][k], new THREE.BufferAttribute(dec(side, Uint16Array), 3, true))', 1),
-         ("attribute vec3 SENT; varying vec3 vSent;", 1), ('mean_colour(m["col"], m.get("uv"), texture_of(m))', 1))      # text, and how often it is there
+         ("attribute vec3 SENT; varying vec3 vSent;", 1), ('n_, m["own"] if "own" in m else mean_colour(m["col"], m.get("uv"), texture_of(m))', 1))      # text, and how often it is there
 MARKS = ("HEMILIGHT", "LAMPSJSON", "BOUNCEGLSL", "PRESSGLSL")
 
 

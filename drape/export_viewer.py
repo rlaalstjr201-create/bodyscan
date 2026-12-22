@@ -9,6 +9,7 @@ import sys, os, json, base64
 import numpy as np
 import trimesh
 sys.path.insert(0, "drape")
+import viewer_body
 
 out, body_p = sys.argv[1], sys.argv[2]
 rest = sys.argv[3:]
@@ -170,8 +171,7 @@ def loop_subdivide(V, F, inv, attrs):
 
 
 B = np.load(body_p); body = trimesh.Trimesh(B["V"], B["F"], process=False)
-meshes = [dict(name="몸", V=to3(B["V"]), F=B["F"].astype(np.uint32),
-               col=col8(np.tile(srgb(np.array([0.40, 0.29, 0.245])), (len(B["V"]), 1))), ease=None)]
+meshes = [viewer_body.body_mesh(B, to3, lambda c: col8(srgb(c)))]
 
 def relax_seams(V, F, UV, sew, inv, band=0.04, its=40):
     """the sim joins panels with sewing springs only: nothing resists bending ACROSS a seam, so seams hinge into sharp
@@ -264,7 +264,7 @@ for g in rest:
     meshes.append(dict(name=name, V=to3(V), F=F.astype(np.uint32), col=col8(col), ease=col8(ease_col(d_cm)),
                        tex=tex, uv=uv, relief=relief_, light=light_, ink=ink_, N=None if Nw is None else to3(Nw)))
 # centre: the body's middle (in plan) on the turning axis, the lowest point (sole or foot) on the floor
-bv = meshes[0]["V"]; c = np.array([(bv[:, 0].min() + bv[:, 0].max()) / 2, min(m["V"][:, 1].min() for m in meshes),
+bv = to3(B["V"]); c = np.array([(bv[:, 0].min() + bv[:, 0].max()) / 2, min(m["V"][:, 1].min() for m in meshes),
                                    (bv[:, 2].min() + bv[:, 2].max()) / 2], np.float32)
 for m in meshes:
     m["V"] = m["V"] - c
@@ -283,7 +283,7 @@ def texture_of(m):
     from io import BytesIO; from PIL import Image
     return np.asarray(Image.open(BytesIO(base64.b64decode(m["tex"].split(",", 1)[1]))).convert("RGB"))
 _n = [m["N"] if m.get("N") is not None else trimesh.Trimesh(m["V"], m["F"], process=False).vertex_normals for m in meshes]
-for m, x in zip(meshes, sent([(m["V"], m["F"], n_, mean_colour(m["col"], m.get("uv"), texture_of(m)), m is meshes[0]) for m, n_ in zip(meshes, _n)], LAMPS, (SKY, GROUND, ROUND))):
+for m, x in zip(meshes, sent([(m["V"], m["F"], n_, m["own"] if "own" in m else mean_colour(m["col"], m.get("uv"), texture_of(m)), m is meshes[0]) for m, n_ in zip(meshes, _n)], LAMPS, (SKY, GROUND, ROUND))):
     m["sent"] = packed(x)
 data = [dict(name=m["name"], sky=b64(m["sky"]), sent=[b64(x) for x in m["sent"][:2]], most=m["sent"][2], V=b64(m["V"]), F=b64(m["F"]), col=b64(m["col"]),
              ease=b64(m["ease"]) if m["ease"] is not None else None, tex=m.get("tex"), relief=m.get("relief"), light=m.get("light"), ink=m.get("ink"),
@@ -311,14 +311,15 @@ const dec = (s, T) => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0))
 const r = new THREE.WebGLRenderer({antialias: true}); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight);
 r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9e9e7);
-const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 50); cam.position.set(0, 0.95, 4.2);
-const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, 0.85, 0); ctl.enableDamping = true;
+// a shop's photograph is taken from far off with a long lens: 3 times as far, a third of the view (at 1.5 m and 30 deg the hem bowed and the hands grew). d stays the distance at 30 deg
+const FAR = 3, cam = new THREE.PerspectiveCamera(10.2, innerWidth / innerHeight, 0.5, 50); cam.position.set(0, 0.95, 4.2 * FAR);
+const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, 0.85, 0); ctl.enableDamping = true; ctl.minDistance = 0.3;
 // a fixed view from the address, for checking close-ups: #t=x,y,z&az=deg&el=deg&d=metres (az 0 = front, 90 = wearer's left)
 { const q = new URLSearchParams(location.hash.slice(1));
   if (q.get("ui") === "0") for (const i of ["ui", "hint"]) document.getElementById(i).style.display = "none";   // sheet.html
   if (q.has("t")) { const [x, y, z] = q.get("t").split(",").map(Number); ctl.target.set(x, y, z); }
   if (q.has("d") || q.has("az") || q.has("el")) {
-    const az = (+q.get("az") || 0) * Math.PI / 180, el = (+q.get("el") || 0) * Math.PI / 180, d = +q.get("d") || 4.2;
+    const az = (+q.get("az") || 0) * Math.PI / 180, el = (+q.get("el") || 0) * Math.PI / 180, d = (+q.get("d") || 4.2) * FAR;
     cam.position.set(ctl.target.x + d * Math.cos(el) * Math.sin(az), ctl.target.y + d * Math.sin(el), ctl.target.z + d * Math.cos(el) * Math.cos(az)); } }
 ctl.update();
 // set so that cloth facing forward is as bright as in the product's photo (light in all: 3.1 of pi), from behind 0.9 of it, from the sides 0.75: until
@@ -402,7 +403,9 @@ for (const el of document.querySelectorAll("input[name=m]")) el.onchange = () =>
   }
 };
 addEventListener("resize", () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
-(function loop() { requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
+(function loop() { requestAnimationFrame(loop); ctl.update();
+  // drawn from a seventh of the way to the figure on: from 0.05 m on, skin came through trousers 0.3 mm off it (code review, 2026-12-22)
+  cam.near = cam.position.distanceTo(ctl.target) / 7; cam.updateProjectionMatrix(); r.render(scene, cam); })();
 </script></body></html>"""
 html = page(html).replace("DATAJSON", json.dumps(data)).replace("LEGEND", legend + " cm 이상")
 name_ = os.path.splitext(os.path.basename(out))[0]

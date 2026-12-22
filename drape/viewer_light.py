@@ -2,8 +2,9 @@
 Without them a white tee's armpit was a black patch and a third of its front was burnt out to plain white (four blind judges, 2026-12-21)."""
 
 # x, y, z, power, breadth of each lamp, and the even light from all round
+# (moved to the front for a day, 2026-12-22: a tee's folds were then half as strong as in its worn photo; with these they are as strong, exp/foldmap.py)
 LAMPS = [[2.6, 3.0, 2.4, 3.4, 0.9], [-2.6, 3.0, -2.4, 3.4, 0.9], [-1.8, 1.8, 3.0, 1.0, 0.9], [1.8, 1.8, -3.0, 1.0, 0.9]]
-SKY, GROUND, ROUND = 1.0, 0.6038, 0.6      # the light from above and from below (linear), and its power
+SKY, GROUND, ROUND = 1.0, 0.6038, 0.8      # the light from above and from below (linear), and its power
 KNEE = 0.6      # brighter than this is pressed together towards 1, so that no fold in the light is lost
 
 

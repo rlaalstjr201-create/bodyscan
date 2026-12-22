@@ -61,7 +61,7 @@ def kaggle(*args):
 
 
 def user():
-    code, out = kaggle("kernels", "list", "--mine", "--csv", "--page-size", "1")
+    code, out = kaggle("kernels", "list", "--mine", "--csv", "--page-size", "20")      # the newest may come back without a name while it waits (2026-12-22)
     rows = [r for r in out.splitlines()[1:] if "/" in r]
     assert code == 0 and rows, f"Kaggle did not answer: {out[-300:]}"
     return rows[0].split("/")[0]

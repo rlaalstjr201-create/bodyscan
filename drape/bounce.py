@@ -159,12 +159,12 @@ def evened(V, F, N, x):
 
 
 def sent(meshes, lamps, round_, n=192):
-    """meshes: [(V, F, N, colour (3,) linear, a closed body?), ...] in metres. round_: the light from above, from below, its power"""
+    """meshes: [(V, F, N, colour linear, one (3,) or each point's (n, 3), a closed body?), ...] in metres. round_: the light from above, from below, its power"""
     starts = np.cumsum([0] + [len(m[0]) for m in meshes])
     P, N = (np.vstack([np.asarray(m[k], float) for m in meshes]) for k in (0, 2))
     N = np.nan_to_num(N)      # one normal that is no number made the whole page's light none (code review, 2026-12-22)
     N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
-    colour = np.vstack([np.tile(np.asarray(m[3], float), (len(m[0]), 1)) for m in meshes])
+    colour = np.vstack([np.broadcast_to(np.asarray(m[3], float), (len(m[0]), 3)) for m in meshes])
     parts = [samples(np.asarray(m[0], float), np.asarray(m[1], int), CELL * 0.8) for m in meshes]
     S, owner = np.vstack([p[0] for p in parts]), np.concatenate([p[1] + a for p, a in zip(parts, starts)])
     if not len(S):      # no surface anywhere

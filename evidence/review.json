@@ -1,91 +1,85 @@
 {
- "code": "6f4a189c15fd1d2a",
+ "code": "da84909d99cbfd92",
  "reviewers": [
-  "opus E (light on the real pages)",
-  "opus F (tests, inputs, page)"
+  "viewer adversary (opus)",
+  "experiment tools adversary (opus)"
  ],
  "findings": [
   {
-   "title": "the inside of the cloth drawn with the outer side's sky",
-   "proved_by": "opus E (light on the real pages)",
+   "title": "trousers darkened the light the skin sends to the tee: one mean colour for both",
+   "proved_by": "bounce_cmp.py: a third of the points under 0.7 of their red light; after: difference 0.0",
    "fixed": true
   },
   {
-   "title": "a guessed bounce 1.2 to 1.3 times too bright in half-open folds, none in narrow gaps",
-   "proved_by": "opus E (light on the real pages)",
+   "title": "skin through the trousers at the new camera distance",
+   "proved_by": "count.py: 20 points, old camera 0; after: 0",
    "fixed": true
   },
   {
-   "title": "light evened round the free edge of hem, cuff and neck",
-   "proved_by": "opus E (light on the real pages)",
+   "title": "the new background alone passed the 'looks as it did' guard",
+   "proved_by": "stored packs with 233 made 250: 19370 points over the limit of 119; background is #e9e9e7 again",
    "fixed": true
   },
   {
-   "title": "lamps hidden by a face's own shallow hollows (mostly: in a face's hollows the lamps still come out about 20 % low, for the bounce on skin only)",
-   "proved_by": "opus E (light on the real pages)",
+   "title": "test_viewer_body.py missed four mistakes",
+   "proved_by": "mut.py: exit 0 for four altered copies; after: 9 planted faults caught",
    "fixed": true
   },
   {
-   "title": "looks through the skin met the body's black inside",
-   "proved_by": "opus E (light on the real pages)",
+   "title": "foldmap.py left out the photo's deepest folds as print",
+   "proved_by": "drop.py: 22 plain squares dropped; after: 0",
    "fixed": true
   },
   {
-   "title": "tests passed 13 faults planted in the shader text",
-   "proved_by": "opus F (tests, inputs, page)",
+   "title": "foldmap.py counted print as folds",
+   "proved_by": "fm.py: flat cloth 3.09; after: 0.00",
    "fixed": true
   },
   {
-   "title": "tests missed faults in lit, sent, evened, samples and in the page's wiring",
-   "proved_by": "opus F (tests, inputs, page)",
+   "title": "run.py lost earlier results of the same name, also of a run still going",
+   "proved_by": "t1.py, t3.py; after: refused (claimtest.py)",
    "fixed": true
   },
   {
-   "title": "a mesh without faces stopped the export, a NaN normal made the light none",
-   "proved_by": "opus F (tests, inputs, page)",
+   "title": "run.py waited for ever and left the dataset",
+   "proved_by": "t2.py: 11 h, no delete; after: 10 minutes, deleted",
    "fixed": true
   },
   {
-   "title": "mean_colour's column untested, packed stopped on an empty mesh",
-   "proved_by": "opus F (tests, inputs, page)",
+   "title": "crumple.sh lost finished results at the time limit",
+   "proved_by": "killed after two results: only log.txt came down; after: results there",
    "fixed": true
   },
   {
-   "title": "부풀려 찍은 옷의 옆선 라벨",
-   "proved_by": "opus B cornerlabel",
-   "fixed": false,
-   "limit": "입체로 찍은 옷에서 옆선 가까이 있는 라벨은 바르게 그려져도 사진에서 일부만 읽혀 옷이 멈춘다"
+   "title": "shoot.py counted pictures of an error page",
+   "proved_by": "nosuch: 6 of 6; after: refused, a view is dropped when the page is not served",
+   "fixed": true
   },
   {
-   "title": "프린트 옆 가는 주름",
-   "proved_by": "opus B folds2.py",
-   "fixed": false,
-   "limit": "사진의 프린트에서 1.5 cm 안에 가는 주름이 있으면 프린트와 붙어 읽혀 바른 옷도 멈춘다"
+   "title": "trousers through the tee at the hips",
+   "proved_by": "ray.py: 29 rays; after: 0 of 5940",
+   "fixed": true
   },
   {
-   "title": "옷과 색이 비슷한 굵은 글자와 색판",
-   "proved_by": "opus B paint.py varsity, panel",
-   "fixed": false,
-   "limit": "옷과 색이 비슷한 굵은 글자나 색판은 온전히 그려져도 프린트 검사가 사진에서 다르게 읽어 옷이 멈춘다"
+   "title": "run.py: two files of one name, an empty name",
+   "proved_by": "t2.py; after: both refused",
+   "fixed": true
   },
   {
-   "title": "큰 칸이 가득한 배너",
-   "proved_by": "opus A spacing.py",
-   "fixed": false,
-   "limit": "상세 이미지의 절반이 넘는 배너에 폭의 0.2보다 높은 칸이 가득하면 옷 사진을 찾지 못하고 멈춘다"
+   "title": "no test notices if the body's own colours are no longer handed to the bounced light",
+   "proved_by": "wire reverted: test_viewer_light.py exit 0; after: the wire is in WIRES, exit 1",
+   "fixed": true
   },
   {
-   "title": "옅은 띠와 아주 옅은 색판",
-   "proved_by": "opus B folds2.py",
-   "fixed": false,
-   "limit": "높이 3 cm가 안 되는 옅은 띠나 색 차이 20 아래의 색판은 옷에서 빠져도 프린트 검사를 통과한다"
+   "title": "d below 0.3 in the page's address is not honoured",
+   "proved_by": "d=0.2 drawn 1.25 times d=0.4, not 2; after: near plane follows the distance, nearest d 0.1",
+   "fixed": true
   },
   {
-   "title": "짙은 주름 속 막대 프린트",
-   "proved_by": "test_prints.py seeds 4, 5",
-   "fixed": false,
-   "limit": "짙은 주름 속에 있는 옷과 같은 색 계열의 가는 막대 프린트는 놓칠 수 있다"
+   "title": "run.py stopped by hand freed the name while Kaggle may still run it",
+   "proved_by": "t4.py case 6; after: claimtest2.py, the name is kept until the run is seen to end",
+   "fixed": true
   }
  ],
- "when": "2026-12-22 01:25"
+ "when": "2026-12-22 21:33"
 }
