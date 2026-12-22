@@ -1,85 +1,55 @@
 {
- "code": "da84909d99cbfd92",
+ "code": "1cc7a3d6b5d2de9a",
  "reviewers": [
-  "viewer adversary (opus)",
-  "experiment tools adversary (opus)"
+  "body maker adversary (opus)",
+  "pose maker adversary (opus)"
  ],
  "findings": [
   {
-   "title": "trousers darkened the light the skin sends to the tee: one mean colour for both",
-   "proved_by": "bounce_cmp.py: a third of the points under 0.7 of their red light; after: difference 0.0",
+   "title": "the posed body is taller and heavier than asked",
+   "proved_by": "182 cm 64 kg man: off by 0.66 cm and 0.9 kg; after: 182.01 cm 64.06 kg",
    "fixed": true
   },
   {
-   "title": "skin through the trousers at the new camera distance",
-   "proved_by": "count.py: 20 points, old camera 0; after: 0",
+   "title": "test_model_body.py never ran main() or read its files",
+   "proved_by": "planted faults unseen; after: 11 caught, seeds 0 and 1",
    "fixed": true
   },
   {
-   "title": "the new background alone passed the 'looks as it did' guard",
-   "proved_by": "stored packs with 233 made 250: 19370 points over the limit of 119; background is #e9e9e7 again",
+   "title": "nan was written as a body",
+   "proved_by": "nan 64 man wrote files; after: refused, no folder",
    "fixed": true
   },
   {
-   "title": "test_viewer_body.py missed four mistakes",
-   "proved_by": "mut.py: exit 0 for four altered copies; after: 9 planted faults caught",
+   "title": "people Anny has were refused (slim men, then heavy people)",
+   "proved_by": "180 57 man, 170 77 woman refused; after: both made, 170 cm to 95 kg woman and 117 kg man",
    "fixed": true
   },
   {
-   "title": "foldmap.py left out the photo's deepest folds as print",
-   "proved_by": "drop.py: 22 plain squares dropped; after: 0",
+   "title": "hands 2 cm in the thighs with the arms down",
+   "proved_by": "wind.py: 210 points inside; after: 0",
    "fixed": true
   },
   {
-   "title": "foldmap.py counted print as folds",
-   "proved_by": "fm.py: flat cloth 3.09; after: 0.00",
+   "title": "a scanned or re-posed body was silently replaced",
+   "proved_by": "model160a made again; after: refused, 15.4 cm off",
    "fixed": true
   },
   {
-   "title": "run.py lost earlier results of the same name, also of a run still going",
-   "proved_by": "t1.py, t3.py; after: refused (claimtest.py)",
+   "title": "test_pose_set.py missed seven faults",
+   "proved_by": "mut.py; after: all caught",
    "fixed": true
   },
   {
-   "title": "run.py waited for ever and left the dataset",
-   "proved_by": "t2.py: 11 h, no delete; after: 10 minutes, deleted",
+   "title": "the 8 mm between arm and body was measured point to point",
+   "proved_by": "where.py: 4.0 mm; after: 12.5, 8.9, 9.9 mm on three bodies",
    "fixed": true
   },
   {
-   "title": "crumple.sh lost finished results at the time limit",
-   "proved_by": "killed after two results: only log.txt came down; after: results there",
-   "fixed": true
-  },
-  {
-   "title": "shoot.py counted pictures of an error page",
-   "proved_by": "nosuch: 6 of 6; after: refused, a view is dropped when the page is not served",
-   "fixed": true
-  },
-  {
-   "title": "trousers through the tee at the hips",
-   "proved_by": "ray.py: 29 rays; after: 0 of 5940",
-   "fixed": true
-  },
-  {
-   "title": "run.py: two files of one name, an empty name",
-   "proved_by": "t2.py; after: both refused",
-   "fixed": true
-  },
-  {
-   "title": "no test notices if the body's own colours are no longer handed to the bounced light",
-   "proved_by": "wire reverted: test_viewer_light.py exit 0; after: the wire is in WIRES, exit 1",
-   "fixed": true
-  },
-  {
-   "title": "d below 0.3 in the page's address is not honoured",
-   "proved_by": "d=0.2 drawn 1.25 times d=0.4, not 2; after: near plane follows the distance, nearest d 0.1",
-   "fixed": true
-  },
-  {
-   "title": "run.py stopped by hand freed the name while Kaggle may still run it",
-   "proved_by": "t4.py case 6; after: claimtest2.py, the name is kept until the run is seen to end",
+   "title": "the test missed the roll not reaching main()'s files and ROOM gone",
+   "proved_by": "mut2.py: both UNSEEN; after: both caught",
    "fixed": true
   }
  ],
- "when": "2026-12-22 21:33"
+ "when": "2026-12-22 22:31"
 }

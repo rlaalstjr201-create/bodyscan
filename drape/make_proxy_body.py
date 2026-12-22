@@ -1,7 +1,8 @@
 """Stand-in body for the model in a product photo: an Anny body of a given height and bust, no video needed.
 The shop gives only the model's height; the bust is an assumption (written to proxy.json so it stays visible).
 Height phenotype is solved for the height, weight phenotype for the bust; everything else is Anny's middle.
-Usage: python drape/make_proxy_body.py <any fitted run dir (for F, lab)> <out_run_dir> <height_cm> <bust_cm>
+Usage: python drape/make_proxy_body.py <any fitted run dir (for F, lab)> <out_run_dir> <height_cm> <bust_cm> man|woman
+By height and weight, which is what a shop writes: model_body.py.
 Writes <out_run_dir>/fitted.npz (V, F, lab), fit_params2.json (phenotypes; lets pose_body.py lower the arms), proxy.json.
 """
 import sys, os, json
@@ -9,12 +10,13 @@ import numpy as np, torch, anny
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
 import garment_fit as GF
+from model_body import GENDER
 
-ref, out, H, BUST = sys.argv[1], sys.argv[2], float(sys.argv[3]) / 100, float(sys.argv[4]) / 100
+ref, out, H, BUST, SEX = sys.argv[1], sys.argv[2], float(sys.argv[3]) / 100, float(sys.argv[4]) / 100, sys.argv[5]      # asked for: it was the woman for everyone (2026-12-22)
 d = np.load(os.path.join(ref, "fitted.npz")); F, lab = d["F"], d["lab"]
 model = anny.Anny(local_changes="default", phenotypes="all").to(dtype=torch.float32)
 bones = list(model.bone_labels); phl = list(model.phenotype_labels); lcl = list(model.local_change_labels)
-PH = {"gender": 1.0, "african": 1 / 3, "asian": 1 / 3, "caucasian": 1 / 3, "age": 2 / 3, "cupsize": 0.5, "firmness": 0.5,
+PH = {"gender": GENDER[SEX], "african": 1 / 3, "asian": 1 / 3, "caucasian": 1 / 3, "age": 2 / 3, "cupsize": 0.5, "firmness": 0.5,
       "muscle": 0.5, "proportions": 0.5, "weight": 0.5, "height": 0.5}
 
 
