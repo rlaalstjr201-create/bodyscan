@@ -1,5 +1,6 @@
 """Panels + body poses -> one small file for the GPU host.
-python drape/gpu/pack_job.py <box_mesh.npz> <coarse box_mesh.npz> <pose;pose;pose fitted.npz> <job.npz>
+python drape/gpu/pack_job.py <box_mesh.npz> <coarse box_mesh.npz> <pose;pose;pose fitted.npz> <job.npz> [<worn.json> <kind>]
+worn.json and kind (tee, knit): how creased the garment is and how its edges end (creased.py).
 Both are the same pattern: the coarse one (names c_...) is sewn and dressed, the fine one takes its shape over and settles.
 The solver refuses a start with anything touching: left and right panels meet at the centre line, so each side is moved
 out by 2 mm (a panel is moved whole: its shape is untouched); the body's mouth and toes cross themselves, so only the
@@ -7,7 +8,7 @@ body from the knees to the chin goes along (no tee or sweater reaches further).
 A sleeve starts off the torso panels: where it lay over them, the torso's side stood between the sleeve's front and back
 and the under-arm seam could only close by crushing it (cloth here cannot pass through cloth). It begins beside them, rolled round the arm (wrap_sleeve.py)."""
 import sys, os, numpy as np
-sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]; from garment_steps import stamp, mesh_stamp, small_hands; import wrap_sleeve, gate_stamp
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]; from garment_steps import stamp, mesh_stamp, small_hands; import wrap_sleeve, gate_stamp, creased
 
 fine, G = np.load(sys.argv[1]), np.load(sys.argv[2]); B = [np.load(p) for p in sys.argv[3].split(";")]; nm = [str(n) for n in G["names"]]; sl = np.array(["sleeve" in n for n in nm])[G["pid"]]
 V = G["V"].copy(); V[:, 0] += np.array([0.002 if n.startswith("left") else -0.002 if n.startswith("right") else 0 for n in nm])[G["pid"]]
@@ -36,4 +37,5 @@ def panels(G, V, pre):
 fn = [str(n) for n in fine["names"]]; assert sorted(fn) == sorted(nm), "the two meshes are not of the same pattern"
 for i in range(len(nm)):                              # the same pattern: every panel's box in the flat is the same
     a, b = fine["UV"][fine["pid"] == fn.index(nm[i])], G["UV"][G["pid"] == i]; assert np.abs(np.r_[a.min(0) - b.min(0), a.max(0) - b.max(0)]).max() < 0.002, "the two meshes are not of the same pattern: " + nm[i]
-np.savez_compressed(sys.argv[4], **panels(fine, fine["V"], ""), **panels(G, V, "c_"), body=np.stack([b["V"][u] for b in B]), BF=F, body_idx=u, mesh=mesh_stamp(fine), worn_on=stamp(B[-1]["V"][u]), height=H, geometry=gate_stamp.stamp())
+told = creased.asked(sys.argv[5], sys.argv[6]) if len(sys.argv) > 6 else {}
+np.savez_compressed(sys.argv[4], **told, **panels(fine, fine["V"], ""), **panels(G, V, "c_"), body=np.stack([b["V"][u] for b in B]), BF=F, body_idx=u, mesh=mesh_stamp(fine), worn_on=stamp(B[-1]["V"][u]), height=H, geometry=gate_stamp.stamp())

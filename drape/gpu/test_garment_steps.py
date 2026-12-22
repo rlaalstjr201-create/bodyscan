@@ -16,10 +16,11 @@ sleeve panels a side; random size, mesh, tilt of the body) and a made-up body:
       above the arm, every point of the arm inside it with room, nothing touching. (Started flat before and behind the arm, the arm hole's seam
       drew the sleeve down before its upper seam had closed, and that closed below the arm: 2026-12-15)
   (10) sway: begins and ends in the last pose, gets as far back as it was told, up and down alike, and never moves more than a tenth of its way in a step
+  (13) pack_job: the job carries the share of creases the product's worn.json gives, and none when it gives none (FAULT=creases)
   (12) caught: a seam with a stick between its two sides is named, exactly at those points; one that closes beside the stick is not.
       untangle gives up when its time is over
 Run: PYTHONPATH=".pylib;drape" python drape/gpu/test_garment_steps.py [seed]     FAULT=winding|refine|untangle|near|sleeve|hands|caught|hang|unseen|grain|rib|pose|inward|grow|thumb|both|cpu|stay|pushed|wall|open plants a fault"""
-import sys, os, subprocess, tempfile
+import sys, os, json, subprocess, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import garment_steps as gs, quality_gate as q
@@ -78,10 +79,21 @@ for case in range(6):
     if FAULT == "open":      # the arm's height read wrong by 6 cm
         src = open(pack, encoding="utf-8").read(); old = src.replace('for b in B]), H)[0]', 'for b in B]), H)[0] - [0, 0, 0.06]'); assert old != src; pack = tmp + "/pack.py"
         open(pack, "w", encoding="utf-8").write(old.replace("os.path.abspath(__file__)", repr(HERE + "/pack_job.py")))
-    p = subprocess.run([sys.executable, "-W", "ignore", pack, tmp + "/f.npz", tmp + "/c.npz", f"{tmp}/b.npz;{tmp}/b2.npz", tmp + "/j.npz"], capture_output=True, text=True)
+    kind = ["tee", "knit"][case % 2]
+    creases = [None, round(float(r.uniform(0, 1)), 2), "none", 0.0][case % 4]      # the product's worn.json: without the share, with it, not there
+    if creases != "none":
+        with open(tmp + "/worn.json", "w", encoding="utf-8") as h:
+            json.dump({"worn": []} if creases is None else {"worn": [], "creases": creases}, h)
+    p = subprocess.run([sys.executable, "-W", "ignore", pack, tmp + "/f.npz", tmp + "/c.npz", f"{tmp}/b.npz;{tmp}/b2.npz", tmp + "/j.npz", tmp + "/worn.json", kind], capture_output=True, text=True)
     if p.returncode:
         bad.append(f"(4) {tag}: pack_job stopped: {p.stderr.strip().splitlines()[-1][:150]}"); continue
     J = dict(np.load(tmp + "/j.npz"))
+    if FAULT == "creases":
+        J.pop("memory", None)
+    if ("memory" in J) != isinstance(creases, float) or isinstance(creases, float) and float(J["memory"]) != creases:
+        bad.append(f"{tag}: the job does not carry the worn photo's creases {creases}")
+    if (float(J["hem"]) if "hem" in J else None) != (0.0 if kind == "knit" else None):
+        bad.append(f"{tag}: a {kind}'s hem is {J.get('hem')} deep")
     # (7)
     if FAULT == "pose":
         J["body"] = J["body"][::-1]

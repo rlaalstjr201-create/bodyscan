@@ -1,7 +1,7 @@
 """One command from a product's photos to its garment on the body: stage 1 (pattern and mesh), the cloth on Kaggle's GPU,
 stage 3 (looks, checks, viewer). Several garments share one GPU run, as a machine's start is paid once.
 
-  python drape/make_garment.py products/m<id>:<size> [products/m<id>:<size> ...] [--body runs/model176a_s] [--minutes 30]
+  python drape/make_garment.py products/m<id>:<size> [products/m<id>:<size> ...] [--body runs/model176a_s] [--minutes <limit>]
 
 A garment stops where its own report says to (status not "waiting for the GPU" after stage 1); the others go on.
 When today's Kaggle share is too small (kaggle_run exit 3) nothing is computed: the jobs are ready for Colab (HARNESS.md).
@@ -75,6 +75,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("items", nargs="+", help="products/m<id>:<size>")
     ap.add_argument("--body", default="runs/model176a_s")
-    ap.add_argument("--minutes", type=float, default=30)
+    ap.add_argument("--minutes", type=float, default=0, help="when Kaggle stops the run; 0: by the number of garments")
     a = ap.parse_args()
     sys.exit(main([tuple(i.rsplit(":", 1)) for i in a.items], a.body, a.minutes))

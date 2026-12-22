@@ -1,4 +1,4 @@
-"""The cloth solver with one change: a cloth's own (unstretched) shape is its pattern. Run once on the GPU host:
+"""The cloth solver with two changes: a cloth's own (unstretched) shape is its pattern, and it can remember folds (at PATCH). Run once on the GPU host:
   python3 build_solver.py <folder of the unpacked release>      about 10 minutes
 
 The release (st-tech/ppf-contact-solver 2026-12-11-12-23, Apache-2.0) takes a triangle's rest shape from where the cloth
@@ -9,6 +9,8 @@ started flat, where the two are the same). A welded garment has no flat position
 shape must come from each triangle's UV. Only the Rust driver is rebuilt; the release's own CUDA library is kept."""
 import hashlib, os, pathlib, subprocess, sys
 TAG, COMMIT = "2026-12-11-12-23", "8ad5e9a338f6a046459f49a808e83a38d6ff48b7"
+_REST = "hinge_rest_angle([hinge[0], hinge[1], hinge[2], hinge[3]], bend_rest_v)\n            } else {"
+_MASK = "    let bend_mask = &mesh.bend_rest_vertex_mask;\n"
 PATCH = {
     "crates/ppf-cts-solver/src/builder.rs": [("""            let uv_dir = uv_e0 / lu0;
 """, """            let uv_e1 = (uv_i.column(2) - uv_i.column(0)).map(f32::from);
@@ -16,6 +18,12 @@ PATCH = {
                 return (Matrix2::<f32>::new(uv_e0[0], uv_e1[0], uv_e0[1], uv_e1[1]), true);
             }
             let uv_dir = uv_e0 / lu0;
+"""),
+        # a fold line given a reference shape is unbent at a share of its angle there (held within 1.6 rad): creased cloth, ppf_crumple.py.
+        # The share is read from a file, 1 without it; cloth without a reference shape is not touched
+        (_REST, _REST.replace("bend_rest_v)", "bend_rest_v).clamp(-1.6, 1.6)\n                    * bend_memory")),
+        (_MASK, _MASK + """    let bend_memory: f32 = std::fs::read_to_string("/content/bend_memory.txt")
+        .map_or(1.0, |s| s.trim().parse().unwrap());
 """)],
     "crates/ppf-cts-solver/src/main.rs": [("""        let face_area = triutils::face_areas(&mesh.vertex, &mesh.mesh.mesh.face);
 """, """        let mut face_area = triutils::face_areas(&mesh.vertex, &mesh.mesh.mesh.face);

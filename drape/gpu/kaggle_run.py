@@ -5,7 +5,7 @@ T4 with a time limit, the jobs one after another after one setup, the output dow
 The week's hours are shared out by gpu_budget.py: jobs that do not fit what is left of today's share are not started
 and go to Colab (exit 3). Every run is logged there, from the push until it ends, whatever its end.
 
-python drape/gpu/kaggle_run.py <name>:<fabric> [<name>:<fabric> ...] [minutes = 30]
+python drape/gpu/kaggle_run.py <name>:<fabric> [<name>:<fabric> ...] [minutes, else by the number of garments: limit()]
   Send jobs together: the machine's start and the setup (about 1.5 min) are paid once.
   exit 0   each job's line ends with the path of <name>_worn.npz, for product_build.py --result
   exit 1   a run failed or its result is refused: what was said, and the log's last lines
@@ -28,7 +28,7 @@ import gpu_budget
 WORK = os.path.join(HERE, "_kaggle")
 DATA, KERNEL, DOWN = (os.path.join(WORK, k) for k in ("data", "kernel", "down"))
 NOTEBOOK = "bodyscan-gpu"
-START, PER_JOB = 0.03, 0.12      # hours: a machine's start and setup, and a job (8.6 min for one in all, 2026-12-19)
+START, PER_JOB = 0.03, 0.24      # hours: a machine's start and setup, and a job (14.8 min for one in all, creased and worn again, 2026-12-22)
 RUN = '''import glob, os, shutil, subprocess, sys, time, zipfile
 jobs = {jobs!r}
 for n, _ in jobs:      # each job in its own folder (Kaggle may unpack a zip put in a dataset)
@@ -137,8 +137,14 @@ def result(name):
     return fetch_result.fetch(name, 0.05, DOWN, os.path.join(HERE, "jobs", name + ".npz"), os.path.join(HERE, "results", "worn"), 0.5)
 
 
-def main(jobs, minutes):
+def limit(n):
+    """minutes after which Kaggle stops a run of n garments: half as long again as they should take"""
+    return 60 * 1.5 * (START + n * PER_JOB)
+
+
+def main(jobs, minutes=None):
     """jobs: [(name, fabric)], computed in one run"""
+    minutes = minutes or limit(len(jobs))
     log = gpu_budget.load()
     need = START + len(jobs) * PER_JOB
     if gpu_budget.where(time.time(), log["runs"], log["week_hours"], log["reset"], need) != "kaggle":
@@ -172,4 +178,4 @@ def main(jobs, minutes):
 
 if __name__ == "__main__":
     pairs = [tuple(a.split(":", 1)) for a in sys.argv[1:] if ":" in a]
-    sys.exit(main(pairs, float(next((a for a in sys.argv[1:] if ":" not in a), 30))))
+    sys.exit(main(pairs, float(next((a for a in sys.argv[1:] if ":" not in a), 0))))

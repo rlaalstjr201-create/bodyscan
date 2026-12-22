@@ -15,7 +15,7 @@ def mesh_stamp(G):
     return stamp(G["V"], G["F"], G["UV"], G["sew"], G["shrink"])
 
 
-STEPS = ("ppf_garment.py", "garment_steps.py")        # how a garment is put on: a result carries their stamp too
+STEPS = ("ppf_garment.py", "ppf_crumple.py", "garment_steps.py")        # how a garment is put on: a result carries their stamp too
 
 
 def code_stamp(d, files=("ppf_cloth.py", "ppf_tests.py", "fabrics.json", "build_solver.py")):

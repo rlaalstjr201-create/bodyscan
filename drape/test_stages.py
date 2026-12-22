@@ -203,7 +203,7 @@ with tempfile.TemporaryDirectory() as t:
         pb.remarks.before_gpu = lambda name, held=held: None if FAULT == "unheld" else held
         rep6 = type("Rep", (), {"said": [], "check": lambda self, *a: self.said.append(a)})()
         rep6.said = []
-        made6 = pb.pack_again(rep6, N, "runs/model160t_s")
+        made6 = pb.pack_again(rep6, N, "runs/model160t_s", "tee")
         there = (G5 / f"_up/{N}.zip").exists()
         if bool(made6) == bool(held) or there == bool(held) or bool(rep6.said) != bool(held):
             bad.append(f"(6) the judges hold up the GPU: {held}; a file to send: {there}, said {rep6.said}")

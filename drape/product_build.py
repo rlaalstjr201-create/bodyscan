@@ -34,6 +34,7 @@ from photo_sizes import measure
 import vision, armhole_seam, back_neck, pair, pattern_outline, remarks
 import quality_gate as qg
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gpu"))
+import creased
 import gate_stamp
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -46,6 +47,7 @@ NEXT = {"pattern": "mend the pattern or its points, then stage 1 again (product_
         "cloth": "the cloth again on the GPU, from drape/gpu/_up/{name}.zip, then --result. If the GPU's programs are mended first: this --result once more makes that file anew",
         "upload": "what it says, then stage 1 again: the pattern is not to blame",
         "texture": "--result again with the same file: pattern and cloth stay"}
+TOLD = "the job says how creased the garment is and how its edges end"
 HELD = "what the judges keep saying has a measured cause"
 MADE = {HELD: "upload", "worn cloth taken over": "cloth", "texture made": "texture", "3D viewer written": "texture", "the file for the GPU host made": "upload"}      # checks by the stage they are of; every other one is the pattern's
 
@@ -440,15 +442,18 @@ def main():
         made.append(mesh.read_bytes()); mesh.unlink()
         (ROOT / out / f).write_bytes(made[-1])
     job = f"drape/gpu/jobs/{name}.npz"; (ROOT / job).parent.mkdir(exist_ok=True)
-    rc, log = sh(f"export PYTHONPATH=.pylib; python -W ignore drape/gpu/pack_job.py {out}/box_mesh.npz {out}/box_mesh_c.npz '{B}_am30/fitted.npz;{B}/fitted.npz;{B}{END_POSE}/fitted.npz' {job}", d / "job.log")
+    rc, log = sh(f"export PYTHONPATH=.pylib; python -W ignore drape/gpu/pack_job.py {out}/box_mesh.npz {out}/box_mesh_c.npz '{B}_am30/fitted.npz;{B}/fitted.npz;{B}{END_POSE}/fitted.npz' {job} {shlex.quote(str(d / 'worn.json'))} {kind}", d / "job.log")
     if not rep.check("job packed for the GPU host", rc == 0, log.strip()[-300:]):
+        return rep.save(chart=str(chart))
+    late = creased.old(ROOT / job, d / "worn.json", kind)
+    if not rep.check(TOLD, not late, late):
         return rep.save(chart=str(chart))
     held = remarks.before_gpu(name)
     if not rep.check(HELD, not held, held or "none, or what is mended now has been measured"):
         return rep.save(chart=str(chart))
     up = bundle(name, B)
     rep.check("the file for the GPU host made", up, f"{up}" if up else f"{B} may come from a real person, or solver_rest_from_uv.tgz is missing: nothing is uploaded")
-    rep.save(status_now="waiting for the GPU" if rep.r["status"] == "ok" else None, chart=str(chart), label=label, fabric=FABRIC[kind], body=B, mesh=file_hash(mesh))
+    rep.save(status_now="waiting for the GPU" if rep.r["status"] == "ok" else None, chart=str(chart), label=label, fabric=FABRIC[kind], kind=kind, body=B, mesh=file_hash(mesh))
     if up:
         run = f"cd /content/j && bash host.sh setup && bash host.sh garment {name} {FABRIC[kind]}"
         print(f"next, on the free GPU, {up.relative_to(ROOT).as_posix()}:\n  Colab first (file to /content): !rm -rf /content/j && unzip -qo /content/{name}.zip -d /content/j && {run}"
@@ -478,7 +483,7 @@ def bundle(name, body):
     os.replace(new, up); return up
 
 
-def pack_again(rep, name, body):
+def pack_again(rep, name, body, kind):
     """the answer sends this file to the GPU again: with the GPU's programs as they are now, or its result is refused again.
     What holds up a first job holds up this one too (code review, 2026-12-16): then no file is left to send"""
     held = remarks.before_gpu(name)
@@ -486,7 +491,8 @@ def pack_again(rep, name, body):
         rep.check(HELD, False, held)
         (ROOT / f"drape/gpu/_up/{name}.zip").unlink(missing_ok=True)
         return None
-    late = gate_stamp.old(ROOT / f"drape/gpu/jobs/{name}.npz")
+    job = ROOT / f"drape/gpu/jobs/{name}.npz"
+    late = gate_stamp.old(job) or creased.old(job, ROOT / f"products/{name}/worn.json", kind)
     if late:
         rep.check("the file for the GPU host made", False, late)
         return None
@@ -507,6 +513,11 @@ def first_half(checks):
     names = [c["name"] for c in checks]; return list(checks[:names.index(SECOND)] if SECOND in names else checks)
 
 
+def kind_of(report):
+    """tee or knit; reports from before 2026-12-23 name only the fabric, one for each kind then"""
+    return report.get("kind") or {"WOOL-MILANO": "knit", "SED-1044": "tee"}[report["fabric"]]
+
+
 def finish(d, A):
     """the second half: the worn cloth from the GPU host -> texture, gate, viewer, and the status gates.py gives it"""
     old = json.loads((d / "report.json").read_text(encoding="utf-8")); name = d.name; out = f"drape/out_{name}"; q = shlex.quote
@@ -514,14 +525,14 @@ def finish(d, A):
         sys.exit("the first half (pattern, job) has not been run for this garment")
     half = first_half(old["checks"])
     inv = json.loads((ROOT / "inventory.json").read_text(encoding="utf-8")).get(name, {}); rep = Report(d)
-    rep.entry = {k: inv[k] for k in ("title", "url", "size", "body") if k in inv}; rep.r.update({k: old[k] for k in ("chart", "label", "fabric", "body", "mesh") if k in old}); rep.r["checks"] = half
+    rep.entry = {k: inv[k] for k in ("title", "url", "size", "body") if k in inv}; rep.r.update({k: old[k] for k in ("chart", "label", "fabric", "kind", "body", "mesh") if k in old}); rep.r["checks"] = half
     if not all(c["ok"] for c in half):
         rep.r["status"] = "review"
     shown = f"{old['body']}{END_POSE}/fitted.npz"; dir_r = q(d.relative_to(ROOT).as_posix())
     try:
         steps(rep, name, out, shown, dir_r, A.result, old)
         if (b := broken(rep.r["checks"], rep.quality)) and b[0] == "cloth":
-            pack_again(rep, name, old["body"])
+            pack_again(rep, name, old["body"], kind_of(old))
     finally:
         rep.save()
     print("status:", rep.r["status"])
@@ -534,6 +545,9 @@ def steps(rep, name, out, shown, dir_r, result, old):
     for p in [ROOT / f"viewer/{name}.html", ROOT / out / "draped.npz", *(ROOT / out / "flat").glob("tex*")]:      # an older build's files must not pass for this one's
         p.unlink(missing_ok=True)
     if not rep.check(SECOND, file_hash(ROOT / out / "box_mesh.npz") == old["mesh"], out + "/box_mesh.npz unchanged since the job was packed"):
+        return
+    late = creased.old(ROOT / f"drape/gpu/jobs/{name}.npz", d / "worn.json", kind_of(old))
+    if not rep.check(TOLD, not late, late):
         return
     rc, log = sh(f"export PYTHONPATH='.pylib;drape'; python -W ignore drape/gpu/import_result.py {q(pathlib.Path(result).resolve().as_posix())} {out}/box_mesh.npz {out} {old['fabric']} {shown} drape/gpu/jobs/{name}.npz", d / "result.log")
     if not rep.check("worn cloth taken over", rc == 0, log.strip()[-300:]):

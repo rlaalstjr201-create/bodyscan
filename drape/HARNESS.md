@@ -64,8 +64,8 @@
 | 프린트 크기와 자리 | `python drape/print_check.py <name> [--json out]` → 면마다 프린트별 폭·높이·가운데선·목·밑단 차이와 한도. `gates.py quality`가 품질 검사 뒤에 부르고, 불합격이면 공개가 막힌다. 사진 축척이 치수표와 5 % 넘게 다르면 재지 않는다(긴 소매가 몸통 옆에 붙은 사진은 판매자 소매길이와 사진의 어깨점–소매 끝 길이로 대조: 니트); 소매가 붙었는지는 `laid_sleeves.py`, 부풀려 찍은 옷은 어깨가 표와 5 % 안일 때 길이의 축척으로: `in_round.py`). 색 차이 25와 20에서 모두 읽는다. 옷 색에 가까운 프린트가 사진에만 있으면 못 잡는다(알려진 한계, LOG 2026-12-20) |
 | 6방향 한 화면 | 뷰어 서버에서 `viewer/sheet.html?m=<뷰어 이름>` (앞·양옆·뒤·목어깨 위 2장) | - |
 | 한 번에 (사진 → 3D) | `python drape/make_garment.py products/m<id>:<사이즈> [products/m<id>:<사이즈> ...]`: 옷마다 1단계, 통과한 옷을 Kaggle 한 번에 묶어 천 계산, 도장 확인을 통과한 결과로 3단계. 옷마다 결과 한 줄. 1단계에서 멈춘 옷은 report.json을 본다. Kaggle 할당이 모자라면 계산 없이 멈추고 Colab용 파일만 남는다 | 한 벌 약 15분(GPU 7분, 기계 기다림 1~10분) |
-| 천 계산 (Kaggle, 자동) | `python drape/gpu/kaggle_run.py m<id>:<원단> [m<id>:<원단> ...]`: 올리기, T4에서 차례로 계산(30분 상한), 받기, 도장 확인까지. exit 0이면 줄 끝의 경로를 `--result`로. exit 3이면 오늘 Kaggle 할당이 모자라니 Colab(아래)으로. 할당은 `python drape/gpu/gpu_budget.py`(주 시간을 남은 날로 나눔, 안 쓴 시간은 뒤로 넘어감). 두 벌을 동시에는 못 돌린다: 계산기가 한 기계에 하나만 허락한다 | 한 벌 약 7분 + 기계 기다림 1~10분, 묶어 보내면 준비는 한 번 |
-| 천 계산 (Colab T4, Kaggle 할당이 모자랄 때) | 1단계가 찍은 파일과 줄. 손으로 할 때는 아래 "Colab에서 천 계산" | 티·니트 한 벌 6~7분 |
+| 천 계산 (Kaggle, 자동) | `python drape/gpu/kaggle_run.py m<id>:<원단> [m<id>:<원단> ...]`: 올리기, T4에서 차례로 계산(상한은 벌 수에 맞춘다: 한 벌 24분, 세 벌 68분), 받기, 도장 확인까지. exit 0이면 줄 끝의 경로를 `--result`로. exit 3이면 오늘 Kaggle 할당이 모자라니 Colab(아래)으로. 할당은 `python drape/gpu/gpu_budget.py`(주 시간을 남은 날로 나눔, 안 쓴 시간은 뒤로 넘어감). 두 벌을 동시에는 못 돌린다: 계산기가 한 기계에 하나만 허락한다 | 한 벌 약 7분 + 기계 기다림 1~10분, 묶어 보내면 준비는 한 번 |
+| 천 계산 (Colab T4, Kaggle 할당이 모자랄 때) | 1단계가 찍은 파일과 줄. 손으로 할 때는 아래 "Colab에서 천 계산" | 티·니트 한 벌 15분쯤(구김까지) |
 | GPU 결과로 이어서 만들기 | `python drape/product_build.py products/m<id> "<size>" --result ~/Downloads/m<id>_worn.npz` | 한 벌 55초, 두 벌 함께 2분(단계마다 초가 찍힌다) |
 | **고친 것이 나아졌나 (점수보다 먼저)** | 옷을 고쳤으면 3단계가 부른다: `python drape/pair.py compare <이름>` → 브리프를 **opus**에게 → `pair.py answer <이름> <답.json>`. 이긴 뷰가 진 뷰보다 많을 때만 새 옷이 남는다. 파일을 옮기지 않는 실험은 `pair.py make <이름> <옛 view_1..6.png 폴더> <새 뷰어 이름>`. 묻지 않고 간직하려면 `pair.py keep <이름>`(품질 검사를 통과한 옷만). 새 옷을 포기하고 옛 옷으로 돌아가려면 `pair.py back <이름>`. sonnet은 자리(왼쪽)만 보고 답해서 안 쓴다. 빛·색을 조금 바꾼 것은 opus도 못 가른다(6장 모두 같음) | 그림 40초 |
 | 속성 테스트 | `python gates.py tests`. 무엇을 돌리는지는 `gates.py`의 TESTS, 시험마다 무엇을 보는지는 그 파일 첫머리에 있다 | 각 1분 안 |
@@ -78,15 +78,16 @@
 
 1. Colab 노트북(T4). 처음 한 번: 리눅스 릴리스 tgz를 `/content/ppf/`에 풀고 sha256 `5aa25047…e760b09a` 확인. 계산기의 `python/bin/python3`로 돌리고, 결과는 그 폴더 안에만 쓸 수 있다(밖에 쓰면 PermissionError) → 끝나면 `/content`로 복사. 이어서 `python3 build_solver.py /content/ppf/<푼 폴더>`(약 10분, 세션마다 한 번): 공개판은 단계마다 천의 원래 크기를 시작 자세로 새로 잡는다. 우리 판은 패턴(UV)으로 잡는다. 안 하면 시험과 옷 계산이 멈춘다. 만들어 둔 것은 이 PC의 `drape/gpu/results/solver_rest_from_uv.tgz`(실행 파일 + `rest_from_uv.txt`, git 제외)에 있다. 다음 세션에 이걸 올려 `target/cuda/release/`에 풀면 10분을 아낄 수 있을 것이다(라이브러리 경로가 빌드 폴더를 가리켜 `LD_LIBRARY_PATH`가 필요할 수 있음, 아직 해 보지 않음).
 2. `/content`에 올린다: `drape/gpu/*.py`, `drape/quality_gate.py`, `drape/fabrics.json`, `drape/gpu/seddi_other_jerseys.json`, `drape/gpu/jobs/m<id>.npz`. 올라가는 표시가 끝난 뒤에 실행한다(먼저 실행하면 옛 파일로 돈다).
-3. 시험: `ppf_tests.py test 0`, `test 1`, `FAULT=bend … test 0`, `FAULT=stretch … test 0`, `FAULT=rest … test 0` → 출력의 EVIDENCE 줄까지 저장해 `python gates.py gpu <파일>`.
-4. 옷: `ppf_garment.py m<id>.npz <원단> m<id>_worn.npz` (봉제 → 솔기 붙이기 → 입고 팔 내리기 → 고운 메쉬로 가라앉히기). `ppf_view.py <job> <결과> <그림>`으로 Colab에서 바로 본다.
+   아래 3, 4는 늘 `host.sh`로 돌린다(`bash host.sh tests`, `bash host.sh garment m<id> <원단>`). 구김의 몫을 계산기에 잇는 것이 그 안에 있고, 없으면 `ppf_crumple.py`가 멈춘다. 한 번에 한 벌.
+3. 시험: `ppf_tests.py test 0`, `test 1`, `FAULT=bend … test 0`, `FAULT=stretch … test 0`, `FAULT=rest`, `memory`, `hem … test 0` → 출력의 EVIDENCE 줄까지 저장해 `python gates.py gpu <파일>`.
+4. 옷: `ppf_garment.py m<id>.npz <원단> m<id>_worn.npz` (봉제 → 솔기 붙이기 → 입고 팔 내리기 → 고운 메쉬로 가라앉히기). 이어서 `ppf_crumple.py`(같은 인자): 공으로 뭉쳤다가 다시 입는다. 접힌 자국을 얼마나 남길지는 상품의 `worn.json`에 적은 `"creases"`(0~1, 착용 사진과 우리 그림의 잔주름을 `exp/foldmap.py`로 재서 정한다. 다린 옷은 작고 구겨진 옷은 크다), 사진이 없으면 `MEMORY`. `ppf_view.py <job> <결과> <그림>`으로 Colab에서 바로 본다.
    한 번에 계산 하나만 돈다("Another solver is running"): 시험과 옷을 동시에 시작하지 않는다. 셀이 도는 동안 진행은 왼쪽 아래 "터미널"에서 `log_m<id>_worn.txt`로 본다.
 5. 결과를 받아(`files.download`; 크롬이 두 번째 파일부터 "여러 파일 다운로드" 허용을 묻는다, 사용자가 누른다) `--result`로 이어서 만든다.
 
 **Colab 한도가 끝나면 Kaggle** (T4 x2, 드라이버 580·CUDA 13.0 확인, 주 30시간, 화면 오른쪽 "Session options → Accelerator → GPU T4 x2"). Colab이 다시 GPU를 주면 Colab으로 돌아간다.
 
 1. 올리기: 1단계가 만든 `drape/gpu/_up/m<id>.zip` 하나를 `Upload → New Dataset`에, Private(이름은 찍힌 줄과 같게 `m<id>`, 노트북에는 Add Input에서 더한다). `/kaggle/input/datasets/<계정>/<이름>/`에 풀려 있다.
-2. **코드 칸**(왼쪽에 `[ ]`가 보이는 칸) 하나에 한 줄: `!cp -r /kaggle/input/datasets/<계정>/<이름> /content/j && cd /content/j && bash host.sh setup && bash host.sh garment m7779210 WOOL-MILANO && bash host.sh tests` (한 벌 3분, 시험 5개 4분). Colab에서도 같은 스크립트를 쓴다.
+2. **코드 칸**(왼쪽에 `[ ]`가 보이는 칸) 하나에 한 줄: `!cp -r /kaggle/input/datasets/<계정>/<이름> /content/j && cd /content/j && bash host.sh setup && bash host.sh garment m7779210 WOOL-MILANO && bash host.sh tests` (한 벌 15분, 시험 7개 6분). Colab에서도 같은 스크립트를 쓴다.
    `host.sh`가 대신 챙기는 것: 릴리스 해시 확인, 우리 빌드 덮기, `LD_LIBRARY_PATH`에 bin을 **더하기**(바꾸면 nvidia-smi가 죽는다), T4가 두 장이라 `CUDA_VISIBLE_DEVICES`를 UUID로 하나 고르기. 이게 빠지면 계산기가 말없이 우리 수정이 없는 CPU판으로 돌아간다(ppf_cloth.usable이 막는다).
    같은 옷을 다시 돌리면 앞 결과가 지워진다(실패해도). 좋은 결과는 먼저 내려받는다. 멈추면 그때까지의 프레임 `_worn_sew_film.npz`(봉제), `_worn_film.npz`(입히기)가 남아 어느 봉제선이 열렸는지 볼 수 있다.
 3. 결과(`*_worn.npz`, `*_worn_film.npz` 입히는 장면, `gpu_evidence.txt`)는 `/kaggle/working`에 나온다. 오른쪽 Output에서 파일의 ⋮ → Download. 끝나면 전원 단추로 세션을 끈다(켜 둔 시간도 한도에서 빠진다).
@@ -155,7 +156,7 @@ crease, seam_fold, spike와 shear(실이 비틀린 각. 5도 아래면 종이처
 
 - 기준은 진짜 착용 사진이다. 상품 페이지에 그 옷을 입은 사진이 있으면 밝기 분포·알갱이·같은 밝기에서의 색을 숫자로 맞춘다.
 - 고친 것이 정말 나은지는 점수가 아니라 나란히 비교로 정한다: 3단계가 그렇게 한다. 이기지 못하면 옛 옷이 돌아온다. 숫자가 맞아도 진 적이 있다(천의 얼룩, 0승 6패).
-- 천 계산은 Colab T4에서 한 벌에 6~7분(바느질 1 + 입히기 2.3 + 내려앉기 3.3분). 전에는 11분.
+- 천 계산은 Colab T4에서 한 벌에 6~7분(바느질 1 + 입히기 2.3 + 내려앉기 3.3분), 2026-12-22부터 구김과 다시 입기까지 15분쯤. 전에는 11분.
 - 이 PC는 메모리가 16 GB라 리뷰 에이전트와 전체 시험을 함께 돌리지 않는다.
 
 ## 다른 파일

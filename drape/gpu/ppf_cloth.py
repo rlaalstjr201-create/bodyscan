@@ -33,6 +33,15 @@ def params(fab, friction=0.4, conv=None):
             "bend-warp": max(fab["Bf"] - fab["Bw"], 0) * q, "bend-weft": max(fab["Bw"] - fab["Bf"], 0) * q, "friction": friction}
 
 
+def two_layers(ob, par, w):
+    """the cloth `ob` is two layers held together where w (0..1 at each point) is 1: twice the weight and pull, 8 times the bending, as
+    any plate twice as thick. The solver's pull and bending are per weight, so twice the weight is twice of both (ppf_tests.py: hem)"""
+    ob.set_param_spatial("density", w, 2 * par["density"])
+    for k in ("bend", "bend-warp", "bend-weft"):
+        if par[k] > 0:
+            ob.set_param_spatial(k, w, 4 * par[k])
+
+
 def patched():
     """the solver here is ours (build_solver.py): a cloth's rest shape is its UV, not where it stands at the start"""
     import build_solver, subprocess
@@ -58,17 +67,21 @@ def strip(L, W, h):
 
 
 def solve(name, objs, frames, dt=0.01, setup=None, session_params=(), gravity=G):
-    """objs: {name: dict(V, F, UV (per point, or per face corner), pin, par)} -> {name: settled points, in the order given}"""
+    """objs: {name: dict(V, F, UV (per point, or per face corner), pin, par, ref, two)} -> {name: settled points, in the order given}"""
     from frontend import App
     app = App.create(name); sc = app.scene.create()
     for k, o in objs.items():
         app.asset.add.tri(k, np.asarray(o["V"], float), np.asarray(o["F"], np.int32)); ob = sc.add(k); o["ob"] = ob
         if o.get("UV") is not None:
             uv = np.asarray(o["UV"], np.float32); uv = uv[o["F"]] if uv.ndim == 2 else uv; ob.set_uv([u for u in uv])
+        if o.get("ref") is not None:      # the shape whose fold angles, times bend_memory.txt, are the unbent ones
+            ob.set_bend_rest_vert(np.asarray(o["ref"], float))
         if o.get("pin") is not None:
             o["hold"] = ob.pin([int(i) for i in np.nonzero(o["pin"])[0]]) if np.ndim(o["pin"]) else ob.pin()
         for a, b in o.get("par", {}).items():
             ob.param.set(a, b)
+        if o.get("two") is not None:
+            two_layers(ob, o["par"], o["two"])
     if setup:
         setup(app, sc, objs)
     sc = sc.build(); se = app.session.create(sc); se.param.set("frames", frames).set("dt", dt).set("fps", round(1 / dt)).set("gravity", [0.0, 0.0, -gravity])

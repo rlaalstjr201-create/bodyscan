@@ -1104,5 +1104,83 @@
    "6": "same",
    "why": "1: folds, print, collar, sleeves and hem look identical in both, so I cannot prefer one. 2: the sleeve opening, side drape, seams and shading look identical in both. 3: the back folds, shoulder seams and hem look identical in both. 4: the sleeve, side seam, back shadow and print edge look identical in both. 5: the collar rib, chest folds, print and fabric grain look identical in both. 6: the back collar, shoulder seam, underarm and folds look identical in both."
   }
+ },
+ {
+  "set": "1abab2b245",
+  "when": "2026-12-22 23:15",
+  "name": "m6192530d",
+  "won": 5,
+  "lost": 1,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "1abab2b245",
+   "1": "right",
+   "2": "right",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1: right has calmer, broader folds and a cleaner hem, while left has small pinched dents down the front and a crumpled hem at the lower corner. 2: right has a smooth collar edge and a continuous hem, while left has a notch in the collar, a folded-over back hem corner and a jagged pinch above it. 3: left has a smoother hem and broader drape, while right has a wavy, buckled hem and denser crumpling across the lower back, though left also has some pinched creases at lower left. 4: left has a cleaner collar edge, sleeve opening and back hem, while right has a bump in the collar, a sharp step in the sleeve hem and a rippled back hem corner; the margin is small. 5: right has a smooth, even neckband and a cleaner far sleeve hem, while left has a visible kink in the neckband and a ragged far sleeve edge. 6: right has softer, more continuous folds on the back and a rounder underarm sleeve fold, while left has more angular, paper-like creases and a sharp sleeve corner; the margin is small."
+  }
+ },
+ {
+  "set": "92197b86e7",
+  "when": "2026-12-23 00:13",
+  "name": "m7331028c",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "92197b86e7",
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "left",
+   "why": "1: left hangs in broad soft vertical folds with a gently waving hem like real jersey, while right is covered in small crumples like paper, though left's collar edge is slightly kinked. 2: left has a cleaner side and an even hem, while right has more crumpled dents at the lower back and notches in the hem at front and back. 3: left's back is calmer with a naturally waving hem, while right has a sharp star-shaped pinch at lower left, more crumples and a stiff angular hem; left still has an odd flat dent at lower left. 4: left's neckline runs smoothly and the hem is even, while right has a bump in the collar at the front of the neck and a more uneven front hem; the difference is small. 5: right's collar is a smooth round curve and the sleeve separates from the body with believable folds, while left's collar has a visible kink on the wearer's left side; left's body folds are slightly cleaner. 6: left's print stays more even across soft folds, while right's print is squeezed by a deeper fold at the lower rows and the loose flap of cloth under the arm stands out more; both show that unnatural flap."
+  }
+ },
+ {
+  "set": "4780cb7774",
+  "when": "2026-12-23 01:35",
+  "name": "m6192530e",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "right",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "4780cb7774",
+   "1": "left",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1: left hangs in soft long vertical folds with a clean hem like a mid-weight cotton tee, while right has a sharp triangular dent above the hem and dented, paper-like creases. 2: left has believable gathered folds behind the armpit and down the side, though its lower back corner is a bit crumpled, while right is so smooth there that it looks like moulded plastic. 3: right falls from the shoulder blades in broad calm folds with an even hem, while left is covered in small random crumples like creased paper and has a kinked hem. 4: left has a clean side and back drape with a smooth hem, while right has lumpy blotchy dents behind the arm and a ragged back hem corner. 5: right has irregular folds under the chest and at the sleeve and armpit that read as real cotton, while left is nearly featureless and looks computer-smooth. 6: right has a smooth upper back with a few soft vertical folds and a clean sleeve, while left has many shallow scattered crinkles over the back and sleeve that look like crumpled paper, though its armpit folds are plausible."
+  }
  }
 ]

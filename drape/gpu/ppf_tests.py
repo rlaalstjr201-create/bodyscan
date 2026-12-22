@@ -5,7 +5,10 @@
   test   [seed]: random strips (stretch under own weight = rho g L^2 / 2E within 15 %; cantilever angle by Peirce within
          6 deg, along both threads of a cloth stiffer one way), and the five cotton
          jerseys of fabrics.json (not used in units) on the drape disc against SEDDI's simulated disc (mean |error|
-         of the drape coefficient within 10 points). Mutants: FAULT=bend (bending x 8) or FAULT=stretch (x 3) must fail."""
+         of the drape coefficient within 10 points). Mutants: FAULT=bend (bending x 8) or FAULT=stretch (x 3) must fail.
+         Remembered folds: a flat strip whose reference shape is an arc turns by 0.35 of it, within 12 % (FAULT=memory: the whole of it).
+         Two layers held together: a strip of them droops as Peirce says and within 1 deg of a strip of a cloth with 8 times the bending and twice the weight,
+         along the soft and the stiff thread (FAULT=hem: one layer). A fold sharper than 1.6 rad is remembered as 1.6."""
 import sys, os, json, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ppf_cloth as P
@@ -58,8 +61,22 @@ elif mode == "test":
                 o = dict(objs[k]); o["V"] = o["V"] * [0.95, 1, 1.12] + [0, 20, 0]; o["UV"] = (g * [1.12, 0.95] if FAULT == "rest" else g) @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]); objs[f"pulled{i}"] = o; want[f"pulled{i}"] = want[k]
     for i in range(4):
         c = rng.uniform(0.012, 0.03); cantilever(f"cant{i}", c, c * rng.uniform(1.4, 2.3), rng.uniform(0.14, 0.3), other=1 if i < 2 else 4, way=i % 2)
+    for i in range(2):      # a hem: Peirce's length grows by (8 / 2) ** (1 / 3)
+        c = rng.uniform(0.011, 0.016); long = c * 4 ** (1 / 3); l = long * rng.uniform(1.4, 2.3); k = f"hem{i}"; rho = rng.uniform(0.14, 0.3); other = (4, 0.25)[i]
+        cantilever(f"as{k}", long, l, 2 * rho, other=other, way=seed % 2)      # the same strip as one cloth: 2 rho g long^3 = 8 rho g c^3
+        cantilever(k, c, l, rho, other=other, way=seed % 2); want[k] = ("droop", angle(l, long), want[k][2]); objs[k]["two"] = np.full(len(objs[k]["V"]), 0.0 if FAULT == "hem" else 1.0)
     for q, (k, f) in enumerate((k, f) for k, f in T.items() if "dc" in f and k[0] != "_"):      # only those whose disc is known
         disc(k, f, q)
+    MEM = 0.35      # a flat strip, its width upright so that its weight does not bend it, whose reference shape is an arc: it must bend to MEM of the arc
+    open("bend_memory.txt", "w").write(str(1.0 if FAULT == "memory" else MEM))      # read through host.sh's link
+    y = len(objs) * 0.5; g, F = P.strip(0.1, 0.03, 0.005); s = np.maximum(g[:, 0] - 0.05, 0); rough = rng.normal(0, 1e-4, len(g)) * (g[:, 0] > 0.0201); B = 0.02 * P.G * 0.15 ** 3; turn = rng.uniform(2.0, 2.8)      # one sharp fold
+    objs["sharp"] = dict(V=np.c_[g[:, 0], y + rough, g[:, 1]], F=F, UV=g, pin=g[:, 0] < 0.0201, par=par(dict(Ew=150, Ef=150, Eb=110, rho=0.02, Bw=B, Bf=B)), ref=np.c_[np.minimum(g[:, 0], 0.05) + s * np.cos(turn), s * np.sin(turn), g[:, 1]]); want["sharp"] = ("fold", np.degrees(1.6) * MEM, g)
+    for i in range(3):
+        L, h, turn = rng.uniform(0.08, 0.12), 0.005, rng.uniform(0.8, 2.2); c = rng.uniform(1.3, 1.8) * L; rho = 0.02; hold = 4 * h      # light and stiff: its weight does not count
+        g, F = P.strip(L + hold, 0.03, h); s = np.maximum(g[:, 0] - hold, 0); r = L / turn; B = rho * P.G * c ** 3; y = len(objs) * 0.5
+        rough = rng.normal(0, 1e-4, len(g)) * (g[:, 0] > hold + 1e-9)      # at a fold of exactly 0 deg the solver gives the force without the stiffness: a perfectly flat strip was thrown metres in one step
+        objs[f"fold{i}"] = dict(V=np.c_[g[:, 0], y + rough, g[:, 1]], F=F, UV=g, pin=g[:, 0] < hold + 1e-9, par=par(dict(Ew=150, Ef=150, Eb=110, rho=rho, Bw=B, Bf=B)),
+                                ref=np.c_[np.minimum(g[:, 0], hold) + r * np.sin(s / r), r * (1 - np.cos(s / r)), g[:, 1]]); want[f"fold{i}"] = ("fold", np.degrees(turn) * MEM, g)
 P.patched(); t = time.time(); X, fs = P.solve("fabric_" + mode, objs, 400); print(f"{time.time() - t:.0f} s, {sum(len(o['V']) for o in objs.values())} points"); bad, dcs, by = [], [], {}
 
 
@@ -71,10 +88,13 @@ def shadow(P2, F):
     return np.asarray(im).sum() * (0.36 / 1400) ** 2
 
 
+droops = {}
 for k, (what, w, inf) in want.items():
     x = X[k]
     if what == "droop":
-        g, x0, l = inf; e = g[:, 0] > g[:, 0].max() - 1e-9; a = np.degrees(np.arctan2(-x[e, 2].mean(), x[e, 0].mean() - x0)); ok = abs(a - w) <= 6; print(f"{k}: droops {a:.1f} deg, should {w:.1f}", "" if ok else "  FAIL")
+        g, x0, l = inf; e = g[:, 0] > g[:, 0].max() - 1e-9; a = np.degrees(np.arctan2(-x[e, 2].mean(), x[e, 0].mean() - x0)); droops[k] = a; one = droops.get('as' + k, a); ok = abs(a - w) <= 6 and abs(a - one) <= 1; print(f"{k}: droops {a:.1f} deg, should {w:.1f}", "" if ok else "  FAIL")
+    elif what == "fold":
+        last = np.unique(inf[:, 0].round(9))[-2:]; e = np.subtract(*(x[np.abs(inf[:, 0] - a) < 1e-8].mean(0) for a in last[::-1])); a = np.degrees(np.arctan2(e[1], e[0])); ok = abs(a / w - 1) <= 0.12; print(f"{k}: remembers {a:.1f} deg, should {w:.1f}", "" if ok else "  FAIL")
     elif what == "grow":
         g, L = inf; e = (g[:, 0] > L - 1e-9) & (np.abs(g[:, 1] - 0.06) < 0.02); a = 100 * (-x[e, 2].mean() / L - 1); ok = abs(a / w - 1) <= 0.15; print(f"{k}: grew {a:.2f} %, should {w:.2f} %", "" if ok else "  FAIL")
     else:
