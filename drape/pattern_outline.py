@@ -47,8 +47,9 @@ def shoulder(c, P, ppc):
     return round(float(np.mean(got)), 1) if abs(got[0] - got[1]) <= LIMIT else None
 
 
-def photo(front, P, ppc, under=None, rib=None):
-    """what the photos show of the outline. under: what armhole_seam.py read off the back; rib: the cuff's (height, width)"""
+def photo(front, P, ppc, under=None, rib=None, short=None):
+    """what the photos show of the outline. under: what armhole_seam.py read off the back; rib: the cuff's (height, width);
+    short: a short sleeve's width and cap (short_sleeve.py)"""
     seen = {}
     cloth, _, ok = cloth_mask.cloth_mask(front)
     if ok and (got := shoulder(sleeve_shape.outline(cloth), P, ppc)):
@@ -57,6 +58,8 @@ def photo(front, P, ppc, under=None, rib=None):
         seen["sleeve"] = {"widths": under["widths"], "seam": under["seam"]}
     if rib:
         seen["cuff rib"] = list(rib)
+    if short:
+        seen["short sleeve"] = [short["width"], short["cap"]]
     return seen
 
 
@@ -97,6 +100,19 @@ def sleeve_widths(X, pid, sew, names, shrink):
     return out
 
 
+def short_sleeves(X, pid, sew, names):
+    """[(width under the arm, cap)] of every sleeve panel, cm: from the shoulder's tip to the arm hole's other end"""
+    S = np.asarray(sew, int).reshape(-1, 2)
+    S = np.r_[S, S[:, ::-1]]
+    tor = [k for k, n in enumerate(names) if "torso" in n]
+    out = []
+    for k in [k for k, n in enumerate(names) if "sleeve" in n]:
+        arm = X[S[(pid[S[:, 0]] == k) & np.isin(pid[S[:, 1]], tor), 0]]
+        cap, width = np.abs(arm[arm[:, 1].argmin()] - arm[arm[:, 1].argmax()])
+        out.append((float(width), float(cap)))
+    return out
+
+
 def off(UV, pid, sew, names, seen, shrink=None):
     X = 100 * np.asarray(UV, float)
     shrink = np.zeros(len(X)) if shrink is None else shrink
@@ -109,6 +125,11 @@ def off(UV, pid, sew, names, seen, shrink=None):
     if "cuff rib" in seen:
         tall, want = seen["cuff rib"]
         rows.append(("cuff's rib at its top", far([s[0](tall - 0.8) for s in slv], want), want, RIB_LIMIT))
+    if "short sleeve" in seen:
+        cut = short_sleeves(X, pid, sew, names)
+        for i, what in enumerate(("sleeve's width under the arm", "sleeve's cap")):
+            want = seen["short sleeve"][i]
+            rows.append((what, far([c[i] for c in cut], want), want, LIMIT))
     if "sleeve" in seen:
         if seen["sleeve"].get("seam") is not None:
             want = SEAM_CM * float(np.cos(np.radians(seen["sleeve"]["seam"])))

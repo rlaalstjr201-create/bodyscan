@@ -16,7 +16,9 @@ import roma
 import torch
 from scipy.spatial import cKDTree
 
-SHARE = dict(clavicle=5, shoulder01=10, upperarm01=16, upperarm02=8)      # deg, arms hanging
+# deg, arms hanging. Collarbone and whole (37) are read off one man's worn photo, his outline laid over ours (exp/overlay.py,
+# 2026-12-23); with 5 and 39, a guess, the shoulders fell 1 cm lower than his and the arms hung 2.8 cm closer together
+SHARE = dict(clavicle=1, shoulder01=10, upperarm01=18, upperarm02=8)
 POSES = ((-0.8, "_am30"), (0.0, ""), (1.0, "_down"))
 ELBOW = 15
 ROOM = 0.008      # m between a hanging arm and the body, for the cloth

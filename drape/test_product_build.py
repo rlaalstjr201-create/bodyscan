@@ -9,6 +9,9 @@
   (8) property: the neck rib is as high as drawn: straight down at a crew neck's lowest place, across its slanting side at a V's point
   (9) property: front and back are taken from the pick file only when both are there, different, and read off this very sheet; else the report says so
   (10) a page with no photo of a garment laid flat is said to have none; the run does not break off
+  (11) sleeves: a long sleeve is read off the back photo alone, a short one off front and back, each by its own reader with the chart's
+      own numbers; width and cap come into the chart, its file, what is
+      compared with the cut pattern (pattern_outline.py) and the hidden under-arm's place; what is not read leaves them as they were
   (7) property: neck_bow and neck_point read the bow of a V neckline off a drawn garment (dark inside, rib with lines across, light uneven) within 0.25 cm
 Run: PYTHONPATH=".pylib;drape" python drape/test_product_build.py
 """
@@ -131,6 +134,62 @@ for case in range(60):
 rep10 = Rep()      # (10) a page without any flat photo
 if pb.pick_front_back_claude([], pathlib.Path(tempfile.mkdtemp()), rep10) != (None, None) or not rep10.fails:
     bad.append(f"(10) no candidates: checks failed {rep10.fails}")
+
+def sleeves_wrong(r, folder):
+    """(11)"""
+    files, tone = {}, {"front": 40, "back": 200}
+    for k, v in tone.items():
+        files[k] = folder / f"{k}.png"
+        pb.Image.new("RGB", (8, 8), (v, v, v)).save(files[k])
+    C = {"총장": r.uniform(60, 80), "가슴단면": r.uniform(48, 60), "소매길이": r.uniform(36, 60) if r.random() < 0.5 else r.uniform(12, 35)}
+    long_, cuff, asked = C["소매길이"] > 35, r.uniform(8, 12), []
+    back = files["back"] if r.random() < 0.7 else None
+    found = {"width": r.uniform(18, 24), "cap": r.uniform(5, 15), "open": r.uniform(8, 18), "widths": {"4": 10.0}, "seam": 60.0} if r.random() < 0.7 else None
+    def reader(name):
+        def read(photo, *numbers):
+            seen = {k: int(p[0, 0, 0]) for k, p in photo.items()} if isinstance(photo, dict) else int(photo[0, 0, 0])
+            asked.append((name, seen, numbers))
+            return found, "why"
+        return read
+    keep = pb.armhole_seam.read, pb.short_sleeve.read
+    pb.armhole_seam.read, pb.short_sleeve.read = reader("long"), reader("short")
+    try:
+        rgb, P = np.zeros((8, 8, 3), np.uint8), {}
+        m = {"ppc": 10.0, "cuff_w": cuff}
+        new, chart_file, seen = pb.charted(folder, {"title": "t", "id": 1}, "M", C, m, "tee", Rep(), rgb, P, front=files["front"], back=back)
+    finally:
+        pb.armhole_seam.read, pb.short_sleeve.read = keep
+    if long_:
+        want = [("long", 200, (C["총장"], C["소매길이"], cuff))] if back else []
+    else:
+        want = [("short", {k: tone[k] for k in ("front", "back") if k == "front" or back}, (C["총장"], C["소매길이"], C["가슴단면"]))]
+    read = found if want else None
+    chart = dict(C) if not read else dict(C, 소매폭=read["width"], 소매산=read["cap"], **({"소매통단면": read["open"]} if long_ else {}))
+    if asked != want or new != chart:
+        return f"asked {asked}, wanted {want}; chart {new}, wanted {chart}"
+    filed = json.loads(chart_file.read_text(encoding="utf-8"))
+    want = {} if not read else {"sleeve": {"widths": read["widths"], "seam": read["seam"]}} if long_ else {"short sleeve": [read["width"], read["cap"]]}
+    if seen != want or filed["photo"] != want or any(filed["sizes"]["M"].get(k) != new.get(k) for k in ("소매폭", "소매산")):
+        return f"to compare {seen}, wanted {want}; the file {filed}"
+    x, y = 100.0, 60.0
+    P = {**{f"{k}_{s}": [x + sg * w, y] for s, sg in (("left", -1), ("right", 1)) for k, w in (("hem_corner", 250), ("shoulder", 240), ("hps", 80))},
+         "underarm_left": None, "underarm_right": None, "hem_bottom_center": [x, 700.0], "hem_rib_top_center": None}
+    try:
+        pb.flat_points(folder, files["front"], back, P, m, dict(new, 암홀=30.0))
+    except KeyError:      # it goes on to points this test has none of
+        pass
+    down = (P["underarm_right"][1] - y) / m["ppc"]
+    hole = np.hypot(down, C["가슴단면"] / 2 - 24)
+    if abs(hole - (np.hypot(read["width"], read["cap"]) if read else 30.0)) > 1e-6:
+        return f"the hidden under-arm lies {hole:.2f} cm from the shoulder, read {read}"
+    return None
+
+
+for case in range(60):
+    said = sleeves_wrong(np.random.default_rng([int(os.environ.get("SEED", 0)), 11, case]), pathlib.Path(tempfile.mkdtemp()))
+    if said:
+        bad.append(f"(11) case {case}: {said}")
+        break
 
 for b in bad:
     print("FAIL", b)

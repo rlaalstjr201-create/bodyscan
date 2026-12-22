@@ -31,7 +31,7 @@ from flat_photos import flat_candidates, garment_mask
 from landmarks import AGREE_CM, CORNER_PTS, FRONT, agreed_points, hybrid_points, outline_points
 import photo_sizes
 from photo_sizes import measure
-import vision, armhole_seam, back_neck, pair, pattern_outline, remarks
+import vision, armhole_seam, short_sleeve, back_neck, pair, pattern_outline, remarks
 import quality_gate as qg
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gpu"))
 import creased
@@ -274,7 +274,7 @@ def flat_points(d, front, back, P, m, C):
     """the photo points flat_texture.py maps the panels with. An underarm the photo hides (sleeve over the body) is
     placed where the pattern has it: on the body's side line (half the chest from the centre), the armhole's
     straight length below the shoulder point."""
-    ppc = m["ppc"]; cx = 0.5 * (P["hem_corner_left"][0] + P["hem_corner_right"][0])
+    C = arm_hole(C); ppc = m["ppc"]; cx = 0.5 * (P["hem_corner_left"][0] + P["hem_corner_right"][0])
     for s, sg in (("left", -1), ("right", 1)):
         if P[f"underarm_{s}"] is None:
             S = P[f"shoulder_{s}"]; ux = cx + sg * C["가슴단면"] / 2 * ppc
@@ -395,16 +395,7 @@ def main():
     if back and "neck_width" in m:
         m["back_depth"] = back_neck.read(front, back, m["ppc"], m["neck_width"])
         rep.check("back neck depth from the back photo, 0.5..6 cm", 0.5 <= m["back_depth"] <= 6, f"{m['back_depth']:.1f} cm")
-    under = None
-    if back and C["소매길이"] > 35:      # a long sleeve: how wide and how deep under the arm, no chart says it
-        rear = np.asarray(Image.open(back).convert("RGB"))
-        under, why = armhole_seam.read(rear, C["총장"], C["소매길이"], m.get("cuff_w"))
-        rep.check("the sleeve under the arm, from the back photo", True, why if under else f"not read, the usual cap is cut: {why}")
-        if under:
-            C = dict(C, 소매폭=under["width"], 소매산=under["cap"], 소매통단면=under["open"])
-    chart = write_chart(d, page, skey, C, m, kind, rep)
-    seen = pattern_outline.photo(a, P, m["ppc"], under, json.loads(chart.read_text(encoding="utf-8"))["sizes"][skey].get("소매립"))
-    chart.write_text(json.dumps(dict(json.loads(chart.read_text(encoding="utf-8")), photo=seen), ensure_ascii=False, indent=1), encoding="utf-8")
+    C, chart, seen = charted(d, page, skey, C, m, kind, rep, a, P, front=front, back=back)
     if rep.r["status"] != "ok":
         print("review: stopping before the sim (see report.json)")
         return rep.save(chart=str(chart))
@@ -426,7 +417,7 @@ def main():
         chart.write_text(json.dumps(cj, ensure_ascii=False, indent=1), encoding="utf-8"); C = dict(C, 암홀=cj["sizes"][skey]["암홀"])
     else:
         return rep.save(chart=str(chart))
-    flat_points(d, front, back, P, m, dict(C, 암홀=float(np.hypot(under["width"], under["cap"]))) if under else C)
+    flat_points(d, front, back, P, m, C)
     mesh = ROOT / out / "box_mesh.npz"; made = []
     for cm, f in (("1.5", "box_mesh_c.npz"), (FINE_CM, "box_mesh.npz")):      # coarse to sew and dress, fine for the finish
         rc, log = sh(f"export PYTHONPATH=.pylib; env FORCE=1 {env} SP_CM={cm} bash drape/fit.sh {chart_r} {size_q} {name} BODY={B}_am30 BODY_MID={B} BODY_DOWN={B}_down", d / f"fit_{cm}.log")
@@ -460,11 +451,43 @@ def main():
               f"\n  Kaggle if Colab has no hours left (file as a private dataset): !rm -rf /content/j && mkdir -p /content && cp -r /kaggle/input/datasets/*/{name} /content/j && {run}\nthen python drape/gpu/fetch_result.py {name}: exit 0 and the path for --result, or 1 and what is wrong")
 
 
+def sleeves(C, front, back, cuff_w, rep):
+    """(the chart with the sleeve's width and cap under the arm, no chart says them; what was read of a long sleeve; of a short one)"""
+    look = lambda f: np.asarray(Image.open(f).convert("RGB"))
+    if C["소매길이"] > short_sleeve.LONGEST:
+        if not back:
+            return C, None, None
+        under, why = armhole_seam.read(look(back), C["총장"], C["소매길이"], cuff_w)
+        rep.check("the sleeve under the arm, from the back photo", True, why if under else f"not read, the usual cap is cut: {why}")
+        return (dict(C, 소매폭=under["width"], 소매산=under["cap"], 소매통단면=under["open"]) if under else C), under, None
+    if "가슴단면" not in C:
+        return C, None, None
+    photos = {k: look(f) for k, f in (("front", front), ("back", back)) if f}
+    short, why = short_sleeve.read(photos, C["총장"], C["소매길이"], C["가슴단면"])
+    rep.check("the short sleeve under the arm, from the flat photos", True, why if short else f"not read, the cap of other tees is cut: {why}")
+    return (dict(C, 소매폭=short["width"], 소매산=short["cap"]) if short else C), None, short
+
+
+def charted(d, page, size, C, m, kind, rep, rgb, P, front, back):
+    """(the chart's sizes with the sleeve read off the photos, the chart's file, what the photos show of the outline: it lies in the file too)"""
+    C, under, short = sleeves(C, front, back, m.get("cuff_w"), rep)
+    chart = write_chart(d, page, size, C, m, kind, rep)
+    done = json.loads(chart.read_text(encoding="utf-8"))
+    done["photo"] = pattern_outline.photo(rgb, P, m["ppc"], under, done["sizes"][size].get("소매립"), short)
+    chart.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+    return C, chart, done["photo"]
+
+
+def arm_hole(C):
+    """the chart with the arm hole the photo's sleeve takes, straight across"""
+    return dict(C, 암홀=float(np.hypot(C["소매폭"], C["소매산"]))) if "소매산" in C else C
+
+
 def like_photo(rep, Z, seen, cm):
     """the cut pattern against the outline the photos show (pattern_outline.py)"""
     rows = pattern_outline.off(Z["UV"], Z["pid"], Z["sew"], [str(x) for x in Z["names"]], seen, Z["shrink"])
     wrong = pattern_outline.wrong(rows)
-    unseen = [k for k in ("shoulder", "sleeve") if k not in seen]
+    unseen = [k for k in ("shoulder", "sleeve") if k not in seen and not (k == "sleeve" and "short sleeve" in seen)]
     rep.check(f"before the GPU, {cm} cm mesh: the pattern's outline is the photo's", not wrong,
               "; ".join(wrong) or f"{len(rows)} measures" + (f"; not read off the photos: {', '.join(unseen)}" if unseen else ""))
 

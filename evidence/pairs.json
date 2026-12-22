@@ -1234,5 +1234,31 @@
    "6": "right",
    "why": "right/left sides with fine creases, level hem, sleeves hanging naturally won; the other smooth, flaring like a tent"
   }
+ },
+ {
+  "set": "a731fab8bf",
+  "when": "2026-12-23 06:17",
+  "name": "m6120599",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "a731fab8bf",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "right",
+   "why": "1: right hangs in broad soft vertical folds, print intact; left crumpled like paper. 2: left has a clean sleeve that joins the body naturally; right has a stray flap behind the sleeve. 3: right gentle long folds and clean hem; left covered in small crumples, doubled cloth at the armpits. 4: left smooth sleeve and soft folds; right a pointed flap behind the sleeve. 5: left smooth shoulder line, undistorted dots; right bumpy shoulder edge, dark gap at the armpit. 6: right natural gather at the armpit, somewhat bulky; left a loose tongue of cloth at the armpit, papery wrinkles."
+  }
  }
 ]

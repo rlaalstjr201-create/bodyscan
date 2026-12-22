@@ -21,9 +21,9 @@ from scipy.spatial import cKDTree
 
 import pose_set
 
-FAULTS = (("dict(clavicle=5, shoulder01=10, upperarm01=16, upperarm02=8)", "dict(clavicle=0, shoulder01=0, upperarm01=39, upperarm02=0)"),
+FAULTS = (("dict(clavicle=1, shoulder01=10, upperarm01=18, upperarm02=8)", "dict(clavicle=0, shoulder01=0, upperarm01=37, upperarm02=0)"),
           ('(-0.8, "_am30"), (0.0, ""), (1.0, "_down")', '(1.0, "_am30"), (0.0, ""), (-0.8, "_down")'), ("ELBOW = 15", "ELBOW = 42"),
-          ("V[:, 2].min()]", "0.5]"), ("t * SHARE[\"clavicle\"], self.roll)", "t * SHARE[\"clavicle\"], 5 * self.roll)"), ("upperarm01=16", "upperarm01=2"),
+          ("V[:, 2].min()]", "0.5]"), ("t * SHARE[\"clavicle\"], self.roll)", "t * SHARE[\"clavicle\"], 5 * self.roll)"), ("upperarm01=18", "upperarm01=2"),
           ('p["phenotypes"].get(k, 0.0)', "0.5"), ("V=p.posed(t), F", "V=p.posed(t)[::-1 if t else 1], F"), ("[v[0], g * v[1], g * v[2]]", "[v[0], v[1], v[2]]"),
           ("ROOM = 0.008", "ROOM = -0.002"), ("p = Poser(run, float(roll))", "p = Poser(run)"), ("if off > 0.001:", "if off > 100:"))
 BROAD = dict(gender=0.0, muscle=0.2, weight=0.9, height=0.45)

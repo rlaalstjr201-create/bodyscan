@@ -2,12 +2,12 @@
  "pass": true,
  "checks": {
   "stretch": {
-   "value": 8.9,
+   "value": 7.4,
    "limit": 10.0,
-   "where": "(-0.16, +0.00, 1.23) right_sleeve_b 24 %"
+   "where": "(+0.17, +0.03, 1.24) left_sleeve_b 14 %"
   },
   "shear": {
-   "value": 2.2,
+   "value": 1.8,
    "limit": 5.0,
    "where": "below the limit the cloth behaves like paper: flat facets"
   },
@@ -27,9 +27,9 @@
    "where": "(+0.00, +0.12, 0.88) left_btorso"
   },
   "off_body": {
-   "value": 7.1,
+   "value": 7.2,
    "limit": 15.0,
-   "where": "(+0.17, +0.10, 1.13) left_btorso"
+   "where": "(-0.16, +0.12, 1.12) right_btorso"
   },
   "in_body": {
    "value": 0,
@@ -37,19 +37,19 @@
    "where": ""
   },
   "crease": {
-   "value": 0.2,
+   "value": 0.08,
    "limit": 0.5,
-   "where": "(-0.15, +0.01, 1.28) right_ftorso 162 deg"
+   "where": "(+0.16, +0.00, 1.30) left_btorso 180 deg"
   },
   "seam_fold": {
-   "value": 26.9,
+   "value": 25.0,
    "limit": 40.0,
-   "where": "(-0.15, +0.01, 1.28) right_ftorso 162 deg"
+   "where": "(+0.16, +0.00, 1.30) left_btorso 180 deg"
   },
   "spike": {
-   "value": 1,
+   "value": 0,
    "limit": 0,
-   "where": "(-0.01, +0.11, 0.88) right_btorso"
+   "where": ""
   },
   "notch": {
    "value": 0,
@@ -62,14 +62,14 @@
    "where": ""
   },
   "tex_shade": {
-   "value": 0.9,
+   "value": 0.8,
    "limit": 6.0,
-   "where": "(-0.22, +0.03, 1.46) right_btorso 7"
+   "where": "(-0.22, +0.02, 1.48) right_btorso 7"
   },
   "tex_stain": {
    "value": 0.0,
    "limit": 1.0,
-   "where": "(-0.16, +0.03, 1.52) right_btorso 6"
+   "where": "(-0.17, +0.06, 1.35) right_btorso 5"
   },
   "size": {
    "value": 0.0,
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "b4899ca4d1317100",
+ "garment": "3c3ad1f6c15ebadf",
  "code": "13e4128e607d43be",
- "body": "runs/model182c_s_down/fitted.npz",
- "when": "2026-12-23 02:47",
+ "body": "runs/model182d_s_down/fitted.npz",
+ "when": "2026-12-23 06:14",
  "prints": {
   "pass": true,
   "sides": {
@@ -138,6 +138,6 @@
    ],
    "back": "no print on either"
   },
-  "inputs": "c6b99f5fd56cbbed"
+  "inputs": "08f2b7c6df847047"
  }
 }

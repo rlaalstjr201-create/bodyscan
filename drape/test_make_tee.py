@@ -12,14 +12,16 @@ stays inside the straight panel and above the under-arm, the cap keeps its heigh
 same, so that front and back side seam stay as long as each other, and nothing else moved.
 (10) sleeve_edge: a sleeve the photo shows can be cut whatever arm hole the body still has, wider than it too, and has the photo's width and cap;
 where the photo shows none its edge is the arm hole's.
-Run: PYTHONPATH=".pylib;drape" python drape/test_make_tee.py [seed]     FAULT=stays|front|flat|deep|peak|inward|chord|short|split|seam|narrow|level|twice|ratio|default plants a fault"""
+(11) as (9) for a short sleeve, whose cap takes up half to nearly all of its length; where the photo shows none, a short sleeve's cap is half
+its arm hole (0.45 to 0.6) and a long one's a quarter.
+Run: PYTHONPATH=".pylib;drape" python drape/test_make_tee.py [seed]     FAULT=stays|front|flat|deep|peak|inward|chord|short|split|seam|narrow|level|twice|ratio|default|past|oneshare plants a fault"""
 import sys, os, ast, copy
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from prep_panels_lib import sample_edge, panel_outline
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); bad = []
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_tee.py"), encoding="utf-8").read(); ns = {"np": np, "copy": copy, "sample_edge": sample_edge, "panel_outline": panel_outline}      # the file is a script: only these are taken
 for x in ast.parse(src).body:
-    if (isinstance(x, ast.FunctionDef) and x.name in ("cut_cap", "crew_depth", "smooth_neck", "bow_neck", "true_armhole", "join_armhole", "as_cut", "to_chart", "raise_armhole", "sleeve_edge")) or (isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") == "CAP_SHARE"):
+    if (isinstance(x, ast.FunctionDef) and x.name in ("cut_cap", "crew_depth", "smooth_neck", "bow_neck", "true_armhole", "join_armhole", "as_cut", "to_chart", "raise_armhole", "sleeve_edge", "cap_share")) or (isinstance(x, ast.Assign) and (getattr(x.targets[0], "id", "") == "CAP_SHARE" or "SHORT_SHARE" in ast.dump(x.targets[0]) or "SEAM_SHARE" in ast.dump(x.targets[0]))):
         exec(ast.get_source_segment(src, x), ns)
 if FAULT == "flat":
     ns["CAP_SHARE"] = 0.0
@@ -167,11 +169,14 @@ for case in range(40):
     got = worn_sleeve(np.random.default_rng(19000 + 1000 * seed + case))
     if got:
         bad.append(f"(8) seed {seed} case {case}: {got}")
-def photo_sleeve(r):
+def photo_sleeve(r, short=False):
     """(9): a garment whose arm hole is made to fit a sleeve's width and cap, and what is wrong with it"""
     sh, ah, L = r.uniform(22, 28), r.uniform(21, 28), r.uniform(44, 56)
     angle, hole = np.radians(r.uniform(60, 80)), r.uniform(19, 25)
     width, cap = hole * np.sin(angle), hole * np.cos(angle)
+    if short:
+        L, width = r.uniform(19, 26), r.uniform(18.5, 22.5)
+        cap = r.uniform(0.5, 0.85) * L
     ring = lambda m: [{"endpoints": [i, (i + 1) % m]} for i in range(m)]
     pat = {"panels": {}}
     for n, k, d in (("left_ftorso", 1, 0.0), ("left_btorso", 1, 1.0), ("right_ftorso", -1, 0.0), ("right_btorso", -1, 1.0)):
@@ -219,4 +224,22 @@ for case in range(20):
     got = wide_sleeve(np.random.default_rng(29000 + 1000 * seed + case))
     if got:
         bad.append(f"(10) seed {seed} case {case}: {got}")
+if FAULT == "past":       # the search for the cap's height goes past the cuff, as until 2026-12-23
+    text = ast.get_source_segment(src, next(x for x in ast.parse(src).body if getattr(x, "name", "") == "true_armhole"))
+    assert "min(want, abs(V[top, 0]) - 1)" in text
+    exec(text.replace("min(want, abs(V[top, 0]) - 1)", "want"), ns)
+if FAULT == "oneshare":
+    ns["SHORT_SHARE"] = ns["CAP_SHARE"]
+for case in range(8):
+    try:
+        got = photo_sleeve(np.random.default_rng(31000 + 1000 * seed + case), short=True)
+    except AssertionError as e:
+        got = str(e)
+    if got:
+        bad.append(f"(11) seed {seed} case {case}: {got}")
+for long_, low, high in ((np.random.default_rng(seed).uniform(21, 30), 0.45, 0.6), (55.0, 0.2, 0.3)):
+    S = np.array([[0, 0], [long_, 0], [long_, -25], [0, -10]], float)
+    ns["cut_cap"](S, 1, 2, 25.0, None, ns["cap_share"]({"소매길이": long_}, 25.0))
+    if not low < (long_ - S[2, 0]) / 25 < high:
+        bad.append(f"(11) a sleeve {long_:.0f} long: cap {long_ - S[2, 0]:.1f} on an arm hole of 25")
 print("PASS" if not bad else "FAIL\n  " + "\n  ".join(bad[:6])); sys.exit(1 if bad else 0)

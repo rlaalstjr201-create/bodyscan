@@ -3,6 +3,7 @@
 (2) one thing cut otherwise than the photo (the shoulder too long, a sleeve too wide, its cap three times too high as the
     knit's was, by more than the limit and on one side only) is named, and nothing else is;
 (4) a cuff's rib that widens by 0.8 cm or more from its edge to its top is named, a column is not;
+(5) a short sleeve's width and cap are compared: cut as read it passes, one side 2.5 cm off or the two swapped is named;
 (3) the shoulder is read as long on a photo where it hangs lower and bent; one whose two sides differ is not read, and
     what is not read is not judged.
 Run: PYTHONPATH=".pylib;drape" python drape/test_pattern_outline.py [seed]     FAULT=mean|blind|lopsided|place|cap|cone plants a fault"""
@@ -123,6 +124,16 @@ for case in range(60):
         said = [s for s in po.wrong(po.off(*g, NAMES, {"cuff rib": [tall, d["cuff"] - 0.5]}, share)) if "rib" in s]
         if bool(said) != (more > 0):
             bad.append(f"(4) seed {seed} case {case}: a rib {more:.1f} cm wider at its top, said: {said}")
+    short = {"width": d["wide"], "cap": d["long"] - d["high"]}
+    seen = po.photo(np.zeros((40, 40, 3), np.uint8), P, ppc, short=short) if case == 0 else {"short sleeve": [short["width"], short["cap"]]}
+    if seen.get("short sleeve") != [short["width"], short["cap"]] or po.wrong(po.off(*g, NAMES, seen)):
+        bad.append(f"(5) seed {seed} case {case}: {short} cut as read: {seen}, {po.wrong(po.off(*g, NAMES, seen))}")
+    k, what, by = [("wide", "width", 2.5), ("wide", "width", -2.5), ("high", "cap", 2.5), ("high", "cap", -2.5)][case % 4]
+    e = dict(d, **{k: d[k] + by})
+    said = po.wrong(po.off(*(mesh(d, e) if case % 8 < 4 else mesh(e, d)), NAMES, seen))
+    turned = po.wrong(po.off(*g, NAMES, {"short sleeve": seen["short sleeve"][::-1]}))
+    if len(said) != 1 or what not in said[0] or len(turned) != 2:
+        bad.append(f"(5) seed {seed} case {case}: {k} {by} cm off on one side, said {said}; swapped, said {turned}")
     Q, ppc, c = points(d, r, apart=3.0)
     if po.shoulder(c, Q, ppc) or po.off(*mesh(d, d), NAMES, {}):
         bad.append(f"(3) seed {seed} case {case}: shoulders 3 cm apart on the photo, read as {po.shoulder(c, Q, ppc)}")

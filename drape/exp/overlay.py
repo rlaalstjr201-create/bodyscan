@@ -1,5 +1,6 @@
 """Our dressed figure's outline and shoulder seam over the worn photo, seen through a camera like the shop's: laid on by neck and hem.
-python drape/exp/overlay.py <photo> <middle x> <neck y> <hem y> <job.npz> <worn.npz> <out.png> [camera height m] [distance m]"""
+python drape/exp/overlay.py <photo> <middle x> <neck y> <hem y> <job.npz> <worn.npz> <out.png> [camera height m] [distance m] [turned, deg: how far
+the man has turned to his right; the neck is then laid on, the hem only for the scale]"""
 import sys
 
 import numpy as np
@@ -10,6 +11,8 @@ mid, top, hem = map(float, sys.argv[2:5])
 J, W = np.load(sys.argv[5]), np.load(sys.argv[6])
 high, far = (float(a) for a in (sys.argv[8:10] if len(sys.argv) > 9 else (1.0, 4.0)))
 V, B = W["V"], W["body"]
+turn = np.radians(float(sys.argv[10]) if len(sys.argv) > 10 else 0)
+V, B = (np.c_[X[:, 0] * np.cos(turn) - X[:, 1] * np.sin(turn), X[:, 0] * np.sin(turn) + X[:, 1] * np.cos(turn), X[:, 2]] for X in (V, B))
 see = lambda X: np.c_[X[:, 0], X[:, 2] - high] * (far / (far + X[:, 1]))[:, None]      # the front is -y
 P, Q = see(V), see(B)
 front = V[:, 1] < np.median(V[:, 1])

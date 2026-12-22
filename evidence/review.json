@@ -1,35 +1,55 @@
 {
- "code": "0a66a524051ad232",
+ "code": "b17bab30adaaba80",
  "reviewers": [
-  "a8c0da38a4efd6871",
-  "a5533f8cd452a5a62"
+  "a7044aa9acb94a78a",
+  "af2b9a17b4df32dbd"
  ],
  "findings": [
   {
-   "title": "a refused garment gets new judges when only the camera moved",
-   "proved_by": "gates.pack on m6192530 with the page exported again: NEW PACK where REFUSED was due; closed: looks are compared on fixed views",
+   "title": "short_sleeve counted hanging cuffs as body width: cap up to 3 cm too high",
+   "proved_by": "B: drawn tees with steep lower edges; now 0 to 1 of 30 off (v5_geo.py)",
    "fixed": true
   },
   {
-   "title": "pair.py sets the old framing beside the new one",
-   "proved_by": "pair.compare on m6192530 with only the page's head changed: 'ask' where 'same' was due; closed: pair.again",
+   "title": "a sleeve of 14 cm or less crashed make_tee.py or lost its under-arm seam",
+   "proved_by": "A r4.py, B v5_14.py: 8 to 17 cm cut now",
    "fixed": true
   },
   {
-   "title": "test_viewer_frame passes when gates.py does not frame by height, or the page carries another height",
-   "proved_by": "three faults planted, exit 0; closed: gates.shots is run and the addresses read",
+   "title": "a crumpled photo was accepted for one size alone (m3182323)",
+   "proved_by": "A read.py: refused in all four sizes now",
    "fixed": true
   },
   {
-   "title": "the look stored for pack 79601e10 was height-framed: one more pair of judges",
-   "proved_by": "real gates.pack in a temporary project made a new pack; closed: the look retaken from the same page, REFUSED again",
+   "title": "the wiring in product_build.py was not tested",
+   "proved_by": "B: eight planted faults, all caught (wire.py); the one call left in main() is run on a real garment",
    "fixed": true
   },
   {
-   "title": "seven planted faults in shots, pack, pair.again and compare pass the tests",
-   "proved_by": "mut2.py, exit 0; closed: caught in mut3.py, the mesh order no longer matters",
+   "title": "make_tee.py's script body was not tested: cap_share dropped, SHORT_CM 31/50, width and cap swapped",
+   "proved_by": "B: test_cut_tee.py catches all seven faults",
+   "fixed": true
+  },
+  {
+   "title": "test_short_sleeve.py missed EDGE_CM, HOLLOW, lie(), one sleeve, second photo and others",
+   "proved_by": "B v5_sleeve_faults.py: all caught now",
+   "fixed": true
+  },
+  {
+   "title": "the narrowest row misread round hems and tapered bodies",
+   "proved_by": "A shape6.py: 0 of 20 off by over 1.5 cm in every row now",
+   "fixed": true
+  },
+  {
+   "title": "a corner rounded by 3 cm was carried on as taper",
+   "proved_by": "A shape6.py: 4 of 20 off; with lie() back 0 of 20 (variants.py)",
+   "fixed": true
+  },
+  {
+   "title": "drawn tees with taper broke the test's own 1 cm promise",
+   "proved_by": "B v5_new.py; the slope is followed now, the promise is 1.3 cm for the cap, 200 tees within 1.2 (many2.py)",
    "fixed": true
   }
  ],
- "when": "2026-12-23 04:37"
+ "when": "2026-12-23 07:10"
 }

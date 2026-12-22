@@ -158,13 +158,26 @@ print("sleeve over-arm", round(float(np.ptp(sv[:, 0])), 1), "opening", round(flo
 # table of drop-shoulder against set-in sleeves, read 2026-12-12): the middle of both is taken, not what looks best.
 # Only where the photo does not show the sleeve: else width and cap are the photo's (소매폭, 소매산: armhole_seam.py).
 CAP_SHARE = 7.0 / 26.5
+# A tee's short sleeve is another: 0.50, 0.52 and 0.58 on the three whose photos show it (short_sleeve.py, 2026-12-23). Cut with
+# the share above, 25 cm wide for 21 to 22, it left a flap of cloth behind the hanging arm on every one of them
+SHORT_SHARE, SHORT_CM = 0.53, 35      # short_sleeve.LONGEST
+# The under-arm seam is no shorter than this share of the sleeve: 0.35 to 0.46 on the same three. A sleeve 13 cm long would
+# else be cut to its cuff
+SEAM_SHARE = 0.35
 
 
-def cut_cap(Vs, end, und, ah, width=None):
+def cap_share(C, ah):
+    """the usual cap over the arm hole's length ah, where the photo shows none"""
+    if C["소매길이"] > SHORT_CM:
+        return CAP_SHARE
+    return min(SHORT_SHARE, (1 - SEAM_SHARE) * C["소매길이"] / ah)
+
+
+def cut_cap(Vs, end, und, ah, width=None, share=CAP_SHARE):
     """the sleeve's armhole edge from the over-arm fold to the under-arm corner: as long as the body's armhole (ah), the corner
-    CAP_SHARE of it nearer the cuff, or where the sleeve is `width` wide"""
+    `share` of it nearer the cuff, or where the sleeve is `width` wide"""
     assert width is None or width < ah, f"a sleeve {width} cm wide does not fit an armhole of {ah:.1f}"
-    cap = CAP_SHARE * ah if width is None else np.sqrt(ah ** 2 - width ** 2)
+    cap = share * ah if width is None else np.sqrt(ah ** 2 - width ** 2)
     Vs[und] = [Vs[end, 0] - np.sign(Vs[end, 0]) * cap, -np.sqrt(ah ** 2 - cap ** 2)]
 
 
@@ -214,7 +227,7 @@ if STD and "암홀" in C and os.environ.get("TEE_SLEEVE", "1") == "1":   # TEE_S
         cuff = int(np.nonzero(~far & (Vs[:, 1] < -1))[0][0])
         # lengths straight from the chart (GarmentCode's sleeve length stops at 1.15 x arm; a sweatshirt's is longer)
         Vs[end, 0] = np.sign(Vs[end, 0]) * C["소매길이"]
-        cut_cap(Vs, end, und, sleeve_edge(C, C["암홀"]), C.get("소매폭")); Vs[cuff, 1] = -SLEEVE_OPEN
+        cut_cap(Vs, end, und, sleeve_edge(C, C["암홀"]), C.get("소매폭"), cap_share(C, C["암홀"])); Vs[cuff, 1] = -SLEEVE_OPEN
         pn["vertices"] = Vs.tolist()
         for e in pn["edges"]:
             e.pop("curvature", None)
@@ -285,7 +298,7 @@ def true_armhole(pat, width=None):
             if width is not None:
                 V[un, 1] = -width
                 side = np.sign(V[top, 0])
-                low, high = 0.0, want      # the cap's height
+                low, high = 0.0, min(want, abs(V[top, 0]) - 1)      # the cap's height: it ends before the cuff
                 for _ in range(40):
                     V[un, 0] = V[top, 0] - side * (low + high) / 2
                     curve(V, e, top, np.array([0.0, -1.0]), square(V, e, un, V[top]), width / 3, width / 4)
@@ -400,7 +413,7 @@ if chords and abs(np.mean(chords) - C["암홀"]) <= 1.5:
     for n, pn in pat["panels"].items():
         if "sleeve" in n:
             Vs = np.array(pn["vertices"], float); far = np.abs(Vs[:, 0]) > 1
-            und = int(np.nonzero(far & (Vs[:, 1] < -1))[0][0]); cut_cap(Vs, int(np.nonzero(far & (np.abs(Vs[:, 1]) < 1))[0][0]), und, sleeve_edge(C, ch), C.get("소매폭")); pn["vertices"] = Vs.tolist()
+            und = int(np.nonzero(far & (Vs[:, 1] < -1))[0][0]); cut_cap(Vs, int(np.nonzero(far & (np.abs(Vs[:, 1]) < 1))[0][0]), und, sleeve_edge(C, ch), C.get("소매폭"), cap_share(C, ch)); pn["vertices"] = Vs.tolist()
     print(f"sleeve armhole edge {C['암홀']} -> {ch:.1f} cm (the torso's straight armhole)")
 def as_cut(pat):
     """the sizes a shop would measure on the pattern as it leaves here, cm: shoulder, tip to tip; chest, the body laid flat at its widest under the arm; hem; length"""
