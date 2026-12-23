@@ -1527,5 +1527,31 @@
    "6": "right",
    "why": "1: right has a smooth round neckline, left collar kinked and angular; both too smooth, pointed shoulder corners. 2: left armhole seam cleaner, sleeve more natural; small. 3: right body and hem hang more evenly, print straighter; small. 4: left collar closer to the neck, sleeve seam a smooth arc, right a small gap at the front of the collar. 5: right collar an even round curve, left bent, flattened corner and a dent. 6: right softer folds at the armhole, left sleeve flatter and stiffer; both a lumpy outline on the far shoulder; small."
   }
+ },
+ {
+  "set": "1ebf476378",
+  "when": "2026-12-23 16:07",
+  "name": "m6120599",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "right",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "set": "1ebf476378",
+   "1": "right",
+   "2": "right",
+   "3": "left",
+   "4": "right",
+   "5": "left",
+   "6": "left",
+   "why": "1: the right has an evenly round collar like the flat photo and calm vertical folds, while the left collar edge is kinked and flattened at the bottom. 2: the right collar lies closed against the neck and the row of dots is fully visible, while the left collar stands off with a dark gap at the front and the dots disappear into a fold. 3: the left back hangs as one wide, flat panel with sleeves meeting it cleanly, like the flat photo, while the right back panel is pinched narrow with the side cloth showing behind it and bunching at the armholes. 4: the right neckline runs smoothly into the chest and the print is easier to read, while the left has a dark notch where the collar lifts at the front. 5: the left collar is a smooth, even round band, while the right collar dips to a slightly angular point with creases below it; the left does lose part of the 'm' print in a side fold, so this is a close call. 6: the left has one believable fold at the back armhole and a clean sleeve, while the right has a puffy dent and a pointed lump of cloth at the underarm."
+  }
  }
 ]
