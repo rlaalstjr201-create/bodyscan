@@ -16,8 +16,8 @@ p = pose_set.Poser(run, roll)
 def body(collar, whole):
     """as runs/<body>_s_down: one subdivision, a man's"""
     pose_set.SHARE.update(clavicle=collar, shoulder01=10, upperarm01=whole - collar - 18, upperarm02=8)
-    t = p.lowest(1.0)
-    return smooth_body.loop_closed(p.posed(t), p.F)[0], t
+    t, elbow = p.hanging()
+    return smooth_body.loop_closed(p.posed(t, elbow), p.F)[0], t
 
 
 old, t0 = body(5, 39)

@@ -18,7 +18,7 @@ import pose_set
 run, out = sys.argv[1:3]
 body = pose_set.Poser(run, float(sys.argv[3]) if len(sys.argv) > 3 else pose_set.ROLL)
 B, F, lab = body.bones, body.F, body.lab
-T = body.lowest(1.0)      # as far down as pose_set.py let them hang
+T, ELBOW = body.hanging()      # as far down as pose_set.py let them hang
 
 
 def posed(extra):
@@ -26,7 +26,6 @@ def posed(extra):
     return body.turned(turns | extra)
 
 
-ELBOW = body.elbow(T)
 at = lambda X, b: X[B.index(b + ".L")]
 bend = {}
 for f, turn, to in [(k, (18, 28, 18), "wrist") for k in "2345"] + [("1", (12, 10, 10), "finger2-1")]:

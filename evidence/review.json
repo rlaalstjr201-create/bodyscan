@@ -1,60 +1,40 @@
 {
- "code": "49226e2299dc6981",
+ "code": "d1fd9c448dff5ee4",
  "reviewers": [
   "a7044aa9acb94a78a",
   "af2b9a17b4df32dbd"
  ],
  "findings": [
   {
-   "title": "trousers of a like hue touching the tee are read as the tee",
-   "proved_by": "A wc3.py, B v32-v36: 44 % of the mask was jeans",
+   "title": "Where the arms stop early the forearm still swings outwards",
+   "proved_by": "own run on heavy bodies; now aimed at the turn where the arms stop",
    "fixed": true
   },
   {
-   "title": "skin is read as the cloth of brown, camel, beige tees",
-   "proved_by": "A wc2.py, wc3.py",
+   "title": "The test does not see upperarm01=18 or an elbow turned about another axis",
+   "proved_by": "mutants run by the reviewer; both are planted now and caught",
    "fixed": true
   },
   {
-   "title": "a missing photo or a worn.json without a list ends in a traceback",
-   "proved_by": "A and B: run on made-up folders",
+   "title": "Heavy men are refused",
+   "proved_by": "own run through main(); hanging() falls back and none of the bodies tried is refused",
    "fixed": true
   },
   {
-   "title": "one photo alone is believed, against AGREE's own text",
-   "proved_by": "B: m7870287 has one worn photo",
+   "title": "The elbow's skin folds through itself on heavy bodies",
+   "proved_by": "crossing faces counted by both reviewers; aimed() measures the fold, none cross now",
    "fixed": true
   },
   {
-   "title": "the test does not catch `largest` taken out",
-   "proved_by": "B: planted, passed",
+   "title": "fold() counts the trunk's skin, so the limit is loose on two heavy men",
+   "proved_by": "man 165/90 53 deg and 170/100 71 deg; arm labels only: 37 and 41",
    "fixed": true
   },
   {
-   "title": "plain red cloth is refused as like skin",
-   "proved_by": "A wc4.py, wc5.py; B v37.py",
-   "fixed": true
-  },
-  {
-   "title": "trousers are read in part under a tee wider than long",
-   "proved_by": "B v39.py: up to 0.20 of the mask",
-   "fixed": true
-  },
-  {
-   "title": "a belt or gap parts tee and trousers and the trousers are read",
-   "proved_by": "A wc5.py: 1.00 of the mask in all three photos",
-   "fixed": true
-  },
-  {
-   "title": "the second hue step throws away that there are two garments",
-   "proved_by": "A wc6.py, B v41.py: answer 1.01, .99, 1.12 for 1.5, .92, 1.04",
-   "fixed": true
-  },
-  {
-   "title": "an unreadable photo, a bare list, a string for worn end in a traceback",
-   "proved_by": "A wc4.py",
+   "title": "The test does not see the arm label taken out of fold()",
+   "proved_by": "fd2.py; the test's big man is now 170 cm 100 kg with ROLL, planted fault caught at 71 deg",
    "fixed": true
   }
  ],
- "when": "2026-12-23 18:20"
+ "when": "2026-12-23 21:28"
 }

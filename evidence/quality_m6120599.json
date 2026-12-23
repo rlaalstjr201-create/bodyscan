@@ -2,12 +2,12 @@
  "pass": true,
  "checks": {
   "stretch": {
-   "value": 7.1,
+   "value": 7.4,
    "limit": 10.0,
-   "where": "(-0.17, +0.04, 1.24) right_sleeve_b 14 %"
+   "where": "(+0.17, +0.04, 1.23) left_sleeve_b 17 %"
   },
   "shear": {
-   "value": 1.9,
+   "value": 2.0,
    "limit": 5.0,
    "where": "below the limit the cloth behaves like paper: flat facets"
   },
@@ -29,7 +29,7 @@
   "off_body": {
    "value": 7.4,
    "limit": 15.0,
-   "where": "(-0.17, +0.10, 1.13) right_btorso"
+   "where": "(+0.17, +0.10, 1.12) left_btorso"
   },
   "in_body": {
    "value": 0,
@@ -37,14 +37,14 @@
    "where": ""
   },
   "crease": {
-   "value": 0.06,
+   "value": 0.08,
    "limit": 0.5,
-   "where": "(+0.15, +0.00, 1.30) left_ftorso 166 deg"
+   "where": "(-0.15, +0.04, 1.30) right_btorso 158 deg"
   },
   "seam_fold": {
-   "value": 21.6,
+   "value": 25.1,
    "limit": 40.0,
-   "where": "(+0.15, +0.00, 1.30) left_ftorso 166 deg"
+   "where": "(-0.15, +0.04, 1.30) right_btorso 158 deg"
   },
   "spike": {
    "value": 0,
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "466c344928317a87",
+ "garment": "6ca2b2fed3099279",
  "code": "13e4128e607d43be",
- "body": "runs/model182t_s_down/fitted.npz",
- "when": "2026-12-23 18:14",
+ "body": "runs/model182u_s_down/fitted.npz",
+ "when": "2026-12-23 19:56",
  "prints": {
   "pass": true,
   "sides": {

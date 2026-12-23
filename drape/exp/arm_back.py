@@ -25,8 +25,9 @@ def down(back):
         return turned(turns)
     p.turned = more
     try:
-        t = p.lowest(1.0)
-        return p.posed(t), t, p.room(p.posed(t))
+        t, elbow = p.hanging()
+        V = p.posed(t, elbow)
+        return V, t, p.room(V)
     finally:
         p.turned = turned
         assert shared == pose_set.SHARE

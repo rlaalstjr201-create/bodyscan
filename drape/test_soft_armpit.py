@@ -52,13 +52,13 @@ def bodies(seed):
     r = np.random.default_rng(seed)
     with tempfile.TemporaryDirectory() as d:
         p = poser(d, BROAD, r)
-        t = p.lowest(1.0)
-        got = [("hanging", *smooth(p, p.posed(t))), ("lower", *smooth(p, p.posed(t + 0.15)))]
+        t, elbow = p.hanging()
+        got = [("hanging", *smooth(p, p.posed(t, elbow))), ("lower", *smooth(p, p.posed(t + 0.15, elbow)))]
         for name, shape in (("slim", SLIM), ("170 cm 80 kg", CREASED)):
             p = poser(d, shape, r)
-            got.append((name, *smooth(p, p.posed(p.lowest(1.0)))))
+            got.append((name, *smooth(p, p.posed(*p.hanging()))))
         p = poser(d, BREASTS, r)
-        got.append(("held out", *smooth(p, p.posed(-0.8))))
+        got.append(("held out", *smooth(p, p.posed(-0.8, elbow))))
     return got
 
 

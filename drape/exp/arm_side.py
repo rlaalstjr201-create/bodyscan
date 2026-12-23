@@ -16,7 +16,7 @@ a = np.radians(turn)
 ims = []
 for back in map(float, sys.argv[10:]):
     p.turned = lambda t, back=back: plain({**t, "upperarm01": (back, *t["upperarm01"][1:])} if "upperarm01" in t else t)
-    V = p.posed(p.lowest(1.0))
+    V = p.posed(*p.hanging())
     X = np.c_[V[:, 0] * np.cos(a) - V[:, 1] * np.sin(a), V[:, 0] * np.sin(a) + V[:, 1] * np.cos(a), V[:, 2]]
     s = 4 / (4 + X[:, 1])
     x, y = mid + X[:, 0] * s * k, top + ((neck - 1) - (X[:, 2] - 1) * s) * k

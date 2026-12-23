@@ -2,7 +2,7 @@
   python drape/pose_set.py <run> <out run> [deg the collarbones turn the shoulders back, ROLL]
 Writes <out>_am30, <out> and <out>_down. The turn is shared by collarbone, shoulder and upper arm and the skin is the
 model's own. pose_body.py turns one joint and blends the skin by distance: at 38 deg the shoulder stood out like a ball (seen
-by the user, 2026-12-22). The elbows are bent 15 deg, as pose_body.py's ELBOW.
+by the user, 2026-12-22). The forearms hang by FOREARM.
 The arms hang only as far down as leaves ROOM to hips and thighs: on a broader man the hands went 2 cm into them. Only for a
 body that is what its parameters give: a scanned or re-posed one is refused, pose_body.py keeps those (code review, 2026-12-22)."""
 import json
@@ -18,14 +18,18 @@ import trimesh
 from scipy.spatial import cKDTree
 
 # deg, arms hanging. Collarbone and whole (37) are read off one man's worn photo, his outline laid over ours (exp/overlay.py,
-# 2026-12-23); with 5 and 39, a guess, the shoulders fell 1 cm lower than his and the arms hung 2.8 cm closer together
-SHARE = dict(clavicle=1, shoulder01=10, upperarm01=18, upperarm02=8)
+# 2026-12-23); with 5 and 39, a guess, the shoulders fell 1 cm lower than his and the arms hung 2.8 cm closer together. 18 for upperarm01, found with the
+# shoulders at -12 deg, left the arms 2 cm further apart at the elbows than his with -6; with 20 and FOREARM they are within 1.5 cm from elbow to hand
+SHARE = dict(clavicle=1, shoulder01=10, upperarm01=20, upperarm02=8)
 POSES = ((-0.8, "_am30"), (0.0, ""), (1.0, "_down"))
 # deg, minus is forwards. By the hem: a tee's front hangs higher than its back the further back the shoulders are, 0.6 cm at -12, 1.4 at -6, 2.9 at 0,
 # 5.6 at 12; 1.6 on the shop's photos of one man (front and back). -12, read off the shoulder's width in one front photo, lost to -6 by 1 to 5
 # (2026-12-23). On one body the difference moved by 0.5 with a slightly other sleeve: the hem alone says some 3 to 10 deg forwards
 ROLL = -6.0
-ELBOW = 15
+# deg off straight down with the arms hanging, outwards and forwards. Bent 15 deg about the axis that opens the elbow quickest, the forearms went 4 outwards
+# (his outline narrows below the elbow; 4 to 5 cm too wide at the wrists). Forwards a front photo does not tell: 17 before, 22 keeps the hands off the hips
+FOREARM = (1.0, 22.0)
+FOLD = 45.0      # deg between neighbouring triangles at the elbow: as sharp as on bodies whose arms hang all the way (35 to 44)
 ROOM = 0.008      # m between a hanging arm and the body, for the cloth
 UNDER = 0.03      # of the height: so far under the armpit, where arm and side join, the cloth of sleeve and side needs that room
 
@@ -57,31 +61,29 @@ class Poser:
         turns["clavicle"] = (0, t * SHARE["clavicle"], self.roll)
         return self.turned(turns)
 
-    def bend(self, at, s="L"):
-        """deg between upper arm and forearm"""
-        a, e, w = (at[self.bones.index(f"{n}.{s}")] for n in ("upperarm01", "lowerarm01", "wrist"))
-        c = (e - a) @ (w - e) / np.linalg.norm(e - a) / np.linalg.norm(w - e)
-        return float(np.degrees(np.arccos(c)))
+    def forearm(self, at, s="L"):
+        """deg off straight down, outwards and forwards"""
+        x, y, z = at[self.bones.index(f"wrist.{s}")] - at[self.bones.index(f"lowerarm01.{s}")]
+        return np.degrees([np.arctan2(x if s == "L" else -x, -z), np.arctan2(-y, -z)])
 
     def elbow(self, t):
-        """the turn that opens the elbow, about the axis that opens it quickest, to ELBOW"""
-        one = np.eye(3) * 5
-        g = np.array([self.bend(self.arms(t, x)[1]) - self.bend(self.arms(t, -x)[1]) for x in one])
-        g /= -np.linalg.norm(g)
-        x = 0.0
+        """the elbow's turn that brings the forearm to FOREARM with the arms t of the way down"""
+        e = np.zeros(3)
         for _ in range(12):
-            off = self.bend(self.arms(t, x * g)[1]) - ELBOW
-            if abs(off) < 0.05:
-                return x * g
-            x += off      # a degree opens it by nearly a degree
-        raise SystemExit("the elbow does not come to its bend")
+            now = self.forearm(self.arms(t, e)[1])
+            off = FOREARM - now
+            if abs(off).max() < 0.05:
+                return e
+            by = np.stack([self.forearm(self.arms(t, e + d)[1]) - now for d in np.eye(3) * 2], 1) / 2
+            e = e + np.linalg.pinv(by) @ off      # the least turn that does it
+        raise SystemExit("the forearm does not come to its place")
 
     def stood(self, V):
         """on z = 0, the trunk over the middle"""
         return V - np.r_[V[self.lab == 0, :2].mean(0), V[:, 2].min()]
 
-    def posed(self, t, elbow=None):
-        return self.stood(self.arms(t, self.elbow(t) if elbow is None else elbow)[0])
+    def posed(self, t, elbow):
+        return self.stood(self.arms(t, elbow)[0])
 
     def room(self, V):
         """m between the forearms and hands and the body beside them, below 0 inside it: between the surfaces, filled with
@@ -112,7 +114,7 @@ class Poser:
 
     def pit(self):
         """share of the height where arm and side join, the arms half way down"""
-        V = self.posed(0.0)
+        V = self.posed(0.0, np.zeros(3))      # the elbow is far below
         return next(z for z in np.arange(0.80, 0.62, -0.005) if self.apart(V, z) is not None)
 
     def beside(self, V, pit):
@@ -120,20 +122,48 @@ class Poser:
         and 80 kg pressed his arms to his chest (0.4 to 3 mm over 12 cm) and the solver found no way for the sleeve (2026-12-23)"""
         return min(self.apart(V, z) or 0.0 for z in np.linspace(0.62, pit - UNDER, 24))      # 7 mm apart, the last one at its end
 
-    def lowest(self, t):
-        """the lowest turn up to t that leaves ROOM"""
-        pit = self.pit()
-        elbow = self.elbow(t)      # nearly the same at every turn
-        free = lambda x: min(self.room(self.posed(x, elbow)), self.beside(self.posed(x, elbow), pit)) >= ROOM
-        if free(t):
-            return t
-        lo, hi = 0.0, t      # from 0.3 on, a woman of 160 cm and 84 kg was refused: her arms have the room at 0.1 (code review, 2026-12-23)
-        if not free(lo):
+    def free(self, t, elbow, pit):
+        """whether the arms, t of the way down, leave ROOM"""
+        V = self.posed(t, elbow)
+        return min(self.room(V), self.beside(V, pit)) >= ROOM
+
+    def lowest(self, elbow, pit):
+        """the lowest turn that leaves ROOM"""
+        if self.free(1.0, elbow, pit):
+            return 1.0
+        lo, hi = 0.0, 1.0      # from 0.3 on, a woman of 160 cm and 84 kg was refused: her arms have the room at 0.1 (code review, 2026-12-23)
+        if not self.free(lo, elbow, pit):
             raise SystemExit("no room between arms and body")
         for _ in range(6):
             mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if free(mid) else (lo, mid)
+            lo, hi = (mid, hi) if self.free(mid, elbow, pit) else (lo, mid)
         return lo
+
+    def fold(self, t, elbow):
+        """deg, the sharpest between two neighbouring triangles of the arm's skin round the elbow"""
+        V, at = self.arms(t, elbow)
+        skin = trimesh.Trimesh(V, self.F, process=False)
+        near = np.isin(self.lab, [2, 3]) & (np.linalg.norm(V - at[self.bones.index("lowerarm01.L")], axis=1) < 0.12)      # not the trunk beside it
+        return np.degrees(skin.face_adjacency_angles[near[skin.face_adjacency_edges].all(1)].max())
+
+    def aimed(self, t):
+        """the elbow aimed with the arms t of the way down, or as little lower as keeps its skin from folding. Aimed where a heavy man's arms
+        stop, at 0.2 to 0.4, it lay flat on itself, and its folds were taken for the trunk: he was refused (code review, 2026-12-23)"""
+        most = max(FOLD, self.fold(t, self.elbow(1.0)))
+        for aim in np.r_[np.arange(t, 1.0, 0.1), 1.0]:
+            if self.fold(t, elbow := self.elbow(aim)) <= most:
+                return elbow
+
+    def hanging(self):
+        """(how far down the arms hang, the elbow's turn). The forearm is aimed where the arms stop: aimed at arms all the way down, those of a man of 78 kg
+        swung 12 deg out (code review, 2026-12-23)"""
+        pit, elbow = self.pit(), self.elbow(1.0)
+        first = t = self.lowest(elbow, pit)
+        for _ in range(3):
+            if self.free(t, turn := self.aimed(t), pit):
+                return t, turn
+            t = self.lowest(turn, pit) if self.free(0.0, turn, pit) else 0.0
+        return first, elbow
 
 
 def main(run, out, roll=ROLL):
@@ -141,10 +171,11 @@ def main(run, out, roll=ROLL):
     off = abs(p.stood(p.turned({})[0]) - p.stood(p.V)).max()
     if off > 0.001:
         raise SystemExit(f"{run} is not the body its parameters give ({off * 100:.1f} cm off): made again it would lose what was changed, use pose_body.py")
+    down, elbow = p.hanging()      # the elbow the same in all three
     for t, tail in POSES:
-        t = p.lowest(t) if t > 0 else t
+        t = down if t > 0 else t
         os.makedirs(out + tail, exist_ok=True)
-        np.savez(f"{out}{tail}/fitted.npz", V=p.posed(t), F=p.F, lab=p.lab)
+        np.savez(f"{out}{tail}/fitted.npz", V=p.posed(t, elbow), F=p.F, lab=p.lab)
         shutil.copy(f"{run}/fit_params2.json", out + tail)
         print(f"{out}{tail}: {t:.2f} of the way down")
 

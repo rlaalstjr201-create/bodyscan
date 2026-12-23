@@ -4,7 +4,7 @@
   "stretch": {
    "value": 5.9,
    "limit": 10.0,
-   "where": "(+0.23, +0.06, 1.40) left_btorso 10 %"
+   "where": "(-0.23, +0.01, 1.41) right_ftorso 10 %"
   },
   "shear": {
    "value": 1.5,
@@ -37,14 +37,14 @@
    "where": ""
   },
   "crease": {
-   "value": 0.02,
+   "value": 0.01,
    "limit": 0.5,
-   "where": "(-0.17, +0.03, 1.24) right_btorso 114 deg"
+   "where": "(-0.17, +0.03, 1.24) right_btorso 120 deg"
   },
   "seam_fold": {
-   "value": 16.9,
+   "value": 16.1,
    "limit": 40.0,
-   "where": "(-0.17, +0.03, 1.24) right_btorso 114 deg"
+   "where": "(-0.17, +0.03, 1.24) right_btorso 120 deg"
   },
   "spike": {
    "value": 0,
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "84d617fa34322363",
+ "garment": "dc5df0323cb987ac",
  "code": "13e4128e607d43be",
- "body": "runs/model176t_s_down/fitted.npz",
- "when": "2026-12-23 16:15",
+ "body": "runs/model176v_s_down/fitted.npz",
+ "when": "2026-12-23 20:43",
  "prints": {
   "pass": true,
   "sides": {

@@ -1605,5 +1605,57 @@
    "6": "left",
    "why": "1: Left keeps the folds a deeper green, like dyed cotton in shade, and the lit cloth has the soft muted tone of the flat photo; right has greyish, dirty-looking shadows on a flat, minty base, though its overall contrast is calmer. 2: Right's shaded back panel stays green and reads as the same cloth in shadow, although slightly too saturated under the arm; left's back panel turns grey-brown, as if it were a different or stained fabric. 3: Left shows clear soft folds with green shadows and natural light falloff across the back; right has grey patches in the folds and a more uniform, plastic-looking mint. 4: Right's shaded front remains green and consistent with the sleeve and back; left's front fades to a dull grey-green that does not match the rest of the shirt. 5: Right has a muted cotton-like green with gentle tonal variation and green shade by the sleeve; left is a flatter, more artificial mint with grey shadows at the armpit and centre fold. 6: Left has softer highlights on the shoulder and green shadows in the folds, like real jersey; right is more evenly minty with greyish folds and a near-black grey area under the arm."
   }
+ },
+ {
+  "set": "c2641f2808",
+  "when": "2026-12-23 20:02",
+  "name": "m6120599",
+  "won": 3,
+  "lost": 2,
+  "same": 1,
+  "new": [
+   "left",
+   "left",
+   "left",
+   "right",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "c2641f2808",
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "left",
+   "5": "left",
+   "6": "same",
+   "why": "1: Slight preference: the left body narrows a little at the waist and opens softly at the hem like worn jersey, while the right hangs as a straight-sided box with harder dark vertical bands and sleeves that stick out a little more. 2: The left has one broad, believable diagonal fold falling from the underarm to the hem, while the right has a narrower, streaky fold with faint ribbed shading beside the arm. 3: The left back falls in smoother, broader folds with a calmer hem, while the right has more small crumples along the lower left side and hem that look like dented film rather than heavy cotton. 4: Slight preference: the chest folds beside the sleeve are cleaner and longer on the left, while the right has short, wobbly, drip-like ridges there. 5: The left underarm closes in a cleaner fold, while the right shows a jagged, almost black notch where sleeve meets body; the left does hide more of the 'm' print in a fold. 6: The collar, shoulder seam, sleeve and back folds are nearly identical, and both show the same faint ribbed shading under the arm, so I cannot tell which is more photographic."
+  }
+ },
+ {
+  "set": "50fe4b0360",
+  "when": "2026-12-23 20:46",
+  "name": "m7870287",
+  "won": 5,
+  "lost": 1,
+  "same": 0,
+  "new": [
+   "left",
+   "left",
+   "right",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "50fe4b0360",
+   "1": "left",
+   "2": "left",
+   "3": "right",
+   "4": "right",
+   "5": "right",
+   "6": "right",
+   "why": "1: the shirt is almost identical in both, but on the left the arms hang in a more natural standing pose and there are slightly more soft creases low on the body, while on the right the arms are held out like a mannequin; the left's sleeves still flare stiffly away from the arms. 2: the left shows a few more soft diagonal folds on the lower side panel, while the right's side is flatter and smoother; the difference is small. 3: the print and drape are practically the same, but the right's arms hang naturally beside the shirt while the left's are spread out stiffly; the right's sleeves still stand out wide and stiff. 4: the right has faint soft folds and shading on the side below the sleeve, while the left's side is smoother and more plastic; the difference is small. 5: the right's arms hang closer to the body, so it looks more like a person standing, while the left's arms are splayed; collar, print and shoulder are the same, and both have a lumpy far shoulder edge. 6: the right's arm falls more naturally out of the sleeve, while the left's arms angle outward; the cloth is nearly the same, and both are too smooth, with a bumpy far shoulder outline."
+  }
  }
 ]
