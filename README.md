@@ -119,8 +119,6 @@ DeepFashion2 때문에 지금 구성 그대로는 상업용으로 쓸 수 없습
 | [`gates.py`](gates.py), [`evidence/`](evidence) | 시험과 심사를 통과해야 커밋·공개되게 하는 장치와 그 기록 |
 | [`charts/`](charts) | 사이즈표 예시 |
 | 맨 위의 `fit*.py`, `measure.py` 등과 [`blender/`](blender) | 먼저 했던 작업: 영상으로 체형 재기. `measure.py`와 `garment_fit.py`는 옷 만들기에서도 씁니다 |
-| [`reports/`](reports), [`research_notes/`](research_notes) | 시작할 때 한 조사와 논문 메모 |
 
 - 명령과 절차: [drape/HARNESS.md](drape/HARNESS.md)
 - 실패까지 적은 작업 기록: [drape/LOG.md](drape/LOG.md)
-- 먼저 했던 영상으로 체형 재기: [docs/body-measurement-notes.md](docs/body-measurement-notes.md)
