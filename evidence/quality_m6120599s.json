@@ -1,0 +1,143 @@
+{
+ "pass": true,
+ "checks": {
+  "stretch": {
+   "value": 6.8,
+   "limit": 10.0,
+   "where": "(+0.15, +0.10, 1.34) left_btorso 12 %"
+  },
+  "shear": {
+   "value": 1.9,
+   "limit": 5.0,
+   "where": "below the limit the cloth behaves like paper: flat facets"
+  },
+  "turned_up": {
+   "value": 0.0,
+   "limit": 5.0,
+   "where": ""
+  },
+  "crossing": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "seam_open": {
+   "value": 0.0,
+   "limit": 0.1,
+   "where": "(-0.00, +0.11, 0.85) left_btorso"
+  },
+  "off_body": {
+   "value": 8.6,
+   "limit": 15.0,
+   "where": "(-0.08, -0.16, 0.91) right_ftorso"
+  },
+  "in_body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "crease": {
+   "value": 0.09,
+   "limit": 0.5,
+   "where": "(-0.15, +0.03, 1.31) right_ftorso 157 deg"
+  },
+  "seam_fold": {
+   "value": 23.1,
+   "limit": 40.0,
+   "where": "(-0.15, +0.03, 1.31) right_ftorso 157 deg"
+  },
+  "spike": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "notch": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "tex_stretch": {
+   "value": 0.0,
+   "limit": 3.0,
+   "where": ""
+  },
+  "tex_shade": {
+   "value": 0.8,
+   "limit": 6.0,
+   "where": "(-0.22, +0.07, 1.47) right_btorso 7"
+  },
+  "tex_stain": {
+   "value": 0.0,
+   "limit": 1.0,
+   "where": "(-0.22, +0.05, 1.47) right_ftorso 5"
+  },
+  "size": {
+   "value": 0.0,
+   "limit": 1.0,
+   "where": "총장: 72.0 cut, 72.0 on the chart"
+  },
+  "fabric": {
+   "value": 0,
+   "limit": 0,
+   "where": "SED-1044"
+  },
+  "body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  }
+ },
+ "garment": "ecf7d78a729868ca",
+ "code": "13e4128e607d43be",
+ "body": "runs/model182s_s_down/fitted.npz",
+ "when": "2026-12-23 14:02",
+ "prints": {
+  "pass": true,
+  "sides": {
+   "front": [
+    [
+     "print 1 width",
+     10.0,
+     9.99,
+     0.01,
+     0.5,
+     true
+    ],
+    [
+     "print 1 height",
+     17.3,
+     17.16,
+     0.14,
+     0.86,
+     true
+    ],
+    [
+     "print 1 middle",
+     -10.75,
+     -10.81,
+     0.06,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_neck",
+     40.6,
+     40.73,
+     -0.13,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_hem",
+     14.07,
+     14.11,
+     -0.04,
+     1.0,
+     true
+    ]
+   ],
+   "back": "no print on either"
+  },
+  "inputs": "2cf4096bd1a319cf"
+ }
+}

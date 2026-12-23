@@ -1,30 +1,40 @@
 {
- "code": "267816e91d16a414",
+ "code": "2153b16d0b7ed662",
  "reviewers": [
   "a7044aa9acb94a78a",
   "af2b9a17b4df32dbd"
  ],
  "findings": [
   {
-   "title": "beside() stopped up to 1.7 cm short of its bound and measured between corners: 8.3 mm said, 3.0 mm there",
-   "proved_by": "A arms2.py arms3.py; 24 levels up to the bound, outlines filled; arms5.py: all of ten bodies over 8 mm",
+   "title": "pressed skin turned over at the join of arm and side, 34 faces on 170d",
+   "proved_by": "B v21.py v20.py v19.py; after TILT none on 31 bodies, A pit2.py, B v24.py",
    "fixed": true
   },
   {
-   "title": "heavy bodies with room were refused, the search began at turn 0.3",
-   "proved_by": "B v17.py, woman 160/84; from 0 on, v18.py; a heavy body in the test",
+   "title": "the fold under large soft breasts was pressed as an armpit",
+   "proved_by": "A cups.py, B v20.py; only arm against trunk now, A cups2.py: nothing moves on 14 bodies",
    "fixed": true
   },
   {
-   "title": "breasts cut as outlines of their own were measured as arms",
-   "proved_by": "B v14_ring.py v16.py; the outermost two are the arms, v18.py; such a body in the test",
+   "title": "skin through skin in new places at the top of the armpit",
+   "proved_by": "A pitnew.py posed_man_w10 and model182s; skin already through is pushed apart too: fewer everywhere and none lower down, A pit2.py, B v24.py",
    "fixed": true
   },
   {
-   "title": "test (13) did not see a limit of 3 instead of 2",
-   "proved_by": "A lc_mut.py lc.py; light 2.2 to 2.7 times apart in the test, fault strict; lc13.py",
+   "title": "the test passed with the height limit removed",
+   "proved_by": "B v21.py; planted as a fault",
+   "fixed": true
+  },
+  {
+   "title": "two new creases of 63 deg on 170 cm, 80 kg",
+   "proved_by": "A crease.py, B v23.py; FOLD; none on 31 bodies",
+   "fixed": true
+  },
+  {
+   "title": "rule (1) of the test promised room on levels right under the join",
+   "proved_by": "A rule1.py; the last two levels left out, as A measured on 31 bodies, and the levels run past the join",
    "fixed": true
   }
  ],
- "when": "2026-12-23 13:17"
+ "when": "2026-12-23 14:43"
 }

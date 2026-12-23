@@ -1,7 +1,15 @@
 {
- "code": "267816e91d16a414",
- "when": "2026-12-23 13:17",
+ "code": "2153b16d0b7ed662",
+ "when": "2026-12-23 14:42",
  "tests": {
+  "test_soft_armpit.py 0": {
+   "ok": true,
+   "tail": "m\ncaught: if True: | hanging: 20 faces turned over\ncaught: deep > 0.002 | hanging: 72 crossings, 96 before\ncaught: m.face_adjacency_angles > 9 | 170 cm 80 kg: 2 new creases\ncaught: (beside < 0.0002) | hanging: 6.8 mm apart before, 6.8 after\ncaught: (ROOM - facing(V, N, arm, on)) / 9 | hanging: 76 crossings, 96 before\ncaught: pass | arms held out, and skin moved by 4.9 mm\nseed 0: ok, 9 tight levels"
+  },
+  "test_soft_armpit.py 1": {
+   "ok": true,
+   "tail": "aught: if True: | hanging: 20 faces turned over\ncaught: deep > 0.002 | hanging: 72 crossings, 100 before\ncaught: m.face_adjacency_angles > 9 | 170 cm 80 kg: 2 new creases\ncaught: (beside < 0.0002) | hanging: 7.1 mm apart before, 7.1 after\ncaught: (ROOM - facing(V, N, arm, on)) / 9 | hanging: 84 crossings, 100 before\ncaught: pass | arms held out, and skin moved by 4.9 mm\nseed 1: ok, 11 tight levels"
+  },
   "test_short_sleeve.py 0": {
    "ok": true,
    "tail": "ght: if False: | case 0: ValueError('max() arg is an empty sequence')\ncaught: {\"width\": cap, \"cap\": width} | case 0: (1) 19.6 wide, cap 9.4, 5.5 hidden, read {'width': 9.2, 'cap': 19.6}: front left: 19.5 wide, cap 9.2, \ncaught: for side, hand in ((-1, \"left\"), (-1, \"right\")): | case 0: (2) left and right differ: read {'width': 19.7, 'cap': 5.3}, front left: 19.7 wide, cap 5.3, 5.5 cm hi\nseed 0: ok"
@@ -40,7 +48,7 @@
   },
   "test_pose_set.py 0": {
    "ok": true,
-   "tail": "| C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpngyoid0n/b is not the body its parameters give (16.4 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -15.9 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 0: ok"
+   "tail": "| C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp4mhc21ec/b is not the body its parameters give (16.4 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -15.9 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 0: ok"
   },
   "test_pose_set.py 1": {
    "ok": true,
@@ -392,7 +400,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_right 0.76 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner"
   }
  }
 }

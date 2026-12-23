@@ -2,8 +2,9 @@
 The mesh's faces are 1.6 cm (up to 2.5) across on the chest and shoulders, the cloth's 0.75 cm: cloth laid on it took over its flats and corners
 (blind judges, 2026-12-12: "facets" in the shoulder's outline, the chest "like bent card"). One Loop subdivision, the rule for triangle meshes: every
 face becomes four, the old points keep their numbers (landmarks, labels) and move by less than the flats were off. Then full_bust: the tips of the
-breasts are points on this body, and cloth hung from a point has a corner in its outline (blind judges, both garments, 2026-12-13)."""
+breasts are points on this body, and cloth hung from a point has a corner in its outline (blind judges, both garments, 2026-12-13). Last, soft_armpit.pressed: arm and side give way to cloth where they touch."""
 import sys, pathlib
+from soft_armpit import pressed
 import numpy as np
 
 
@@ -31,6 +32,7 @@ def full_bust(V, F, R=0.08, k=0.01):
 
 if __name__ == "__main__":
     for p in sys.argv[1:]:
-        p = pathlib.Path(p); d = np.load(p / "fitted.npz"); V, F, E = loop_closed(d["V"], d["F"]); V, tips = full_bust(V, F); n = len(d["V"]); move = np.linalg.norm(V[:n] - d["V"], axis=1); import re
-        out = p.parent / re.sub(r"(_am30|_down)?$", lambda m: "_s" + (m.group(1) or ""), p.name, count=1); out.mkdir(exist_ok=True); np.savez_compressed(out / "fitted.npz", V=V, F=F, lab=np.r_[d["lab"], d["lab"][E[:, 0]]])
+        p = pathlib.Path(p); d = np.load(p / "fitted.npz"); V, F, E = loop_closed(d["V"], d["F"]); V, tips = full_bust(V, F); lab = np.r_[d["lab"], d["lab"][E[:, 0]]]; V = pressed(V, F, np.isin(lab, [2, 3]))
+        n = len(d["V"]); move = np.linalg.norm(V[:n] - d["V"], axis=1); import re
+        out = p.parent / re.sub(r"(_am30|_down)?$", lambda m: "_s" + (m.group(1) or ""), p.name, count=1); out.mkdir(exist_ok=True); np.savez_compressed(out / "fitted.npz", V=V, F=F, lab=lab)
         print(f"{out}: {len(F)} faces, bust filled out round points {tips}, old points moved by {np.median(move) * 1000:.2f} mm (99 % under {np.percentile(move, 99) * 1000:.1f})")
