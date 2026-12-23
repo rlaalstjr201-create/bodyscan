@@ -1,5 +1,5 @@
 """The three poses a garment is put on in, for a body with fit_params2.json (model_body.py): arms out, half way, hanging.
-  python drape/pose_set.py <run> <out run> [deg the collarbones turn the shoulders, 0; -12 stood nearest the shop's man]
+  python drape/pose_set.py <run> <out run> [deg the collarbones turn the shoulders back, ROLL]
 Writes <out>_am30, <out> and <out>_down. The turn is shared by collarbone, shoulder and upper arm and the skin is the
 model's own. pose_body.py turns one joint and blends the skin by distance: at 38 deg the shoulder stood out like a ball (seen
 by the user, 2026-12-22). The elbows are bent 15 deg, as pose_body.py's ELBOW.
@@ -21,6 +21,10 @@ from scipy.spatial import cKDTree
 # 2026-12-23); with 5 and 39, a guess, the shoulders fell 1 cm lower than his and the arms hung 2.8 cm closer together
 SHARE = dict(clavicle=1, shoulder01=10, upperarm01=18, upperarm02=8)
 POSES = ((-0.8, "_am30"), (0.0, ""), (1.0, "_down"))
+# deg, minus is forwards. By the hem: a tee's front hangs higher than its back the further back the shoulders are, 0.6 cm at -12, 1.4 at -6, 2.9 at 0,
+# 5.6 at 12; 1.6 on the shop's photos of one man (front and back). -12, read off the shoulder's width in one front photo, lost to -6 by 1 to 5
+# (2026-12-23). On one body the difference moved by 0.5 with a slightly other sleeve: the hem alone says some 3 to 10 deg forwards
+ROLL = -6.0
 ELBOW = 15
 ROOM = 0.008      # m between a hanging arm and the body, for the cloth
 UNDER = 0.03      # of the height: so far under the armpit, where arm and side join, the cloth of sleeve and side needs that room
@@ -132,7 +136,7 @@ class Poser:
         return lo
 
 
-def main(run, out, roll=0.0):
+def main(run, out, roll=ROLL):
     p = Poser(run, float(roll))
     off = abs(p.stood(p.turned({})[0]) - p.stood(p.V)).max()
     if off > 0.001:

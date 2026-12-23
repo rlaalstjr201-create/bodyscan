@@ -1,40 +1,32 @@
 """The body as it is shown: the garment was computed on <run>_down; here its fingers hang half bent and it wears plain dark
 trousers, as a shop's model does. Neither touches a tee, and neither goes into the cloth's computation.
-  python show_body.py <run> <out run> [the roll given to pose_set.py]      e.g. runs/model182b runs/model182b_show"""
+  python show_body.py <run> <out run> [the roll given to pose_set.py, its ROLL]      e.g. runs/model182t runs/model182t_show"""
 import json
 import os
 import subprocess
 import sys
 
-import anny
 import numpy as np
-import roma
-import torch
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ARGS, ROLLED = sys.argv[1:3], (sys.argv[3] if len(sys.argv) > 3 else "0")
-sys.argv = ["", ARGS[0], "", "1", ROLLED]
-src = open(os.path.join(HERE, "pose_set.py"), encoding="utf-8").read().split("\nfor t, tail in")[0]
-exec(src)      # its pose, with the same model and turns
-run, out = ARGS
+sys.path.insert(0, os.path.dirname(HERE))
+import pose_set
+
+run, out = sys.argv[1:3]
+body = pose_set.Poser(run, float(sys.argv[3]) if len(sys.argv) > 3 else pose_set.ROLL)
+B, F, lab = body.bones, body.F, body.lab
+T = body.lowest(1.0)      # as far down as pose_set.py let them hang
 
 
 def posed(extra):
-    M = torch.eye(4).repeat(1, len(B), 1, 1)
-    turns = {b: (0, a, 0) for b, a in SHARE.items()} | {"lowerarm01": ELBOW, "clavicle": (0, SHARE["clavicle"], ROLL)} | extra
-    for b, v in turns.items():
-        for s, g in (("L", 1), ("R", -1)):
-            r = np.radians([v[0], g * v[1], g * v[2]])
-            M[0, B.index(f"{b}.{s}"), :3, :3] = roma.rotvec_to_rotmat(torch.tensor(r[None], dtype=torch.float32))[0]
-    with torch.no_grad():
-        o = m(pose_parameters=M, phenotype_kwargs=ph, local_changes_kwargs=torch.zeros(1, len(m.local_change_labels)))
-    return o["vertices"][0].numpy().astype(float), o["bone_poses"][0].numpy()[:, :3, 3].astype(float)
+    turns = {b: (0, T * a, 0) for b, a in pose_set.SHARE.items()} | {"lowerarm01": ELBOW, "clavicle": (0, T * pose_set.SHARE["clavicle"], body.roll)}
+    return body.turned(turns | extra)
 
 
-ELBOW = elbow(1.0)
+ELBOW = body.elbow(T)
 at = lambda X, b: X[B.index(b + ".L")]
 bend = {}
 for f, turn, to in [(k, (18, 28, 18), "wrist") for k in "2345"] + [("1", (12, 10, 10), "finger2-1")]:
@@ -51,7 +43,9 @@ V = posed(bend)[0]
 V -= np.r_[V[lab == 0, :2].mean(0), V[:, 2].min()]
 old = np.load(run + "_down/fitted.npz")["V"]
 far = np.linalg.norm(V - old, axis=1)
-print("moved points:", int((far > 1e-3).sum()), "highest at", V[far > 1e-3, 2].max().round(2), "m")
+if far[V[:, 2] > 0.55 * V[:, 2].max()].max() > 1e-3:
+    sys.exit(f"not the body the garment was computed on: {far[V[:, 2] > 0.55 * V[:, 2].max()].max() * 1000:.0f} mm off above the hands; another roll?")
+print("moved points, all of the hands:", int((far > 1e-3).sum()))
 os.makedirs(out, exist_ok=True)
 np.savez(out + "/fitted.npz", V=V, F=F, lab=lab)
 subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "smooth_body.py"), out], check=True)
