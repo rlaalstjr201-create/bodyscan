@@ -62,7 +62,7 @@
    "where": ""
   },
   "tex_shade": {
-   "value": 0.8,
+   "value": 0.9,
    "limit": 6.0,
    "where": "(-0.22, +0.03, 1.47) right_btorso 7"
   },
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "b0d9a0be2db8160f",
+ "garment": "466c344928317a87",
  "code": "13e4128e607d43be",
  "body": "runs/model182t_s_down/fitted.npz",
- "when": "2026-12-23 16:04",
+ "when": "2026-12-23 18:14",
  "prints": {
   "pass": true,
   "sides": {

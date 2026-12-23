@@ -46,7 +46,7 @@
 | 몸 | 체형, 자세, 매끈하게 | `make_proxy_body.py`, `pose_body.py`, `pose_legs.py`, `smooth_body.py` |
 | 옷본 | 치수를 판으로, 판을 몸 둘레에 배치 | `make_tee.py`, `make_pants.py`, `prep_*.py`, `rib_shape.py`, `gpu/wrap_sleeve.py` |
 | 천 계산 | 봉제, 입히기, 결과 받기, 원단 값 | `gpu/`(`fetch_result.py` 포함), `fabrics.json` |
-| 겉모습 | 사진에서 텍스처, 라벨, 솔기 | `flat_texture.py`, `cloth_pieces.py`, `prints.py`(프린트) |
+| 겉모습 | 사진에서 텍스처, 라벨, 솔기 | `flat_texture.py`, `cloth_pieces.py`, `prints.py`(프린트), `worn_colour.py`(빛에 따른 색) |
 | 화면 | 3D 뷰어 | `export_viewer.py` |
 | 판정 | 품질 검사, 비교, 심사, 커밋 검사 | `quality_gate.py`, `pattern_outline.py`, `pair.py`, `remarks.py`, `gates.py` |
 | 진행 | 위 기둥을 순서대로 부르기만 한다 | `product_build.py`의 `main`, `finish` |

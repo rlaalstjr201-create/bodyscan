@@ -1579,5 +1579,31 @@
    "6": "right",
    "why": "1: the right keeps the wide boxy body of the real shirt and its sleeves rest on the arms, while the left body is narrower and its sleeves stick out stiffly like wings away from the hanging arms. 2: the right hangs straighter from chest and back with an even hem, while the left swings forward at the front and flares at the back hem like a stiff bell. 3: the left has the boxy width of the real shirt with sleeves filled by the arms and a flat readable print, while the right has sleeves standing out from the arms with empty space under them and a narrower body. 4: the left falls more calmly with a level hem and a sleeve that follows the arm, while the right pushes forward at the front and kicks out at the back hem. 5: the left sleeve lies over the arm and the chest is broad with soft folds at the armhole, while the right sleeve stands off the arm as a stiff wide tube with a sharp corner at the shoulder; the difference is small. 6: the right has a smoother shoulder line and a sleeve that follows the arm, while the left has a lumpier far shoulder and a sleeve that juts out stiffly from the hanging arm; the difference is small."
   }
+ },
+ {
+  "set": "a079c81f48",
+  "when": "2026-12-23 16:59",
+  "name": "m6120599",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "a079c81f48",
+   "1": "left",
+   "2": "right",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "left",
+   "why": "1: Left keeps the folds a deeper green, like dyed cotton in shade, and the lit cloth has the soft muted tone of the flat photo; right has greyish, dirty-looking shadows on a flat, minty base, though its overall contrast is calmer. 2: Right's shaded back panel stays green and reads as the same cloth in shadow, although slightly too saturated under the arm; left's back panel turns grey-brown, as if it were a different or stained fabric. 3: Left shows clear soft folds with green shadows and natural light falloff across the back; right has grey patches in the folds and a more uniform, plastic-looking mint. 4: Right's shaded front remains green and consistent with the sleeve and back; left's front fades to a dull grey-green that does not match the rest of the shirt. 5: Right has a muted cotton-like green with gentle tonal variation and green shade by the sleeve; left is a flatter, more artificial mint with grey shadows at the armpit and centre fold. 6: Left has softer highlights on the shoulder and green shadows in the folds, like real jersey; right is more evenly minty with greyish folds and a near-black grey area under the arm."
+  }
  }
 ]

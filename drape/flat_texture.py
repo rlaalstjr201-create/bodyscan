@@ -12,6 +12,7 @@ from prep_panels_lib import sample_edge
 import cloth_pieces as cp
 import prints
 import back_place
+import worn_colour
 from back_place import back_map
 from cloth_mask import cloth_mask
 from cloth_pieces import gaussian_filter
@@ -478,7 +479,10 @@ def fill(block):
 
 
 list(side_by_side(fill, blocks))
-high += TH * gaussian_filter(tags, 0.8); thick = gaussian_filter(high, 0.3 * SC)[::4, ::4].astype(np.float32); high += cp.grain(tex, SC) * (1 - np.clip(tags - face, 0, 1)) * (1 - ink); lightly = cp.light_colour(fr, fgood); up = cp.lit(fr, fgood, lightly); tex = cp.brighter(tex, up) * (1 - ink[..., None]) + cp.brighter(tex, np.full(3, np.mean(up))) * ink[..., None] if printed else cp.brighter(tex, up); print(f"lit cloth {up.round(2).tolist()} times the middle colour")
+high += TH * gaussian_filter(tags, 0.8); thick = gaussian_filter(high, 0.3 * SC)[::4, ::4].astype(np.float32); high += cp.grain(tex, SC) * (1 - np.clip(tags - face, 0, 1)) * (1 - ink); lightly = cp.light_colour(fr, fgood)
+if (lightly == 1).all():      # lit too evenly to tell
+    lightly = worn_colour.follows(pdir, np.median(fr[fgood], 0))
+up = cp.lit(fr, fgood, lightly); tex = cp.brighter(tex, up) * (1 - ink[..., None]) + cp.brighter(tex, np.full(3, np.mean(up))) * ink[..., None] if printed else cp.brighter(tex, up); print(f"lit cloth {up.round(2).tolist()} times the middle colour")
 tex = np.clip(tex, 0, 255); H, W = tex.shape[:2]; uv = np.zeros((len(UV), 2))
 for k, n in enumerate(names):
     s_ = pid == k; uv[s_] = np.c_[(place[n][0] + UV[s_, 0]) * SC / W, 1 - (place[n][1] - UV[s_, 1]) * SC / H]

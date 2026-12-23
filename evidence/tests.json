@@ -1,7 +1,15 @@
 {
- "code": "df222646c3c33ba6",
- "when": "2026-12-23 16:01",
+ "code": "49226e2299dc6981",
+ "when": "2026-12-23 18:48",
  "tests": {
+  "test_worn_colour.py 0": {
+   "ok": true,
+   "tail": "PASS"
+  },
+  "test_worn_colour.py 1": {
+   "ok": true,
+   "tail": "PASS"
+  },
   "test_soft_armpit.py 0": {
    "ok": true,
    "tail": "m\ncaught: if True: | hanging: 20 faces turned over\ncaught: deep > 0.002 | hanging: 72 crossings, 96 before\ncaught: m.face_adjacency_angles > 9 | 170 cm 80 kg: 2 new creases\ncaught: (beside < 0.0002) | hanging: 6.8 mm apart before, 6.8 after\ncaught: (ROOM - facing(V, N, arm, on)) / 9 | hanging: 76 crossings, 96 before\ncaught: pass | arms held out, and skin moved by 4.9 mm\nseed 0: ok, 9 tight levels"
@@ -52,7 +60,7 @@
   },
   "test_pose_set.py 1": {
    "ok": true,
-   "tail": "| C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp7qyvoz2l/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -15.9 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
+   "tail": "| C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpngih_wk0/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -15.9 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
   },
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -400,7 +408,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_right 0.76 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner"
   }
  }
 }
