@@ -10,5 +10,17 @@
    "answers": 4,
    "when": "2026-12-23 05:35"
   }
+ ],
+ "other": [
+  {
+   "what": "narrowest of the eight dots on the chest, width over height: a fold hid half of them (exp/dots.py)",
+   "photo": 0.92,
+   "before": 0.33,
+   "after": 0.83,
+   "after_judging": "79601e10",
+   "latest": "79601e10",
+   "answers": 4,
+   "when": "2026-12-23 07:11"
+  }
  ]
 }

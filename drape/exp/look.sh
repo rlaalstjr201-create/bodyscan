@@ -22,5 +22,6 @@ cp "$3" $o/box_mesh.npz
 if [ -n "$FLAT" ]; then cp $FLAT/* $o/flat/; else python drape/flat_texture.py $o/draped.npz $4 $5 $o/flat/tex > $o/texture.log 2>&1; fi
 SEAM_RELAX=0 SMOOTH=1 EDGE_MM=${EDGE_MM:-2.0} python drape/export_viewer.py viewer/_$n.html $6 "$o/draped.npz:$n:tex=$o/flat/tex.png;$o/flat/tex_uv.npz" > $o/viewer.log 2>&1
 rm -f $o/view_*.png      # one at a time (shoot.py): three at once failed when memory was short
+PYTHONUTF8=1 python drape/exposure.py viewer/_$n.html
 for k in 1 2 3; do python drape/exp/shoot.py $n 100 | tail -1; done
 ls $o

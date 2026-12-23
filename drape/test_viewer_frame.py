@@ -18,7 +18,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).parent
 FAULTS = (("z * of", "z"), ("far * of", "far"), ("/ SET_ON", "/ SET_ON ** 2"), ("[:, 1])", "[:, 0])"), ("np.ptp(np", "np.max(np"),
           ("html.find(FIGURE)", "html.find('const DATA')"), ("not 0.5 < tall < 2.6", "False"))
-OTHERS = (("enumerate(views))", "enumerate(VIEWS))"), ("VIEWS if fixed else frame()", "frame()"))
+OTHERS = (("enumerate(views) if", "enumerate(VIEWS) if"), (" if v[0] in only", ""), ("VIEWS if fixed else frame()", "frame()"))
 VIEWS = ((0, 4, 1.12, 1.5), (90, 4, 1.12, 1.5), (35, 30, 1.25, 1.1))
 HALF = np.tan(np.radians(5.1)) * 3      # the page's lens: half the picture's height for each metre of distance
 
@@ -89,6 +89,10 @@ def sent(gates_text, vf, r):
             want = [(a, e, z * of, d * of) for a, e, z, d in g.VIEWS]
             if np.abs(np.array([to[f"view_{k + 1}.png"] for k in range(6)]) - want).max() > 0.002:
                 return f"the browser is not sent to the {'fixed views' if fixed else 'views of this figure'}"
+        to.clear()
+        g.shots("x", t, only=(0, 2))
+        if sorted(to) != ["view_1.png", "view_3.png"]:
+            return "other views are drawn than those asked for"
     return None
 
 

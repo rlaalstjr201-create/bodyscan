@@ -10,8 +10,9 @@ in a random order, and says which looks more like the real garment. product_buil
   python drape/pair.py make <name> <old folder with view_1..6.png> <viewer page>      an experiment: pictures and brief only, the answer moves no file
 Only the garment's files go back (pattern, cloth, texture, page), not the code that made them: that is git's. Judges: opus. Small changes of light or colour it cannot tell
 apart (six of six alike): not worth a round."""
-import sys, json, random, pathlib, shutil, time
+import sys, os, json, random, pathlib, shutil, time
 from PIL import Image, ImageChops
+import exposure
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent; EV = ROOT / "evidence"; sys.path.insert(0, str(ROOT)); import gates
 BRIEF = """In {d} there are pictures. flat_1.jpg, flat_2.jpg: photographs of the front and the back of a garment. pair_1.png to pair_6.png: each shows two computer
@@ -152,14 +153,34 @@ def make(name, old, page):
     v = EV / "pair" / (name + "_views"); v.mkdir(parents=True, exist_ok=True); gates.shots(page, v); sheet(name, old, v, page=page)
 
 
+def relit(name, own, page):
+    """the kept version's page is this one from now on: put back after a lost comparison, it came back in its old light (code review, 2026-12-23)"""
+    beside = own.with_suffix(".new")
+    shutil.copyfile(page, beside)
+    try:
+        os.replace(beside, own)
+    except PermissionError:
+        beside.unlink()
+        raise SystemExit(f"{own} is open in another program: close it, then python drape/pair.py compare {name}")
+    filed = kept(name) / f"evidence/page_{name}.json"
+    if filed.exists():
+        gates.put(filed, {**gates.load(filed), "page": gates.sha([own])})
+
+
 def again(name):
     """the kept version's page photographed now: its stored pictures may have been framed otherwise, and an unchanged garment
     was then no longer the same (code review, 2026-12-23)"""
+    own = kept(name) / f"viewer/{name}.html"
     page = ROOT / f"viewer/_kept_{name}.html"
     out = ROOT / f"drape/out_{name}/kept_again"
     out.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(kept(name) / f"viewer/{name}.html", page)
+    shutil.copyfile(own, page)
     try:
+        try:      # else the one with the better light wins, whatever its cloth (code review, 2026-12-23)
+            exposure.expose(page)
+            relit(name, own, page)
+        except ValueError as e:
+            print(f"the kept version is shown in its old light: {e}")
         gates.shots(page.stem, out)
     finally:
         page.unlink()

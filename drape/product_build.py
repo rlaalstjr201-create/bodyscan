@@ -49,7 +49,8 @@ NEXT = {"pattern": "mend the pattern or its points, then stage 1 again (product_
         "texture": "--result again with the same file: pattern and cloth stay"}
 TOLD = "the job says how creased the garment is and how its edges end"
 HELD = "what the judges keep saying has a measured cause"
-MADE = {HELD: "upload", "worn cloth taken over": "cloth", "texture made": "texture", "3D viewer written": "texture", "the file for the GPU host made": "upload"}      # checks by the stage they are of; every other one is the pattern's
+LIT = "the cloth on the page as bright as in the product's photos"
+MADE = {HELD: "upload", "worn cloth taken over": "cloth", "texture made": "texture", LIT: "texture", "3D viewer written": "texture", "the file for the GPU host made": "upload"}      # checks by the stage they are of; every other one is the pattern's
 
 
 def broken(checks, quality):
@@ -586,6 +587,10 @@ def steps(rep, name, out, shown, dir_r, result, old):
     rep.quality = json.loads(f.read_text(encoding="utf-8"))["checks"] if (f := ROOT / f"evidence/quality_{name}.json").exists() else {}
     rep.check(GATE, rcg == 0,
               "; ".join(l.strip()[:60] for l in logg.splitlines() if "FAIL" in l) or "all checks pass")
+    if rc3 == 0:
+        rc4, log4 = sh(f"export PYTHONPATH='.pylib;drape'; python drape/exposure.py viewer/{name}.html", d / "exposure.log")
+        if not rep.check(LIT, rc4 == 0, log4.strip().splitlines()[-1] if log4.strip() else ""):
+            return
     if not rep.check("3D viewer written", rc3 == 0 and sh(f"python gates.py page {name}", d / "page.log")[0] == 0, f"viewer/{name}.html"):
         return
     rep.entry.update(viewer=f"viewer/{name}.html", draped=f"{out}/draped.npz")

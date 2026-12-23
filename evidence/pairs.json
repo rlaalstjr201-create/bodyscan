@@ -1260,5 +1260,57 @@
    "6": "right",
    "why": "1: right hangs in broad soft vertical folds, print intact; left crumpled like paper. 2: left has a clean sleeve that joins the body naturally; right has a stray flap behind the sleeve. 3: right gentle long folds and clean hem; left covered in small crumples, doubled cloth at the armpits. 4: left smooth sleeve and soft folds; right a pointed flap behind the sleeve. 5: left smooth shoulder line, undistorted dots; right bumpy shoulder edge, dark gap at the armpit. 6: right natural gather at the armpit, somewhat bulky; left a loose tongue of cloth at the armpit, papery wrinkles."
   }
+ },
+ {
+  "set": "8c52528392",
+  "when": "2026-12-23 09:58",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "8c52528392",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "right",
+   "why": "1: right hangs in broad soft vertical folds with a calmer surface like the real heavy cotton jersey, while left is covered in small crumpled dents that look like paper; 2: left has a clean front edge and a smooth back, while right shows a sliver of print/cloth poking out at the front edge, a stepped hem corner and more crumpling at the lower back; 3: right has a smooth back with a few long soft folds close to the real garment, while left is crumpled all over with small sharp dents; 4: left has a clean continuous back edge and hem with gentle folds, while right has a stepped notch at the back hem corner and more small crumples; 5: left keeps the lettering readable on a gently curved front, while right has a sharp fold at the side that swallows part of the letters, though its surface is otherwise similar; 6: right has a smoother back with soft long folds and a natural underarm fold, while left has more small crumpled dents across the back."
+  }
+ },
+ {
+  "set": "31be59f8cd",
+  "when": "2026-12-23 09:58",
+  "name": "m6192530",
+  "won": 3,
+  "lost": 3,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "right",
+   "left",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "set": "31be59f8cd",
+   "1": "left",
+   "2": "right",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "left",
+   "why": "1: left has soft continuous folds running from the shoulder into the sleeve and a body that hangs naturally, while right is a stiff box with hard grey vertical bands and dented, more flared sleeves. 2: right has a sleeve that falls in one clean line to the hem, while left has a sharp pointed corner of cloth sticking out behind the sleeve at the underarm. 3: left has smooth sleeve folds and a clean side outline, while right has crumpled dents at the back of the left sleeve and the front panel showing as a separate flap beyond the back at the hem. 4: left has a clean sleeve outline and calm side drape, while right has a pointed underarm corner, a ragged sleeve opening and a dark dent beside the arm. 5: right has believable long folds at the armhole and a clean gap between sleeve and body, while left has a blurry dark smudge at the armpit that looks like a rendering fault. 6: left has a sleeve that hangs smoothly from the shoulder, though the fold at the back of the armhole is a little stiff, while right has a hard pointed flap jutting out under the sleeve and a small notch on the shoulder outline."
+  }
  }
 ]

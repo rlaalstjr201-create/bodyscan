@@ -322,7 +322,7 @@ const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, 0.85, 0); ct
     const az = (+q.get("az") || 0) * Math.PI / 180, el = (+q.get("el") || 0) * Math.PI / 180, d = (+q.get("d") || 4.2) * FAR;
     cam.position.set(ctl.target.x + d * Math.cos(el) * Math.sin(az), ctl.target.y + d * Math.sin(el), ctl.target.z + d * Math.cos(el) * Math.cos(az)); } }
 ctl.update();
-// set so that cloth facing forward is as bright as in the product's photo (light in all: 3.1 of pi), from behind 0.9 of it, from the sides 0.75: until
+// set so that cloth facing forward is as bright as in the product's photo (light in all: 3.1 of pi; each garment's own strength comes after, exposure.py), from behind 0.9 of it, from the sides 0.75: until
 // 2026-12-12 it was 0.62, and every blind judge found the garments darker than their photographs. More of it from the lamps since 2026-12-13 (1.9 + 1.9 before): cloth looked "uniformly shaded" to every judge.
 // From the front that was not enough: the tee's lightest place was 1.7 times its darkest, in its photo 2.9. The light now comes from the side, as a studio's does. With 0.7 and 4.0
 // the knit's darkest twentieth was half as bright as in its photo ("crushed to black"), with 1.05 and 3.4 the tee looked flat again: between the two (2026-12-13)

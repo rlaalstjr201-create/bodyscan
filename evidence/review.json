@@ -1,55 +1,70 @@
 {
- "code": "b17bab30adaaba80",
+ "code": "45510b3fc671fb24",
  "reviewers": [
   "a7044aa9acb94a78a",
   "af2b9a17b4df32dbd"
  ],
  "findings": [
   {
-   "title": "short_sleeve counted hanging cuffs as body width: cap up to 3 cm too high",
-   "proved_by": "B: drawn tees with steep lower edges; now 0 to 1 of 30 off (v5_geo.py)",
+   "title": "one weaker light for all garments made white and burgundy darker than their photos",
+   "proved_by": "A others.py, B v7_light.py; each garment has its own strength now (exposure.py)",
    "fixed": true
   },
   {
-   "title": "a sleeve of 14 cm or less crashed make_tee.py or lost its under-arm seam",
-   "proved_by": "A r4.py, B v5_14.py: 8 to 17 cm cut now",
+   "title": "pair compared two versions in different light",
+   "proved_by": "B, kept 3.4 against 2.99; again() sets the kept version's light",
    "fixed": true
   },
   {
-   "title": "a crumpled photo was accepted for one size alone (m3182323)",
-   "proved_by": "A read.py: refused in all four sizes now",
+   "title": "folds_now.py had another scale and wider boxes than the photo",
+   "proved_by": "A scale.py, B v7_fair.py; S = 456/857, the same cloth",
    "fixed": true
   },
   {
-   "title": "the wiring in product_build.py was not tested",
-   "proved_by": "B: eight planted faults, all caught (wire.py); the one call left in main() is run on a real garment",
+   "title": "no test noticed the light's strength or its wiring",
+   "proved_by": "A last.py wire2.py wire3.py, B v7_strength.py v8_faults.py; test_exposure.py, eleven planted faults caught",
    "fixed": true
   },
   {
-   "title": "make_tee.py's script body was not tested: cap_share dropped, SHORT_CM 31/50, width and cap swapped",
-   "proved_by": "B: test_cut_tee.py catches all seven faults",
+   "title": "very white cloth burnt out or was refused",
+   "proved_by": "A exp1.py real_page.py, B v8_white.py; stops at 0.90 linear",
    "fixed": true
   },
   {
-   "title": "test_short_sleeve.py missed EDGE_CM, HOLLOW, lie(), one sleeve, second photo and others",
-   "proved_by": "B v5_sleeve_faults.py: all caught now",
+   "title": "old kept pages could not be given the light",
+   "proved_by": "A exp1.py, B v8_pages.py; renewed()",
    "fixed": true
   },
   {
-   "title": "the narrowest row misread round hems and tapered bodies",
-   "proved_by": "A shape6.py: 0 of 20 off by over 1.5 cm in every row now",
+   "title": "a failed light check sent back to the pattern",
+   "proved_by": "B v8_misc.py; stage texture",
    "fixed": true
   },
   {
-   "title": "a corner rounded by 3 cm was carried on as taper",
-   "proved_by": "A shape6.py: 4 of 20 off; with lie() back 0 of 20 (variants.py)",
+   "title": "cloth of the page's grey counted as ground",
+   "proved_by": "A mask.py, B; the unlit ground is magenta",
    "fixed": true
   },
   {
-   "title": "drawn tees with taper broke the test's own 1 cm promise",
-   "proved_by": "B v5_new.py; the slope is followed now, the promise is 1.3 cm for the cap, 200 tees within 1.2 (many2.py)",
+   "title": "the kept version came back in its old light",
+   "proved_by": "B v9_same.py; relit()",
+   "fixed": true
+  },
+  {
+   "title": "pure black cloth was refused",
+   "proved_by": "A cols.py; strength 1",
+   "fixed": true
+  },
+  {
+   "title": "a kept page open in another program ended in a traceback",
+   "proved_by": "A relit.py; a plain message, nothing left over",
+   "fixed": true
+  },
+  {
+   "title": "test_viewer_frame.py no longer matched gates.shots",
+   "proved_by": "the full suite; refitted, `only` tested, seen by A and B",
    "fixed": true
   }
  ],
- "when": "2026-12-23 07:10"
+ "when": "2026-12-23 10:46"
 }
