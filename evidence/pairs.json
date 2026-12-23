@@ -1501,5 +1501,31 @@
    "6": "right",
    "why": "Shape, folds and print look identical within every pair; only a slight shift in fabric colour, all preferences weak. The chosen one has the cooler crimson-burgundy of the real shirt, the other drifts to a warmer brownish red."
   }
+ },
+ {
+  "set": "bf27f09c37",
+  "when": "2026-12-23 15:22",
+  "name": "m7870287",
+  "won": 5,
+  "lost": 1,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "bf27f09c37",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1: right has a smooth round neckline, left collar kinked and angular; both too smooth, pointed shoulder corners. 2: left armhole seam cleaner, sleeve more natural; small. 3: right body and hem hang more evenly, print straighter; small. 4: left collar closer to the neck, sleeve seam a smooth arc, right a small gap at the front of the collar. 5: right collar an even round curve, left bent, flattened corner and a dent. 6: right softer folds at the armhole, left sleeve flatter and stiffer; both a lumpy outline on the far shoulder; small."
+  }
  }
 ]

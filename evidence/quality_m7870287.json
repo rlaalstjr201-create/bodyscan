@@ -2,9 +2,9 @@
  "pass": true,
  "checks": {
   "stretch": {
-   "value": 6.9,
+   "value": 6.6,
    "limit": 10.0,
-   "where": "(-0.16, -0.01, 1.32) right_ftorso 10 %"
+   "where": "(-0.23, +0.01, 1.46) right_ftorso 10 %"
   },
   "shear": {
    "value": 1.4,
@@ -24,10 +24,10 @@
   "seam_open": {
    "value": 0.0,
    "limit": 0.1,
-   "where": "(-0.00, +0.11, 0.86) left_btorso"
+   "where": "(-0.00, +0.11, 0.85) left_btorso"
   },
   "off_body": {
-   "value": 7.4,
+   "value": 7.3,
    "limit": 15.0,
    "where": "(+0.17, +0.10, 1.12) left_btorso"
   },
@@ -39,12 +39,12 @@
   "crease": {
    "value": 0.02,
    "limit": 0.5,
-   "where": "(-0.16, +0.01, 1.29) right_btorso 180 deg"
+   "where": "(+0.15, +0.03, 1.29) left_btorso 180 deg"
   },
   "seam_fold": {
-   "value": 18.0,
+   "value": 19.6,
    "limit": 40.0,
-   "where": "(-0.16, +0.01, 1.29) right_btorso 180 deg"
+   "where": "(+0.15, +0.03, 1.29) left_btorso 180 deg"
   },
   "spike": {
    "value": 0,
@@ -64,12 +64,12 @@
   "tex_shade": {
    "value": 1.5,
    "limit": 6.0,
-   "where": "(-0.16, +0.01, 1.29) right_btorso 7"
+   "where": "(-0.15, +0.03, 1.29) right_btorso 7"
   },
   "tex_stain": {
    "value": 0.0,
    "limit": 1.0,
-   "where": "(-0.16, -0.02, 1.33) right_ftorso 4"
+   "where": "(-0.17, -0.00, 1.32) right_ftorso 4"
   },
   "size": {
    "value": 0.0,
@@ -87,10 +87,10 @@
    "where": ""
   }
  },
- "garment": "32bcce34282805e7",
+ "garment": "947d4e01ea0fdf12",
  "code": "13e4128e607d43be",
- "body": "runs/model182d_s_down/fitted.npz",
- "when": "2026-12-23 12:34",
+ "body": "runs/model182t_s_down/fitted.npz",
+ "when": "2026-12-23 15:15",
  "prints": {
   "pass": true,
   "sides": {
