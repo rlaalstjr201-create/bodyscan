@@ -1312,5 +1312,57 @@
    "6": "left",
    "why": "1: left has soft continuous folds running from the shoulder into the sleeve and a body that hangs naturally, while right is a stiff box with hard grey vertical bands and dented, more flared sleeves. 2: right has a sleeve that falls in one clean line to the hem, while left has a sharp pointed corner of cloth sticking out behind the sleeve at the underarm. 3: left has smooth sleeve folds and a clean side outline, while right has crumpled dents at the back of the left sleeve and the front panel showing as a separate flap beyond the back at the hem. 4: left has a clean sleeve outline and calm side drape, while right has a pointed underarm corner, a ragged sleeve opening and a dark dent beside the arm. 5: right has believable long folds at the armhole and a clean gap between sleeve and body, while left has a blurry dark smudge at the armpit that looks like a rendering fault. 6: left has a sleeve that hangs smoothly from the shoulder, though the fold at the back of the armhole is a little stiff, while right has a hard pointed flap jutting out under the sleeve and a small notch on the shoulder outline."
   }
+ },
+ {
+  "set": "4844434aa5",
+  "when": "2026-12-23 11:00",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "4844434aa5",
+   "1": "left",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "right",
+   "why": "seams of the other one nearly vanish, the sleeve melts into the body, faint hairlines; chosen ones have clear shoulder, armhole and side seams, a finely ribbed collar; 5: though slightly thick and groove-like"
+  }
+ },
+ {
+  "set": "c87295599a",
+  "when": "2026-12-23 11:02",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 2,
+  "same": 4,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "right",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "c87295599a",
+   "1": "same",
+   "2": "same",
+   "3": "right",
+   "4": "same",
+   "5": "same",
+   "6": "right",
+   "why": "3 and 6: faint ribbing on the neckband where the other is smooth and plastic-like, outline slightly more jagged; the rest looks the same"
+  }
  }
 ]

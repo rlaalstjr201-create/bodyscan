@@ -2,12 +2,12 @@
  "pass": false,
  "checks": {
   "stretch": {
-   "value": 9.0,
+   "value": 7.8,
    "limit": 10.0,
-   "where": "(-0.15, +0.00, 1.28) right_ftorso 16 %"
+   "where": "(-0.16, -0.00, 1.29) right_ftorso 15 %"
   },
   "shear": {
-   "value": 2.2,
+   "value": 1.9,
    "limit": 5.0,
    "where": "below the limit the cloth behaves like paper: flat facets"
   },
@@ -24,12 +24,12 @@
   "seam_open": {
    "value": 0.0,
    "limit": 0.1,
-   "where": "(-0.00, +0.12, 0.91) left_btorso"
+   "where": "(-0.00, +0.12, 0.92) left_btorso"
   },
   "off_body": {
-   "value": 7.1,
+   "value": 6.8,
    "limit": 15.0,
-   "where": "(+0.08, -0.14, 0.93) left_ftorso"
+   "where": "(+0.09, -0.14, 0.93) left_ftorso"
   },
   "in_body": {
    "value": 0,
@@ -37,14 +37,14 @@
    "where": ""
   },
   "crease": {
-   "value": 0.19,
+   "value": 0.06,
    "limit": 0.5,
-   "where": "(+0.15, +0.03, 1.30) left_btorso 171 deg"
+   "where": "(+0.15, +0.01, 1.29) left_btorso 180 deg"
   },
   "seam_fold": {
-   "value": 17.9,
+   "value": 19.8,
    "limit": 40.0,
-   "where": "(+0.15, +0.03, 1.30) left_btorso 171 deg"
+   "where": "(+0.15, +0.01, 1.29) left_btorso 180 deg"
   },
   "spike": {
    "value": 0,
@@ -64,12 +64,12 @@
   "tex_shade": {
    "value": 0.3,
    "limit": 6.0,
-   "where": "(-0.05, +0.14, 1.32) right_btorso 18"
+   "where": "(-0.05, +0.13, 1.32) right_btorso 18"
   },
   "tex_stain": {
    "value": 0.2,
    "limit": 1.0,
-   "where": "(-0.02, +0.13, 1.37) right_btorso 16"
+   "where": "(+0.05, +0.13, 1.24) left_btorso 12"
   },
   "size": {
    "value": 0.0,
@@ -87,16 +87,16 @@
    "where": ""
   }
  },
- "garment": "7e6574e209be8cec",
+ "garment": "6e6e8cb6e4a58972",
  "code": "13e4128e607d43be",
- "body": "runs/model182c_s_down/fitted.npz",
- "when": "2026-12-23 04:21",
+ "body": "runs/model182d_s_down/fitted.npz",
+ "when": "2026-12-23 11:13",
  "prints": {
   "pass": false,
   "sides": {
    "front": "the photo's body is 36.4 cm wide at its length's scale, the chart's chest 53.5: scales 5 % apart",
    "back": "no hem width (flat_points hem_x, or the front photo's) to tell the body's sides from sleeves beside it; the garment has 8 print(s) here that cannot be checked"
   },
-  "inputs": "b748080901948f26"
+  "inputs": "041436b88971f912"
  }
 }
