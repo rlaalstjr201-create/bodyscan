@@ -11,7 +11,10 @@
   (9) property: across, a print is placed at the body's width over the chart's chest, the reading print_check measures it by:
       the same on random bodies, with a rib hem or sleeves laid along the body, whose width cannot be told (user 2026-12-21)
   (11)(12) wide strokes of the cloth's hue, and dots of it over the room's edge: wide()'s own text (outside review, 2026-12-21)
-Run: PYTHONPATH=".pylib;drape" python drape/test_prints.py [seed]      FAULT=near|cutoff|loose|sleeve|unlit|hue|spill|blind|all|shade|tonal|patch|sure|hemends|scale|length plants a fault
+  (13) property: laid on a pattern 2 to 3 times as fine, a little turned, a drawing of thin lines keeps 0.83 of a free spline's sharpness (0.84 to 0.88;
+      straight lines between the points 0.79 to 0.82), and no colour comes up that is
+      not in the photo round that place
+Run: PYTHONPATH=".pylib;drape" python drape/test_prints.py [seed]      FAULT=near|cutoff|loose|sleeve|unlit|hue|spill|blind|all|shade|tonal|patch|sure|hemends|scale|length|straight|swing|blocks plants a fault
 """
 import os
 import sys
@@ -93,6 +96,12 @@ def faults():
         prints.strokes = lambda ink, ppc: np.zeros_like(ink)
     if FAULT == "shaded":      # ink of the cloth's hue left out, as it was
         prints.toned = lambda a, body, colour, ppc: np.zeros_like(body)
+    if FAULT == "straight":      # straight lines between the photo's points, as it was
+        prints.fine = prints.cp.sample
+    if FAULT == "blocks":      # each place takes the nearest point of the photo
+        prints.fine = lambda o, x, y: np.stack([prints.map_coordinates(o[..., c], [y, x], order=0, mode="nearest") for c in range(3)], -1)
+    if FAULT == "swing":
+        prints.fine = lambda o, x, y: np.stack([prints.map_coordinates(o[..., c], [y, x], order=3) for c in range(3)], -1)
     if FAULT == "length":
         prints.across = lambda m, mid, hem, ppc, L, chest, sides=0.1, scale=0.05: ppc
 
@@ -332,10 +341,41 @@ def wide(r, ppc):
     return None
 
 
+def lines(r, ppc):
+    """(13)"""
+    from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
+    a = np.full((160, 200, 3), r.uniform(20, 110, 3))
+    for _ in range(30):
+        y, x, long, wide_ = r.integers(20, 130), r.integers(20, 150), r.integers(15, 40), r.integers(1, 4)
+        a[(slice(y, y + long), slice(x, x + wide_)) if r.random() < 0.5 else (slice(y, y + wide_), slice(x, x + long))] = r.uniform(0, 255, 3)
+    a = np.stack([gaussian_filter(a[..., c], 0.45) for c in range(3)], 2)      # a lens is never sharper
+    z, t = r.uniform(2, 3), np.radians(r.uniform(-4, 4))
+    Y, X = np.mgrid[0:int(120 * z), 0:int(160 * z)] / z + 20
+    x, y = 100 + np.cos(t) * (X - 100) - np.sin(t) * (Y - 80), 80 + np.sin(t) * (X - 100) + np.cos(t) * (Y - 80)
+    ink = np.ones(a.shape[:2], bool)
+    got = prints.lay(np.zeros((*x.shape, 3)), (a, ink.astype(float), ink), x, y, ppc)[0]
+    for c in range(3):
+        i, j = np.rint(y).astype(int), np.rint(x).astype(int)
+        over = np.maximum(got[..., c] - maximum_filter(a[..., c], 5)[i, j], minimum_filter(a[..., c], 5)[i, j] - got[..., c])
+        if over.max() > 1:
+            return f"a colour {over.max():.0f} of 255 past what the photo has there"
+    # against the spline with nothing held back
+    back = np.stack([gaussian_filter(got[..., c], 0.15 * z) for c in range(3)], 2).mean(2)
+    want = np.stack([gaussian_filter(prints.map_coordinates(a[..., c], [y, x], order=3), 0.15 * z) for c in range(3)], 2).mean(2)
+    steep = lambda q: np.hypot(np.diff(q, axis=0)[:, :-1], np.diff(q, axis=1)[:-1]).mean()
+    keeps = steep(back) / steep(want)
+    # stair steps are steep too, so steepness alone passed a print drawn in blocks (code review, 2026-12-23): blocks are 0.047 or more off, a shift of half a point 0.042
+    free = np.stack([prints.map_coordinates(a[..., c], [y, x], order=3) for c in range(3)], 2)
+    off = np.abs(got - free).mean() / a.std()
+    if off > 0.03:
+        return f"{off:.3f} of the drawing's contrast off the free spline"
+    return None if keeps > 0.83 else f"{keeps:.2f} of the sharpness left"
+
+
 def main():
     faults()
     bad = []
-    for name, f in (("(1)(2)", found), ("(3)(4)", coloured), ("(5)", gate), ("(6)", shaded), ("(7)", tonal), ("(8)", faint), ("(9)", across_), ("(10)", toned_), ("", wide)):
+    for name, f in (("(1)(2)", found), ("(3)(4)", coloured), ("(5)", gate), ("(6)", shaded), ("(7)", tonal), ("(8)", faint), ("(9)", across_), ("(10)", toned_), ("", wide), ("(13)", lines)):
         for case in range(12):
             r = np.random.default_rng([SEED, case])
             if said := f(r, r.uniform(10, 14)):

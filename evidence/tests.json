@@ -1,6 +1,6 @@
 {
- "code": "7d38e2a6f13246c4",
- "when": "2026-12-23 15:21",
+ "code": "df222646c3c33ba6",
+ "when": "2026-12-23 16:01",
  "tests": {
   "test_soft_armpit.py 0": {
    "ok": true,
@@ -52,7 +52,7 @@
   },
   "test_pose_set.py 1": {
    "ok": true,
-   "tail": "| C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp_6f0cgit/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -15.9 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
+   "tail": "| C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp7qyvoz2l/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -15.9 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
   },
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -400,7 +400,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_right 0.76 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner"
   }
  }
 }

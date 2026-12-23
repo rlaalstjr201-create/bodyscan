@@ -1,7 +1,7 @@
 """Prints on the body: where the flat-lay photo shows one, and its colours in even light, laid on the pattern as photographed.
 A sewn-on label is small (up to 6 cm on the garments so far) and drawn by cloth_pieces.label_piece; what is larger is printed."""
 import numpy as np
-from scipy.ndimage import binary_dilation, binary_erosion, binary_opening, find_objects, label, maximum_filter, median_filter, minimum_filter, zoom
+from scipy.ndimage import binary_dilation, binary_erosion, binary_opening, find_objects, label, map_coordinates, maximum_filter, median_filter, minimum_filter, zoom
 
 import cloth_pieces as cp
 from cloth_pieces import gaussian_filter
@@ -189,6 +189,17 @@ def drawn(o, ink, area, ppc):
     return np.clip(np.maximum(2 * near, off / specks - 1), 0, 1)
 
 
+def fine(o, x, y):
+    """the photo's colours at x, y by cubic splines: straight lines between its points kept 0.85 of a logo's sharpness, these 0.99 (m7870287: "the print is
+    blurry", judged 2026-12-23). A spline swings past a sharp edge: held to what the points round the place have, or a white line got a rim"""
+    out = []
+    for c in range(o.shape[2]):
+        p = np.asarray(o[..., c], float)
+        low, high = (map_coordinates(f(p, 3), [y, x], order=0, mode="nearest") for f in (minimum_filter, maximum_filter))
+        out.append(np.clip(map_coordinates(p, [y, x], order=3, mode="nearest"), low, high))
+    return np.stack(out, -1)
+
+
 def lay(T, picture, x, y, ppc):
     """(T with the print over it, how far each place is ink), T's places being x, y in the photo. picture: (colours, ink, area).
     Between the lines T stays"""
@@ -197,7 +208,7 @@ def lay(T, picture, x, y, ppc):
     inside = (x > 0) & (y > 0) & (x < area.shape[1] - 1) & (y < area.shape[0] - 1)
     edge = np.clip(at(gaussian_filter(area.astype(float), 0.15 * ppc)) * 2 - 1, 0, 1) * inside
     w = edge * at(drawn(o, ink, area, ppc))
-    return T * (1 - w[..., None]) + cp.sample(o, x, y) * w[..., None], at(ink) * edge
+    return T * (1 - w[..., None]) + fine(o, x, y) * w[..., None], at(ink) * edge
 
 
 def body_runs(m, mid, hem, ppc, L):

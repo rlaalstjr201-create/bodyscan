@@ -1,15 +1,15 @@
 {
- "code": "7d38e2a6f13246c4",
+ "code": "df222646c3c33ba6",
  "reviewers": [
   "a7044aa9acb94a78a",
   "af2b9a17b4df32dbd"
  ],
  "findings": [
   {
-   "title": "exp/show_body.py took roll 0 and an old copy of pose_set.py: another body than the garment's",
-   "proved_by": "B v27.py; now drape/pose_set.py itself with its ROLL, refuses when more than the hands differs (run with roll 0: refused, 23 mm)",
+   "title": "Check (13) of test_prints.py passes a print drawn in blocks (nearest photo point)",
+   "proved_by": "python drape/out_exp/rv/v28.py: nearest point (blocks) | (13): 0 of 24 fail; after the mend v31.py: 96 of 96 fail, sound code 0 of 300",
    "fixed": true
   }
  ],
- "when": "2026-12-23 15:21"
+ "when": "2026-12-23 16:01"
 }
