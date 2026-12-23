@@ -1364,5 +1364,142 @@
    "6": "right",
    "why": "3 and 6: faint ribbing on the neckband where the other is smooth and plastic-like, outline slightly more jagged; the rest looks the same"
   }
+ },
+ {
+  "set": "9356f08228",
+  "when": "2026-12-23 11:56",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "9356f08228",
+   "1": "left",
+   "2": "right",
+   "3": "left",
+   "4": "right",
+   "5": "left",
+   "6": "right",
+   "why": "chosen: soft broad folds, even collar, smooth back; the other: small crumpled dents like paper or foil, collar edge kinked, a faint hard horizontal line and a hard-edged patch across the upper back, a step at the back edge above the hem"
+  }
+ },
+ {
+  "set": "f5f26204dd",
+  "when": "2026-12-23 11:57",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "left",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "f5f26204dd",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "left",
+   "why": "chosen: rounder, even collar, soft broad vertical folds, smooth back; the other: flattened, kinked neckline, many small crumples, papery small creases over the middle and lower back, lumpier sleeve; 2 and 6 small differences"
+  }
+ },
+ {
+  "set": "bead957cbd",
+  "when": "2026-12-23 12:25",
+  "name": "m7870287",
+  "won": 5,
+  "lost": 1,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "right",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "bead957cbd",
+   "1": "left",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "left",
+   "why": {
+    "1": "Left keeps the boxy proportions of the real shirt, with a visible straight hem and sleeves hanging close to the arms, though its collar is slightly kinked and its shoulder ends are pointed; right has a cleaner round collar but looks too long and narrow, with sleeves flaring stiffly like a cape.",
+    "2": "Right has a believable length with the hem visible, a wide sleeve with an even opening and a collar standing at the neck; left billows out towards the bottom, runs too long and its sleeve hem is pinched and curled around the arm.",
+    "3": "Right shows the back print nearly straight and undistorted, with a straight hem and sleeves that hang naturally, despite small bumps at the shoulder ends; left has a skewed, wavy print, stiffly flared sleeves and a body that is too long.",
+    "4": "Left has a clean sleeve opening, a visible level hem and a plausible boxy side shape; right has a sleeve hem that curls in sharply at both edges, a deep dark fold behind the sleeve and a body that is too long.",
+    "5": "Left has a smooth, round, even collar like the real one and convincing soft folds at the armpit, though the sleeve flares a little; right has a kinked, uneven collar edge and a lumpy shoulder outline, although its sleeve hangs more naturally. This one is close.",
+    "6": "Left has a flatter, less distorted print and a sleeve that falls naturally along the arm, though the far shoulder outline is lumpy; right has a fold bending the left side of the print, a deep dark gap at the armpit and a stiffly flared sleeve."
+   }
+  }
+ },
+ {
+  "set": "5370a8b82f",
+  "when": "2026-12-23 12:31",
+  "name": "m7870287",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "right",
+   "left",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "5370a8b82f",
+   "1": "right",
+   "2": "left",
+   "3": "right",
+   "4": "left",
+   "5": "left",
+   "6": "right",
+   "why": "Shape, folds, seams and prints look identical within every pair; the only difference is a slight one in the red, all six low-margin. The chosen one keeps the cool wine/burgundy evenly, the other drifts to a warmer brick red in the lit areas."
+  }
+ },
+ {
+  "set": "ed5bcfb19c",
+  "when": "2026-12-23 12:37",
+  "name": "m7870287",
+  "won": 6,
+  "lost": 0,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "left",
+   "right",
+   "right"
+  ],
+  "answer": {
+   "set": "ed5bcfb19c",
+   "1": "right",
+   "2": "left",
+   "3": "left",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "Shape, folds and print look identical within every pair; only a slight shift in fabric colour, all preferences weak. The chosen one has the cooler crimson-burgundy of the real shirt, the other drifts to a warmer brownish red."
+  }
  }
 ]

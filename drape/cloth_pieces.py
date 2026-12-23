@@ -193,7 +193,9 @@ def light_colour(a, plain, sigma=10):
     than a lamp on a painted surface makes it: the 3D tee was "redder and flatter than the photo" for every judge (2026-12-13)."""
     w = np.maximum(gaussian_filter(plain.astype(float), sigma), 1e-3); lin = np.where(a <= 10.31, a / 3294.6, ((a / 255 + 0.055) / 1.055) ** 2.4); B = np.stack([gaussian_filter(lin[..., c] * plain, sigma) / w for c in range(3)], 2)[plain]
     l = np.log(np.maximum(B @ [0.2126, 0.7152, 0.0722], 1e-5)); lo, hi = np.quantile(l, [0.05, 0.95])
-    if hi - lo < 0.2:      # evenly lit: nothing to read
+    if hi - lo < np.log(2):
+        # the worn cloth's folds are twice as dark as its lit places: from a photo with less between light and dark the exponents are a guess carried on. Of light 1.4 times
+        # apart one was read as 0.9, 1.5, 0.7 and the folds turned purple; in the photo of it worn all three were 1 (blind pair 6-0, 2026-12-23). Over 2.75 times they agreed (m6238769, exp/shade_hue.py)
         return np.ones(3)
     k = (l > lo) & (l < hi); return np.clip([np.polyfit(l[k], np.log(np.maximum(B[k, c], 1e-5)), 1)[0] for c in range(3)], 0.5, 1.5)
 

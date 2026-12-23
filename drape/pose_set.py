@@ -14,6 +14,7 @@ import anny
 import numpy as np
 import roma
 import torch
+import trimesh
 from scipy.spatial import cKDTree
 
 # deg, arms hanging. Collarbone and whole (37) are read off one man's worn photo, his outline laid over ours (exp/overlay.py,
@@ -22,6 +23,7 @@ SHARE = dict(clavicle=1, shoulder01=10, upperarm01=18, upperarm02=8)
 POSES = ((-0.8, "_am30"), (0.0, ""), (1.0, "_down"))
 ELBOW = 15
 ROOM = 0.008      # m between a hanging arm and the body, for the cloth
+UNDER = 0.03      # of the height: so far under the armpit, where arm and side join, the cloth of sleeve and side needs that room
 
 
 class Poser:
@@ -90,17 +92,43 @@ class Poser:
         far, k = cKDTree(B).query(A)
         return float(np.where(((A - B[k]) * n[k]).sum(1) < 0, -far, far).min())
 
+    def apart(self, V, z):
+        """m between the trunk and the arms beside it, cut level at z of the height; None where they are one outline"""
+        cut = trimesh.Trimesh(V, self.F, process=False).section([0, 0, 1], [0, 0, V[:, 2].min() + z * np.ptp(V[:, 2])])
+        rings = sorted((np.asarray(c)[:, :2] for c in cut.discrete), key=lambda c: c[:, 0].min() + c[:, 0].max())      # from left to right
+        w = np.linspace(0, 1, 8, endpoint=False)[:, None, None]      # filled: the corners alone lie up to 1.4 mm further apart
+        rings = [((1 - w) * c[:-1] + w * c[1:]).reshape(-1, 2) for c in rings]
+        if len(rings) < 3:
+            return None
+        # the arms are the outermost two: breasts cut as outlines of their own were taken for them by their width (code review, 2026-12-23)
+        left, right, trunk = rings[0], rings[-1], np.concatenate(rings[1:-1])
+        if left[:, 0].mean() > trunk[:, 0].min() or right[:, 0].mean() < trunk[:, 0].max():
+            return None
+        return min(cKDTree(trunk).query(a)[0].min() for a in (left, right))
+
+    def pit(self):
+        """share of the height where arm and side join, the arms half way down"""
+        V = self.posed(0.0)
+        return next(z for z in np.arange(0.80, 0.62, -0.005) if self.apart(V, z) is not None)
+
+    def beside(self, V, pit):
+        """m between the upper arms and the sides, from the elbow to UNDER the armpit. room() ends at the elbow: a man of 170 cm
+        and 80 kg pressed his arms to his chest (0.4 to 3 mm over 12 cm) and the solver found no way for the sleeve (2026-12-23)"""
+        return min(self.apart(V, z) or 0.0 for z in np.linspace(0.62, pit - UNDER, 24))      # 7 mm apart, the last one at its end
+
     def lowest(self, t):
         """the lowest turn up to t that leaves ROOM"""
+        pit = self.pit()
         elbow = self.elbow(t)      # nearly the same at every turn
-        if self.room(self.posed(t, elbow)) >= ROOM:
+        free = lambda x: min(self.room(self.posed(x, elbow)), self.beside(self.posed(x, elbow), pit)) >= ROOM
+        if free(t):
             return t
-        lo, hi = 0.3, t
-        if self.room(self.posed(lo, elbow)) < ROOM:
+        lo, hi = 0.0, t      # from 0.3 on, a woman of 160 cm and 84 kg was refused: her arms have the room at 0.1 (code review, 2026-12-23)
+        if not free(lo):
             raise SystemExit("no room between arms and body")
-        for _ in range(5):
+        for _ in range(6):
             mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if self.room(self.posed(mid, elbow)) >= ROOM else (lo, mid)
+            lo, hi = (mid, hi) if free(mid) else (lo, mid)
         return lo
 
 

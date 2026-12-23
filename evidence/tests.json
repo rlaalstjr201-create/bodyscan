@@ -1,6 +1,6 @@
 {
- "code": "45510b3fc671fb24",
- "when": "2026-12-23 10:46",
+ "code": "267816e91d16a414",
+ "when": "2026-12-23 13:17",
  "tests": {
   "test_short_sleeve.py 0": {
    "ok": true,
@@ -40,11 +40,11 @@
   },
   "test_pose_set.py 0": {
    "ok": true,
-   "tail": "deg\ncaught: ELBOW = 42 | _am30: elbow bent 42 deg\ncaught: t * SHARE[\"clavicle\"], 5 * self.roll) | a roll of -10 turned the collarbone by -50.0 deg\ncaught: 0.5 | C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp76hi34of/b is not the body its parameters give (16.4 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: p = Poser(run) | broad: _am30: a roll of -12 turned the shoulders by -0\nseed 0: ok"
+   "tail": "| C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpngyoid0n/b is not the body its parameters give (16.4 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -15.9 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 0: ok"
   },
   "test_pose_set.py 1": {
    "ok": true,
-   "tail": "al\\AppData\\Local\\Temp\\tmpx34z5je7/b is not the body its parameters give (108.5\ncaught: upperarm01=2 | _down: the upper arm hangs 21 deg off straight down\ncaught: V=p.posed(t)[::-1 if t else 1], F | _am30: it does not stand on the middle of the floor\ncaught: ROOM = -0.002 | broad: _down: 1.3 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\nseed 1: ok"
+   "tail": "ught: upperarm01=2 | _down: the upper arm hangs 21 deg off straight down\ncaught: V=p.posed(t)[::-1 if t else 1], F | _am30: it does not stand on the middle of the floor\ncaught: ROOM = -0.002 | broad: _down: -15.5 mm between arms and body\ncaught: p = Poser(run) | broad: _am30: a roll of -12 turned the shoulders by -0\ncaught: lo, hi = 0.3, t | heavy: refused, no room between arms and body\nseed 1: ok"
   },
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -392,7 +392,7 @@
   },
   "test_truth_points.py": {
    "ok": true,
-   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_right 0.76 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner"
+   "tail": "ok   products\\m7779210\\points_truth.json \nok   products\\mc_vneck\\landmarks_truth.json \nok   old shadow readings caught: cuff_inner_left 0.96 cm from the cloth's edge; cuff_inner_right 0.76 cm from the outline's corner; hem_corner_right 0.99 cm from the outline's corner; cuff_inner_left 0.96 cm from the outline's corner"
   }
  }
 }

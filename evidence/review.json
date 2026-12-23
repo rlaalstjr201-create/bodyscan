@@ -1,70 +1,30 @@
 {
- "code": "45510b3fc671fb24",
+ "code": "267816e91d16a414",
  "reviewers": [
   "a7044aa9acb94a78a",
   "af2b9a17b4df32dbd"
  ],
  "findings": [
   {
-   "title": "one weaker light for all garments made white and burgundy darker than their photos",
-   "proved_by": "A others.py, B v7_light.py; each garment has its own strength now (exposure.py)",
+   "title": "beside() stopped up to 1.7 cm short of its bound and measured between corners: 8.3 mm said, 3.0 mm there",
+   "proved_by": "A arms2.py arms3.py; 24 levels up to the bound, outlines filled; arms5.py: all of ten bodies over 8 mm",
    "fixed": true
   },
   {
-   "title": "pair compared two versions in different light",
-   "proved_by": "B, kept 3.4 against 2.99; again() sets the kept version's light",
+   "title": "heavy bodies with room were refused, the search began at turn 0.3",
+   "proved_by": "B v17.py, woman 160/84; from 0 on, v18.py; a heavy body in the test",
    "fixed": true
   },
   {
-   "title": "folds_now.py had another scale and wider boxes than the photo",
-   "proved_by": "A scale.py, B v7_fair.py; S = 456/857, the same cloth",
+   "title": "breasts cut as outlines of their own were measured as arms",
+   "proved_by": "B v14_ring.py v16.py; the outermost two are the arms, v18.py; such a body in the test",
    "fixed": true
   },
   {
-   "title": "no test noticed the light's strength or its wiring",
-   "proved_by": "A last.py wire2.py wire3.py, B v7_strength.py v8_faults.py; test_exposure.py, eleven planted faults caught",
-   "fixed": true
-  },
-  {
-   "title": "very white cloth burnt out or was refused",
-   "proved_by": "A exp1.py real_page.py, B v8_white.py; stops at 0.90 linear",
-   "fixed": true
-  },
-  {
-   "title": "old kept pages could not be given the light",
-   "proved_by": "A exp1.py, B v8_pages.py; renewed()",
-   "fixed": true
-  },
-  {
-   "title": "a failed light check sent back to the pattern",
-   "proved_by": "B v8_misc.py; stage texture",
-   "fixed": true
-  },
-  {
-   "title": "cloth of the page's grey counted as ground",
-   "proved_by": "A mask.py, B; the unlit ground is magenta",
-   "fixed": true
-  },
-  {
-   "title": "the kept version came back in its old light",
-   "proved_by": "B v9_same.py; relit()",
-   "fixed": true
-  },
-  {
-   "title": "pure black cloth was refused",
-   "proved_by": "A cols.py; strength 1",
-   "fixed": true
-  },
-  {
-   "title": "a kept page open in another program ended in a traceback",
-   "proved_by": "A relit.py; a plain message, nothing left over",
-   "fixed": true
-  },
-  {
-   "title": "test_viewer_frame.py no longer matched gates.shots",
-   "proved_by": "the full suite; refitted, `only` tested, seen by A and B",
+   "title": "test (13) did not see a limit of 3 instead of 2",
+   "proved_by": "A lc_mut.py lc.py; light 2.2 to 2.7 times apart in the test, fault strict; lc13.py",
    "fixed": true
   }
  ],
- "when": "2026-12-23 10:46"
+ "when": "2026-12-23 13:17"
 }

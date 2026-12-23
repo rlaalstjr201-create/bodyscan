@@ -2,12 +2,12 @@
  "pass": true,
  "checks": {
   "stretch": {
-   "value": 6.2,
+   "value": 6.9,
    "limit": 10.0,
-   "where": "(+0.14, +0.04, 1.20) left_btorso 14 %"
+   "where": "(-0.16, -0.01, 1.32) right_ftorso 10 %"
   },
   "shear": {
-   "value": 1.6,
+   "value": 1.4,
    "limit": 5.0,
    "where": "below the limit the cloth behaves like paper: flat facets"
   },
@@ -24,12 +24,12 @@
   "seam_open": {
    "value": 0.0,
    "limit": 0.1,
-   "where": "(+0.01, +0.14, 0.78) left_btorso"
+   "where": "(-0.00, +0.11, 0.86) left_btorso"
   },
   "off_body": {
-   "value": 8.8,
+   "value": 7.4,
    "limit": 15.0,
-   "where": "(-0.08, -0.14, 0.89) right_ftorso"
+   "where": "(+0.17, +0.10, 1.12) left_btorso"
   },
   "in_body": {
    "value": 0,
@@ -37,14 +37,14 @@
    "where": ""
   },
   "crease": {
-   "value": 0.03,
+   "value": 0.02,
    "limit": 0.5,
-   "where": "(-0.16, +0.03, 1.19) right_sleeve_b 167 deg"
+   "where": "(-0.16, +0.01, 1.29) right_btorso 180 deg"
   },
   "seam_fold": {
-   "value": 22.1,
+   "value": 18.0,
    "limit": 40.0,
-   "where": "(+0.14, +0.02, 1.22) left_ftorso 105 deg"
+   "where": "(-0.16, +0.01, 1.29) right_btorso 180 deg"
   },
   "spike": {
    "value": 0,
@@ -62,14 +62,14 @@
    "where": ""
   },
   "tex_shade": {
-   "value": 1.6,
+   "value": 1.5,
    "limit": 6.0,
-   "where": "(-0.14, +0.02, 1.20) right_btorso 8"
+   "where": "(-0.16, +0.01, 1.29) right_btorso 7"
   },
   "tex_stain": {
    "value": 0.0,
    "limit": 1.0,
-   "where": "(-0.15, +0.05, 1.28) right_btorso 5"
+   "where": "(-0.16, -0.02, 1.33) right_ftorso 4"
   },
   "size": {
    "value": 0.0,
@@ -87,20 +87,20 @@
    "where": ""
   }
  },
- "garment": "197849d32590e392",
- "code": "e85cffc5800cb068",
- "body": "runs/model176a_s_down/fitted.npz",
- "when": "2026-12-21 02:47",
+ "garment": "32bcce34282805e7",
+ "code": "13e4128e607d43be",
+ "body": "runs/model182d_s_down/fitted.npz",
+ "when": "2026-12-23 12:34",
  "prints": {
   "pass": true,
   "sides": {
    "front": [
     [
      "print 1 width",
-     21.7,
-     21.52,
-     0.18,
-     1.08,
+     20.9,
+     20.87,
+     0.03,
+     1.04,
      true
     ],
     [
@@ -114,8 +114,8 @@
     [
      "print 1 middle",
      0.15,
-     -0.03,
-     0.18,
+     -0.0,
+     0.15,
      1.0,
      true
     ],
@@ -139,33 +139,33 @@
    "back": [
     [
      "print 1 width",
-     32.4,
-     31.51,
-     0.89,
-     1.58,
+     31.2,
+     30.6,
+     0.6,
+     1.53,
      true
     ],
     [
      "print 1 height",
-     43.1,
+     43.0,
      42.79,
-     0.31,
+     0.21,
      2.14,
      true
     ],
     [
      "print 1 middle",
      1.1,
-     0.56,
-     0.54,
+     0.57,
+     0.53,
      1.0,
      true
     ],
     [
      "print 1 from_neck",
-     14.5,
+     14.6,
      14.88,
-     -0.38,
+     -0.28,
      1.0,
      true
     ],
@@ -179,6 +179,6 @@
     ]
    ]
   },
-  "inputs": "f9dfea94506e0c8d"
+  "inputs": "deb851a436d53f19"
  }
 }
