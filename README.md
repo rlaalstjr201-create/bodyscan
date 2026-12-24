@@ -54,7 +54,7 @@ I also simulated two tees with character prints. Both failed the quality checks 
 
 ## How it works
 
-![The sewing pattern, the pieces placed around the body, the draped garment, and the garment with its fabric](docs/media/tee-process.jpg)
+![The sewing pattern, the pieces placed around the body, the draped garment, and the garment with its fabric](docs/media/tee-process-en.jpg)
 
 It starts with the photos. The code reads the garment's outline and landmarks, builds a pattern from the size chart, and stands the pieces up around the body. Charts often leave out things like sleeve width, so I measure those on the flat-lay photo. If a measurement is off, the run stops there, before it uses any GPU time.
 
@@ -102,7 +102,7 @@ I put the green tee on two virtual bodies in M and L and measured how much room 
 
 The viewer can colour the garment by its distance from the body. On the plain tee below, the shoulders and chest touch while the sides of the waist stand about 6 cm away.
 
-![Front and back of a tee, coloured by the gap between cloth and body](docs/media/tee-ease.jpg)
+![Front and back of a tee, coloured by the gap between cloth and body](docs/media/tee-ease-en.jpg)
 
 ## What I learned
 
